@@ -36,6 +36,7 @@ export const en = {
     futures: "Futures",
     register: "Register",
     smes: "SMEs",
+    wallet: "Wallet",
     otherProducts: "Other Niara products",
     externalHint: "(opens another Niara site)",
   },

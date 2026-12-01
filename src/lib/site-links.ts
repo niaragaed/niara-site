@@ -13,17 +13,19 @@ const httpsUrl = (v: string | undefined): string | null => {
 };
 
 export interface ExternalProduct {
-  key: "register" | "smes";
+  key: "register" | "smes" | "wallet";
   url: string;
 }
 
 // Next.js inlines only literal `process.env.NEXT_PUBLIC_X` reads.
 const REGISTER_URL = httpsUrl(process.env.NEXT_PUBLIC_REGISTER_URL);
 const SMES_URL = httpsUrl(process.env.NEXT_PUBLIC_SMES_URL);
+const WALLET_URL = httpsUrl(process.env.NEXT_PUBLIC_WALLET_URL);
 
 export const EXTERNAL_PRODUCTS: ExternalProduct[] = [
   ...(REGISTER_URL ? [{ key: "register" as const, url: REGISTER_URL }] : []),
   ...(SMES_URL ? [{ key: "smes" as const, url: SMES_URL }] : []),
+  ...(WALLET_URL ? [{ key: "wallet" as const, url: WALLET_URL }] : []),
 ];
 
 /**

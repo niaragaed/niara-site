@@ -67,6 +67,7 @@ Set them in Vercel → Project → Settings → Environment Variables, scope
 | **Other Niara products** (header links, opened in a new tab) | |
 | `NEXT_PUBLIC_REGISTER_URL` | `https://register.niaraglobal.com` (empty = the "Register" link and the "Register record ↗" links on `/trade` are hidden) |
 | `NEXT_PUBLIC_SMES_URL` | `https://sme.niaraglobal.com` (empty = the "SMEs" link is hidden) |
+| `NEXT_PUBLIC_WALLET_URL` | `https://wallet.niaraglobal.com` (empty = the "Wallet" link is hidden) |
 
 The contract addresses are the testnet deployments from `niara-exchange-engine/config`
 (the same values as `.env.example`). Check them against the engine's config before
