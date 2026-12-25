@@ -20,6 +20,32 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Dependency audit
+
+Run both before every release. Each must report **0 vulnerabilities**:
+
+```bash
+npm run audit:prod   # npm audit --omit=dev --audit-level=low
+npm run audit:all    # npm audit --audit-level=low, dev dependencies included
+```
+
+They ask the npm registry, so they need the network and are not part of `npm test`. Fix what they report with an upgrade or a narrow entry in `overrides`, never with `npm audit fix --force`, an ignore list or a higher `--audit-level`.
+
+After any change to the lockfile, `npm ci` must pass with **both** npm 10.9.9 and npm 11 (they resolve optional peers differently), and `npm ls --all` must report nothing `invalid`.
+
+Why each entry of `overrides` exists, and when to drop it:
+
+| Entry | Why | Drop it when |
+|---|---|---|
+| `jayson` 5 | `@solana/web3.js` 1.x asks for jayson 4, which brings vulnerable `stream-json` and `uuid`. | `@solana/web3.js` 1.x asks for jayson 5, or the site leaves 1.x. |
+| `es-toolkit@^1` | WalletConnect pins 1.44.0 and 1.45.1, vulnerable below 1.53.1. | Every `@walletconnect/core` and `universal-provider` in the tree asks for 1.53.1 or later. |
+| `semver` under `@reown/appkit` | Pinned to 7.7.2, vulnerable below 7.8.6. | `@reown/appkit` asks for 7.8.6 or later. |
+| `zod` 4 under `@reown/appkit-wallet` | Pinned to 3.22.4, vulnerable below 4.6.6. The package uses zod only for the messages of Reown's embedded email/social wallet, which this site does not load. | `@reown/appkit-wallet` asks for 4.6.6 or later. |
+| `utf-8-validate` 6 under the `ws` of `jayson` and `@walletconnect/jsonrpc-ws-connection` | Not a vulnerability. Those two copies of `ws` 7 name `utf-8-validate` 5 as an optional peer, but the tree has 6 (from `rpc-websockets`), and npm 10 then refuses the lockfile. | The package that asks for `ws` 7 moves to `ws` 8 (each entry on its own). |
+| `@base-org/account` 2.4.0 | Not a vulnerability. `@reown/appkit-utils` pins 2.4.0, but the optional peer of `@wagmi/connectors` asks for `^2.5.1`, and npm 10 then refuses the lockfile. The site does not use wagmi's Base Account connector. | `@reown/appkit-utils` asks for 2.5.1 or later. |
+
+`test/deps/` loads these packages and checks them: the zod schemas against verdicts recorded with zod 3, and a real `Connection` over jayson 5. After `npm run build`, `npm run test:csp` checks the CSP nonce and the security headers on every page.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

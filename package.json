@@ -9,6 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:csp": "node scripts/check-csp.mjs",
+    "audit:prod": "npm audit --omit=dev --audit-level=low",
+    "audit:all": "npm audit --audit-level=low",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
