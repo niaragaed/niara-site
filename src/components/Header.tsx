@@ -51,7 +51,7 @@ export function Header() {
           </span>
         </Link>
 
-        <nav aria-label={en.nav.mainAriaLabel} className="hidden md:block">
+        <nav aria-label={en.nav.mainAriaLabel} className="hidden nav:block">
           <ul className="flex items-center gap-8">
             {NAV_ITEMS.map((item) =>
               item.children ? (
@@ -88,7 +88,7 @@ export function Header() {
 
         <Link
           href="/trade"
-          className="hidden rounded-md bg-gradient-primary px-4 py-2 text-sm font-medium text-text-primary md:inline-block"
+          className="hidden rounded-md bg-gradient-primary px-4 py-2 text-sm font-medium text-text-primary nav:inline-block"
         >
           {en.common.accessTerminal}
         </Link>
@@ -98,7 +98,7 @@ export function Header() {
           aria-label={mobileOpen ? en.nav.closeMenu : en.nav.openMenu}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((open) => !open)}
-          className="text-text-primary md:hidden"
+          className="text-text-primary nav:hidden"
         >
           {mobileOpen ? (
             <X className="h-6 w-6" />
@@ -111,7 +111,7 @@ export function Header() {
       {mobileOpen && (
         <nav
           aria-label={en.nav.mobileAriaLabel}
-          className="border-t border-border bg-bg-surface px-6 py-4 md:hidden"
+          className="border-t border-border bg-bg-surface px-6 py-4 nav:hidden"
         >
           <ul className="flex flex-col gap-4">
             {NAV_ITEMS.map((item) => {

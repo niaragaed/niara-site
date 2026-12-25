@@ -21,7 +21,7 @@ export function Footer() {
         </div>
 
         <nav aria-label={en.nav.footerAriaLabel}>
-          <ul className="flex flex-col gap-3 sm:flex-row sm:gap-8">
+          <ul className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-8">
             {/* items with a submenu (About) become plain links here: no
                 dropdown in the footer, just the direct children */}
             {NAV_ITEMS.flatMap((item): (NavChild | NavItem)[] => item.children ?? [item]).map((link) => (
