@@ -3,9 +3,22 @@
 // language switch yet.
 
 export interface LandingDictionary {
+  meta: { title: string; description: string };
   ticker: {
     ariaLabel: string;
     /** Source and time of a licensed quote; nothing renders it while the feed is empty. */
     quoteNote: (source: string, time: string) => string;
+  };
+  hero: {
+    heading: string;
+    subtitle: string;
+    text: string;
+    entriesLabel: string;
+    entriesNote: string;
+    comingSoon: string;
+    open: string;
+    newTab: string;
+    testnet: string;
+    scroll: string;
   };
 }
