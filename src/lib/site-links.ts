@@ -2,7 +2,7 @@
 // when its variable holds an absolute https URL; anything else is ignored.
 import type { ChainId } from "./exchange/chains";
 
-const httpsUrl = (v: string | undefined): string | null => {
+export const httpsUrl = (v: string | undefined): string | null => {
   if (!v || v.trim() === "") return null;
   try {
     const u = new URL(v.trim());
@@ -21,6 +21,12 @@ export interface ExternalProduct {
 const REGISTER_URL = httpsUrl(process.env.NEXT_PUBLIC_REGISTER_URL);
 const SMES_URL = httpsUrl(process.env.NEXT_PUBLIC_SMES_URL);
 const WALLET_URL = httpsUrl(process.env.NEXT_PUBLIC_WALLET_URL);
+
+/**
+ * Where "Create account" goes: Niara Wallet, which creates the passkey account. Null
+ * (button hidden) when NEXT_PUBLIC_WALLET_URL is unset.
+ */
+export const CREATE_ACCOUNT_URL = WALLET_URL;
 
 export const EXTERNAL_PRODUCTS: ExternalProduct[] = [
   ...(REGISTER_URL ? [{ key: "register" as const, url: REGISTER_URL }] : []),

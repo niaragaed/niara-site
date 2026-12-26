@@ -1,87 +1,75 @@
+"use client";
+
+import Link from "next/link";
 import { Bitcoin, Coins } from "lucide-react";
+import { Flag } from "@/components/ui/Flag";
 import { en } from "@/lib/i18n/en";
+import { MARKETS, MARKET_FEED, displayQuote, marketHref, type Market, type MarketFeed } from "@/lib/landing/markets";
 
-type TickerItem = {
-  ticker: string;
-  value: string;
-  change: number;
-  flagCode?: string;
-  icon?: "bitcoin" | "coins";
-};
+const t = en.landing.ticker;
 
-// TODO: replace with a real market feed; these values are illustrative only.
-// Doesn't go through CurrencyContext: "value" here is index points (S&P 500,
-// Nikkei, etc.) or USD asset quotes already formatted as strings, not USDT
-// amounts (the internal unit), so there is no currency to convert, and
-// "change" is a percentage, which doesn't convert either.
-const TICKER_ITEMS: TickerItem[] = [
-  { ticker: "S&P 500", flagCode: "us", value: "5,634.61", change: 0.42 },
-  { ticker: "NASDAQ", flagCode: "us", value: "18,972.42", change: 0.68 },
-  { ticker: "DOW JONES", flagCode: "us", value: "41,563.08", change: -0.15 },
-  { ticker: "RUSSELL 2000", flagCode: "us", value: "2,214.37", change: -0.31 },
-  { ticker: "VIX", flagCode: "us", value: "14.82", change: -2.05 },
-  { ticker: "EURO STOXX 50", flagCode: "eu", value: "4,921.15", change: 0.24 },
-  { ticker: "DAX", flagCode: "de", value: "18,346.90", change: 0.11 },
-  { ticker: "FTSE 100", flagCode: "gb", value: "8,205.32", change: -0.08 },
-  { ticker: "CAC 40", flagCode: "fr", value: "7,512.44", change: 0.19 },
-  { ticker: "SSE", flagCode: "cn", value: "3,142.67", change: -0.52 },
-  { ticker: "NIKKEI 225", flagCode: "jp", value: "39,875.21", change: 0.87 },
-  { ticker: "HANG SENG", flagCode: "hk", value: "17,834.02", change: 1.12 },
-  { ticker: "NIFTY 50", flagCode: "in", value: "24,613.90", change: 0.33 },
-  { ticker: "IBOVESPA", flagCode: "br", value: "129,847.55", change: -0.61 },
-  { ticker: "KOSPI", flagCode: "kr", value: "2,678.14", change: 0.29 },
-  { ticker: "ASX 200", flagCode: "au", value: "7,988.33", change: 0.05 },
-  { ticker: "TSX", flagCode: "ca", value: "23,145.87", change: 0.22 },
-  { ticker: "BTC", icon: "bitcoin", value: "67,240.15", change: 2.34 },
-  { ticker: "USDC", icon: "coins", value: "1.00", change: 0.0 },
-  { ticker: "USDT", icon: "coins", value: "1.00", change: -0.01 },
-];
+function MarketIcon({ market }: { market: Market }) {
+  if (market.flag) return <Flag country={market.flag} />;
+  const Icon = market.icon === "bitcoin" ? Bitcoin : Coins;
+  return <Icon className="h-4 w-4 text-text-secondary" aria-hidden="true" />;
+}
 
-function TickerRow({ item, duplicate }: { item: TickerItem; duplicate: boolean }) {
-  const positive = item.change >= 0;
+/** A licensed quote with its source and time. Renders nothing for an incomplete one. */
+function Quote({ feed, slug }: { feed: MarketFeed; slug: string }) {
+  const quote = displayQuote(feed[slug]);
+  if (!quote) return null;
   return (
-    <div
-      aria-hidden={duplicate || undefined}
-      className="flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md border border-border bg-bg-surface px-4 py-3 text-sm text-text-secondary transition-colors hover:border-accent-blue/40 hover:text-text-primary sm:gap-3 sm:px-5 sm:py-3.5 sm:text-base"
-    >
-      {item.flagCode ? (
-        <span className={`fi fi-${item.flagCode} rounded-[2px] text-base sm:text-lg`} />
-      ) : item.icon === "bitcoin" ? (
-        <Bitcoin className="h-4 w-4 text-text-muted sm:h-5 sm:w-5" />
-      ) : (
-        <Coins className="h-4 w-4 text-text-muted sm:h-5 sm:w-5" />
-      )}
-      <span className="font-medium">{item.ticker}</span>
-      <span className="font-mono tabular-nums text-text-primary">
-        {item.value}
+    <span className="flex items-baseline gap-2">
+      <span className="font-mono tabular-nums text-text-primary">{quote.value}</span>
+      <span className="text-xs text-text-secondary">
+        {t.quoteNote(quote.source, new Date(quote.asOf).toLocaleString("en-US", { timeZone: "UTC", timeZoneName: "short" }))}
       </span>
-      <span
-        className={`font-mono tabular-nums ${
-          positive ? "text-positive" : "text-negative"
-        }`}
-      >
-        {positive ? "+" : ""}
-        {item.change.toFixed(2)}%
-      </span>
-    </div>
+    </span>
   );
 }
 
-export function IndexTicker() {
+/** `copy`: the second run of cards that makes the loop seamless. For the eye and the mouse only. */
+function Cards({ feed, copy = false }: { feed: MarketFeed; copy?: boolean }) {
   return (
-    <div
-      role="group"
-      aria-label={en.ticker.ariaLabel}
-      className="group w-full overflow-hidden border-y border-border/60 bg-bg-surface/20 py-6 backdrop-blur-sm sm:py-8"
+    <ul aria-hidden={copy || undefined} className={`flex gap-3 pr-3 ${copy ? "motion-reduce:hidden" : ""}`}>
+      {MARKETS.map((market) => (
+        <li key={market.slug}>
+          <Link
+            href={marketHref(market.slug)}
+            prefetch={false}
+            tabIndex={copy ? -1 : undefined}
+            className="flex items-center gap-2.5 whitespace-nowrap rounded-md border border-border bg-bg-surface/80 px-4 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-accent-blue/60 hover:text-text-primary focus-visible:border-accent-cyan focus-visible:text-text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-cyan"
+          >
+            <MarketIcon market={market} />
+            {market.name}
+            <Quote feed={feed} slug={market.slug} />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The strip of markets under the header: flag and name, each linking to /trade. It stops
+ * while the pointer or the keyboard focus is on it, and does not move at all with reduced
+ * motion (it scrolls by hand instead).
+ */
+export function IndexTicker({ feed = MARKET_FEED }: { feed?: MarketFeed }) {
+  return (
+    <nav
+      aria-label={t.ariaLabel}
+      // Focusing a card makes the browser scroll the strip to it. Undo that when the focus
+      // leaves, or the loop would restart from the middle and run out of cards.
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.scrollLeft = 0;
+      }}
+      className="group w-full overflow-hidden border-b border-border/60 py-3 motion-reduce:overflow-x-auto"
     >
-      <div className="flex w-max animate-ticker gap-3 group-hover:[animation-play-state:paused] sm:gap-4">
-        {TICKER_ITEMS.map((item) => (
-          <TickerRow key={item.ticker} item={item} duplicate={false} />
-        ))}
-        {TICKER_ITEMS.map((item) => (
-          <TickerRow key={`${item.ticker}-dup`} item={item} duplicate />
-        ))}
+      <div className="flex w-max animate-ticker group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+        <Cards feed={feed} />
+        <Cards feed={feed} copy />
       </div>
-    </div>
+    </nav>
   );
 }

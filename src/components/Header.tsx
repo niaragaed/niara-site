@@ -7,7 +7,7 @@ import { ChevronDown, ExternalLink, Menu, X } from "lucide-react";
 import { NAV_ITEMS } from "./nav-items";
 import { NavDropdown } from "./NavDropdown";
 import { en } from "@/lib/i18n/en";
-import { EXTERNAL_PRODUCTS } from "@/lib/site-links";
+import { CREATE_ACCOUNT_URL, EXTERNAL_PRODUCTS } from "@/lib/site-links";
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -86,12 +86,17 @@ export function Header() {
           </ul>
         </nav>
 
-        <Link
-          href="/trade"
-          className="hidden rounded-md bg-gradient-primary px-4 py-2 text-sm font-medium text-text-primary nav:inline-block"
-        >
-          {en.common.accessTerminal}
-        </Link>
+        {CREATE_ACCOUNT_URL && (
+          <a
+            href={CREATE_ACCOUNT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden rounded-md bg-gradient-primary px-4 py-2 text-sm font-medium text-text-primary nav:inline-block"
+          >
+            {en.common.createAccount}
+            <span className="sr-only"> {en.nav.externalHint}</span>
+          </a>
+        )}
 
         <button
           type="button"
@@ -201,15 +206,20 @@ export function Header() {
                 </ul>
               </li>
             )}
-            <li>
-              <Link
-                href="/trade"
-                onClick={closeMobileMenu}
-                className="inline-block rounded-md bg-gradient-primary px-4 py-2 text-sm font-medium text-text-primary"
-              >
-                {en.common.accessTerminal}
-              </Link>
-            </li>
+            {CREATE_ACCOUNT_URL && (
+              <li>
+                <a
+                  href={CREATE_ACCOUNT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={closeMobileMenu}
+                  className="inline-block rounded-md bg-gradient-primary px-4 py-2 text-sm font-medium text-text-primary"
+                >
+                  {en.common.createAccount}
+                  <span className="sr-only"> {en.nav.externalHint}</span>
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
       )}

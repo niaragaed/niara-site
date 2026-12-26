@@ -2,11 +2,15 @@
 // for now, only) language — components import `en` directly, no routing or
 // locale switching involved.
 // TODO: add pt.ts and a language switcher when there is demand for bilingual support.
+// The landing page is the exception: its copy is in landing.en.ts and landing.pt.ts.
+
+import { landingEn } from "./landing.en";
 
 export const en = {
   common: {
     demoLabel: "Demonstration",
     accessTerminal: "Access Terminal",
+    createAccount: "Create account",
     disclaimer:
       "This content is for informational purposes only. It does not constitute an offer, investment recommendation, or solicitation to buy or sell securities. Project under development.",
     copyright: "© 2026 Niara",
@@ -133,9 +137,7 @@ export const en = {
     comingSoon: "+ coming soon",
   },
 
-  ticker: {
-    ariaLabel: "Indices and assets — illustrative values",
-  },
+  landing: landingEn,
 
   testnet: {
     label: "TESTNET — no real value",
@@ -152,6 +154,9 @@ export const en = {
     metaDescription:
       "Niara Exchange on testnets: approved Equity listings, the aggregated order book and signed order intents settled on-chain.",
     terminalLabel: "Exchange terminal",
+    marketNotListed: (name: string) => `${name} is not listed on Niara yet`,
+    marketNotListedDetail: (name: string) =>
+      `You cannot trade ${name} here. The terminal below shows the testnet listings Niara has approved, which are different assets.`,
     flowNote:
       "Off-chain matching, atomic on-chain settlement, self-custody. Your tokens stay in your wallet until a match settles. Order intents are verified by the order service; the settlement operator is still a trusted party until intents are verified on-chain.",
 

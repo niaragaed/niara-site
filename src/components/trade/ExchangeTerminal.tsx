@@ -56,11 +56,20 @@ function Layout() {
   );
 }
 
-export function ExchangeTerminal({ initialAsset }: { initialAsset?: string }) {
+/** `unlistedMarket`: a market the visitor asked for that Niara does not list. */
+export function ExchangeTerminal({ initialAsset, unlistedMarket }: { initialAsset?: string; unlistedMarket?: string }) {
   return (
     <TradeProvider initialAsset={initialAsset}>
       <div className="flex min-h-[70vh] flex-col bg-bg-base">
         <Banner />
+        {unlistedMarket && (
+          <div role="note" className="border-b border-border bg-bg-elevated px-4 py-3 sm:px-6">
+            <div className="mx-auto w-full max-w-[1600px]">
+              <p className="font-semibold text-text-primary">{en.trade.marketNotListed(unlistedMarket)}</p>
+              <p className="mt-0.5 text-sm text-text-secondary">{en.trade.marketNotListedDetail(unlistedMarket)}</p>
+            </div>
+          </div>
+        )}
         <NetworkWalletBar />
         <p className="mx-auto w-full max-w-[1600px] px-4 pt-3 text-xs text-text-muted sm:px-6">{en.trade.flowNote}</p>
         <Layout />
