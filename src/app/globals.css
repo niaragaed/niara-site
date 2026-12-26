@@ -33,7 +33,6 @@
   --radius-full: 9999px;
 
   /* Animation */
-  --animate-marquee: marquee 40s linear infinite;
   --animate-ticker: marquee 60s linear infinite;
   --animate-dropdown: dropdown-in 150ms ease-out forwards;
 }

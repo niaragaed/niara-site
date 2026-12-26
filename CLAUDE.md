@@ -113,7 +113,7 @@ regulatory risk.
 - Tailwind v4 is **CSS-first**: there is no `tailwind.config.js`; tokens live in
   `@theme` inside `src/app/globals.css`
 - `next/font/google` (not a CDN) for fonts
-- Libraries: `cobe` (WebGL globe), `lightweight-charts` (candlesticks),
+- Libraries: `lightweight-charts` (candlesticks),
   `recharts` (donut/bars), `lucide-react` (icons), `flag-icons` (flags),
   `wagmi` + `viem` (EVM wallets), `@solana/web3.js` + Wallet Standard (Solana
   wallets), `@tanstack/react-query`, `vitest` (tests)
@@ -124,8 +124,8 @@ regulatory risk.
 ## Design system
 
 Use **only** `@theme` tokens. Never hardcoded colors.
-If a library needs a hex value (Recharts, lightweight-charts, cobe), read the
-CSS vars with `getComputedStyle`.
+If something needs a hex value (Recharts, lightweight-charts, the landing's WebGL),
+read the CSS vars with `getComputedStyle`.
 
 **Surfaces:** `bg-base` #05070E · `bg-surface` #0A0E1A · `bg-elevated` #111728 · `border` #1C2438
 **Text:** `text-primary` #F4F6FB · `text-secondary` #A6B0C3 · `text-muted` #6B7688
@@ -160,6 +160,9 @@ We adapt the **structure** of external references, never their look or copy.
   that file; don't hardcode interface strings in JSX. Structured mock data (e.g.
   `mock-assets.ts`, `investor-profile.ts`) is also in English but lives in its
   own `lib/` files, not in the dictionary.
+- The landing page (`/`) is the first bilingual copy: `landing.en.ts` and `landing.pt.ts`
+  share the type in `landing.types.ts`, so a key can't be missing in one of them. The site
+  renders the English one, as `en.landing`. Change both together.
 - Formatting (locale) is independent of language: BRL stays in pt-BR
   (R$ 1.234,56) and USD in en-US ($1,234.56) through `CurrencyContext`;
   changing the interface language doesn't change that. Dates use the en-US format.
@@ -190,9 +193,9 @@ applies to every Niara repository, including new ones: copy both files when crea
 
 | Route | What it is |
 |---|---|
-| `/` | Home: hero with a 3D globe (cobe) + index ticker |
+| `/` | Landing: hero over a 3D space scene, then Exchange (with the globe), SME, Wallet and Register, one per screen |
 | `/futures` | Futures: planned, not available (no trading UI, no prices) |
-| `/trade` | **Real testnet terminal**: engine listings and book, signed-intent order form, settlement status |
+| `/trade` | **Real testnet terminal**: engine listings and book, signed-intent order form, settlement status. `?asset=` preselects a listing; `?market=<slug>` (home ticker) says that market is not listed yet |
 | `/exchange` | Currency exchange: converter + pairs table |
 | `/assets` | Simulated portfolio (Recharts) + asset catalog |
 | `/profile` | User profile (personal data, investor profile, wallet) |
@@ -217,6 +220,7 @@ and will get its own issuer-facing page.
 src/
   app/                 routes (App Router)
   components/
+    landing/           landing page; landing/scene/ is its WebGL (no React, no 3D library)
     trade/             terminal
     exchange/          currency exchange
     portfolio/         /assets
@@ -225,7 +229,9 @@ src/
     web3/              wallets (wagmi, Solana Wallet Standard), testnet banner
     ui/                shared (e.g. Flag.tsx)
   lib/
-    i18n/              copy dictionary (en.ts)
+    i18n/              copy dictionary (en.ts) and the landing's (landing.*.ts)
+    landing/           ticker markets and feed slot, AI entries
+    globe/             country dots (generated) and the country → level input
     web3/              wagmi config, ABIs, token list
     exchange/          /trade real flow: intents, engine API, Supabase reads, chains
     mocks, validators, nav-items, rates
@@ -244,7 +250,8 @@ src/
   only at display time, through `CurrencyContext` (`format()`/`convert()`).
   Fixed rates live in `src/lib/rates.ts`, marked as simulated references. Fixed
   formatting per currency: USDT with 2 decimals, BTC with 8 (satoshis).
-  Exception: the home ticker shows **index points**, not currency; don't convert.
+  The home ticker has names and flags only. A number needs a licensed feed, a source and a
+  timestamp (`MarketFeed` in `src/lib/landing/markets.ts`); never type one in.
 - **Numbers:** JetBrains Mono + `tabular-nums`, right-aligned in tables.
 - **Flags:** `src/components/ui/Flag.tsx` (flag-icons), ~16–18px in lists, ~20px
   when highlighted. Crypto has no country → a lucide icon of the same size, so
@@ -257,6 +264,16 @@ src/
   visible focus, decorative charts with `aria-hidden` (the data also appears in
   a table/legend).
 - **Responsive**, always: test desktop and mobile.
+- **Landing scene:** `src/components/landing/scene/` is plain WebGL2 in a chunk of its own,
+  loaded only on `/`, after the text has painted. It draws only when something changed, so a
+  new animation needs a reason to run and a way to stop. Without WebGL the static sky
+  (`StaticSky`, `HeroHorizon`) and a 2D globe take over; with reduced motion nothing moves.
+  Never put text on the globe, and never let the scene delay or hide the text.
+- **Globe lights:** the input is `{ country, level }[]` and stays **empty until KYC is live**:
+  no example data, not even as a fallback. The contract, with its 20-account floor, is in
+  `docs/globe-data.md`; the dots come from `scripts/generate-globe-dots.mjs`.
+- **AI entries and vendor names:** neutral icons, no vendor logo without written permission,
+  nothing that suggests a partnership (`src/lib/landing/ai-entries.ts`).
 - **CSP:** `src/proxy.ts` sends a per-request nonce CSP (`src/lib/security/csp.ts`); other
   security headers live in `next.config.ts`. A new external host the browser calls must be
   added to `connect-src` there, or it is blocked. No inline `<script>`, no `eval`.
@@ -291,10 +308,10 @@ Git identity for this repository: `Niara <niaragaed@gmail.com>` (local, not `--g
   a language switcher wait for bilingual demand (see "Language").
 - `/profile`: done (personal data, investor profile/suitability and wallet). It
   won't get security or preferences sections.
-- Home: the content sections below the hero are missing (problem, solution,
-  cashback, how it works, roadmap, contact capture)
+- Landing: no market feed is licensed (the ticker has no numbers), no AI entry has a URL, and
+  the globe has no data until KYC is live
 - Page for issuing companies (cashback at the center of the pitch)
-- Replace the remaining mocks (`/assets`, `/exchange`, home) with real data
+- Replace the remaining mocks (`/assets`, `/exchange`) with real data
 - Issuer flow (create mint, listing, listing fee, issuance batches, cashback
   withdrawal) and P2P escrow in the UI
 - Real profile and KYC

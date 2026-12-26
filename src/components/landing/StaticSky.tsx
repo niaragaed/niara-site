@@ -15,8 +15,9 @@ function dots(count: number, seed: number, left = 0): string {
 }
 
 const STARS = [
-  { path: dots(170, 11), size: 1.1, opacity: 0.2 },
-  { path: dots(60, 23), size: 1.6, opacity: 0.24 },
+  // Faint enough for text to keep AA contrast with one of them right behind it.
+  { path: dots(170, 11), size: 1.1, opacity: 0.16 },
+  { path: dots(60, 23), size: 1.6, opacity: 0.17 },
   // Bright ones only at the right, where no text passes over them.
   { path: dots(18, 37, 1230), size: 2.2, opacity: 0.55 },
 ];

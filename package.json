@@ -24,7 +24,6 @@
     "@wallet-standard/features": "1.1.1",
     "@walletconnect/ethereum-provider": "2.26.2",
     "buffer": "6.0.3",
-    "cobe": "^2.0.1",
     "flag-icons": "^7.5.0",
     "lightweight-charts": "^5.2.0",
     "lucide-react": "^1.25.0",

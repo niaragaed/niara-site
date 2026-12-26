@@ -9,7 +9,6 @@ import { landingEn } from "./landing.en";
 export const en = {
   common: {
     demoLabel: "Demonstration",
-    accessTerminal: "Access Terminal",
     createAccount: "Create account",
     disclaimer:
       "This content is for informational purposes only. It does not constitute an offer, investment recommendation, or solicitation to buy or sell securities. Project under development.",
@@ -124,17 +123,6 @@ export const en = {
         `${wallet} could not switch to ${network}${detail ? `: ${detail}` : "."}`,
       otherAction: "Try again. If it keeps failing, unlock the wallet or reload the page.",
     },
-  },
-
-  home: {
-    badge: "Tokenized asset infrastructure",
-    heading: "Trade global assets, 24/7, without intermediaries.",
-    subheading:
-      "Niara tokenizes stocks, ETFs, commodities, and crypto with real backing and trades them on a decentralized exchange — no traditional exchanges, no SWIFT, no borders.",
-    exchangeCta: "Go to Exchange",
-    scrollHint: "Scroll to explore",
-    networksLabel: "Supported assets and networks",
-    comingSoon: "+ coming soon",
   },
 
   landing: landingEn,
