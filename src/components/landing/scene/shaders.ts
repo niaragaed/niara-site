@@ -1,4 +1,4 @@
-// GLSL ES 3.00. Quads come from gl_VertexID, so only the stars need a buffer.
+// GLSL ES 3.00. Quads come from gl_VertexID, so only the stars and the dots need buffers.
 // Every color is a uniform read from the design tokens (see space-scene.ts).
 
 const HEAD = `#version 300 es
@@ -123,9 +123,11 @@ out vec4 color;
 uniform vec3 u_planet;
 uniform vec2 u_sun;
 uniform float u_rim;
+uniform float u_halo;
 uniform float u_pixel;
 uniform float u_reach;
 uniform vec3 u_base;
+uniform vec3 u_surface;
 uniform vec3 u_blue;
 uniform vec3 u_cyan;
 uniform vec3 u_white;
@@ -134,7 +136,7 @@ void main() {
   float px = 1.0 / (u_planet.z * u_pixel);
   float disc = 1.0 - smoothstep(1.0 - px, 1.0 + px, d);
   float facing = max(dot(v_p / max(d, 1e-4), u_sun), 0.0);
-  float lit = pow(facing, 6.0) * u_rim;
+  float lit = mix(pow(facing, 6.0), 0.42 + 0.3 * facing, u_halo) * u_rim;
   float out_px = max(d - 1.0, 0.0) * u_planet.z;
   float in_px = max(1.0 - d, 0.0) * u_planet.z;
 
@@ -145,11 +147,62 @@ void main() {
   vec3 air = u_cyan * 0.55 * exp(-out_px / 5.0) + u_blue * 0.42 * exp(-out_px / (34.0 * far));
   air += u_blue * 0.2 * exp(-out_px / (150.0 * far)) * pow(facing, 30.0);
   // Inside: the light that reaches around the edge.
-  vec3 body = u_base * 0.55 + (u_blue * 0.34 * exp(-in_px / (26.0 * far)) + u_blue * 0.1 * exp(-in_px / (110.0 * far))) * lit;
+  vec3 body = mix(u_base * 0.55, u_surface, u_halo) + (u_blue * 0.34 * exp(-in_px / (26.0 * far)) + u_blue * 0.1 * exp(-in_px / (110.0 * far))) * lit;
   // The edge itself, white where the sun is about to rise.
   float line = exp(-pow((d - 1.0) * u_planet.z / 1.3, 2.0));
-  vec3 edge = mix(u_cyan, u_white, pow(facing, 40.0)) * line * lit;
+  vec3 edge = mix(u_cyan, u_white, pow(facing, 40.0)) * line * lit * (1.0 - 0.75 * u_halo);
 
   float fade = 1.0 - smoothstep(1.0 + u_reach * 0.4, 1.0 + u_reach, d);
   color = vec4(body * disc + air * lit * (1.0 - disc) * fade + edge + dither(gl_FragCoord.xy) * disc, disc);
+}`;
+
+/** Country dots: one flat disc per dot, lying on the sphere, so it narrows toward the edge. */
+export const DOTS_VERTEX = `${HEAD}
+layout(location = 0) in vec3 a_position; // unit vector, see src/lib/globe/dots.ts
+layout(location = 1) in float a_level;   // 0..4
+uniform vec2 u_stage;
+uniform vec3 u_planet;
+uniform vec2 u_turn; // yaw, tilt
+uniform float u_dots;
+out vec2 v_corner;
+out float v_alpha;
+out float v_level;
+void main() {
+  float cy = cos(u_turn.x), sy = sin(u_turn.x), ct = cos(u_turn.y), st = sin(u_turn.y);
+  float z = a_position.z * cy - a_position.x * sy;
+  vec3 n = vec3(a_position.x * cy + a_position.z * sy, a_position.y * ct - z * st, a_position.y * st + z * ct);
+  if (n.z < 0.03) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // far side
+    return;
+  }
+  v_level = a_level / 4.0;
+  v_alpha = u_dots * smoothstep(0.03, 0.3, n.z);
+  v_corner = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0) * (v_level > 0.0 ? 2.4 : 1.25);
+  vec2 outward = length(n.xy) > 1e-4 ? normalize(n.xy) : vec2(1, 0);
+  float size = min(u_planet.z * 0.0052, 3.2) * (1.0 + 0.7 * v_level);
+  vec2 offset = (outward * v_corner.x * n.z + vec2(-outward.y, outward.x) * v_corner.y) * size;
+  vec2 css = u_planet.xy + (n.xy * u_planet.z + offset) * vec2(1, -1);
+  gl_Position = vec4(css / u_stage * vec2(2, -2) + vec2(-1, 1), 0.0, 1.0);
+}`;
+
+/** Level 0 is the same neutral gray for every country. From level 1 up: white, brighter, with a glow. */
+export const DOTS_FRAGMENT = `${HEAD}
+in vec2 v_corner;
+in float v_alpha;
+in float v_level;
+out vec4 color;
+uniform vec3 u_neutral;
+uniform vec3 u_white;
+void main() {
+  float d = length(v_corner);
+  float soft = max(fwidth(d), 0.05);
+  float disc = 1.0 - smoothstep(1.0 - soft, 1.0 + soft, d);
+  if (v_level > 0.0) {
+    float glow = v_level * 0.5 * exp(-d * 1.6) * (1.0 - smoothstep(1.0, 2.4, d));
+    float light = max(disc * mix(0.7, 1.0, v_level), glow) * v_alpha;
+    color = vec4(u_white * light, light);
+  } else {
+    float light = disc * 0.62 * v_alpha;
+    color = vec4(u_neutral * light, light);
+  }
 }`;

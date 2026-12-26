@@ -32,6 +32,17 @@ describe("landing copy", () => {
     });
   });
 
+  it("keeps each product to a heading, a text, one link and up to three facts", () => {
+    for (const { sections } of [landingEn, landingPt]) {
+      expect(Object.keys(sections)).toEqual(["exchange", "sme", "wallet", "register"]);
+      for (const { facts } of Object.values(sections)) expect(facts.length).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it("says next to the globe that the lights do not exist yet", () => {
+    expect(landingEn.sections.exchange.note).toMatch(/will show where Niara's users are.*does not exist yet/);
+  });
+
   it("makes no claim CLAUDE.md forbids", () => {
     const forbidden =
       /decentrali[sz]ed|descentralizad|trustless|fully on-chain|real backing|lastro|without intermediar|sem intermedi|real[- ]time|tempo real|\blive\b|ao vivo|1:1/i;

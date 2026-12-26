@@ -22,6 +22,10 @@ const REGISTER_URL = httpsUrl(process.env.NEXT_PUBLIC_REGISTER_URL);
 const SMES_URL = httpsUrl(process.env.NEXT_PUBLIC_SMES_URL);
 const WALLET_URL = httpsUrl(process.env.NEXT_PUBLIC_WALLET_URL);
 
+/** A product's URL, or null when its variable is unset: hide the link then. */
+export const productUrl = (key: ExternalProduct["key"]): string | null =>
+  EXTERNAL_PRODUCTS.find((p) => p.key === key)?.url ?? null;
+
 /**
  * Where "Create account" goes: Niara Wallet, which creates the passkey account. Null
  * (button hidden) when NEXT_PUBLIC_WALLET_URL is unset.

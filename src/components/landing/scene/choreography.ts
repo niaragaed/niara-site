@@ -10,6 +10,10 @@ export interface Planet {
   sun: readonly [number, number];
   /** Strength of the lit edge, 0..1. */
   rim: number;
+  /** 0 = lit from the sun's side only, 1 = an even glow all around, as on a globe. */
+  halo: number;
+  /** Visibility of the country dots, 0..1. */
+  dots: number;
 }
 
 export interface Stage {
@@ -41,14 +45,48 @@ const unit = (x: number, y: number): [number, number] => {
  */
 export const HORIZON_SCALE = 1.1;
 
+/** Resting view of the globe, in radians: Atlantic in the middle, seen from a little north. */
+export const GLOBE_YAW = 0.55;
+export const GLOBE_TILT = 0.32;
+
 /** Below this width the text takes the whole line, so planets stay out of its way. */
 export const WIDE = 1024;
 
 export function planetIn(place: Place, stage: Stage): Planet {
   const slot = place.slot ?? { x: 0, y: place.top, width: stage.width, height: place.height };
+  const wide = stage.width >= WIDE;
   const long = Math.max(stage.width, stage.height);
-  const radius = HORIZON_SCALE * long;
-  return { x: stage.width / 2, y: slot.y + radius, radius, sun: unit(0.28, 1), rim: 1 };
+  const bottom = place.top + place.height;
+  switch (place.name) {
+    // The whole Earth, inside the slot beside the text, with room for its glow.
+    case "exchange":
+      return {
+        x: slot.x + slot.width / 2,
+        y: slot.y + slot.height / 2,
+        radius: Math.min(slot.width, slot.height) * 0.47,
+        sun: unit(-0.5, 1),
+        rim: 0.8,
+        halo: 1,
+        dots: 1,
+      };
+    // The camera moves on: the edge of the planet to the right of the text...
+    case "sme":
+      return wide
+        ? { x: stage.width * 1.32, y: place.top + place.height * 0.62, radius: stage.width * 0.72, sun: unit(-1, 0.45), rim: 0.8, halo: 0, dots: 0 }
+        : { x: stage.width * 0.8, y: bottom + long * 0.9, radius: long * 0.9 + 56, sun: unit(-0.3, 1), rim: 0.6, halo: 0, dots: 0 };
+    // ...a small and distant one...
+    case "wallet":
+      return wide
+        ? { x: stage.width * 0.79, y: place.top + place.height * 0.46, radius: stage.width * 0.075, sun: unit(0.8, 0.6), rim: 1, halo: 0, dots: 0 }
+        : { x: stage.width * 0.84, y: place.top + 64 + stage.width * 0.08, radius: stage.width * 0.072, sun: unit(0.8, 0.6), rim: 1, halo: 0, dots: 0 };
+    // ...and the horizon again, below the last text.
+    case "register":
+      return { x: stage.width * (wide ? 0.72 : 0.5), y: bottom - 56 + long * 1.5, radius: long * 1.5, sun: unit(0.12, 1), rim: 0.9, halo: 0, dots: 0 };
+    default: {
+      const radius = HORIZON_SCALE * long;
+      return { x: stage.width / 2, y: slot.y + radius, radius, sun: unit(0.28, 1), rim: 1, halo: 0, dots: 0 };
+    }
+  }
 }
 
 export function between(a: Planet, b: Planet, t: number): Planet {
@@ -59,6 +97,8 @@ export function between(a: Planet, b: Planet, t: number): Planet {
     radius: Math.exp(lerp(Math.log(a.radius), Math.log(b.radius), t)),
     sun: unit(lerp(a.sun[0], b.sun[0], t), lerp(a.sun[1], b.sun[1], t)),
     rim: lerp(a.rim, b.rim, t),
+    halo: lerp(a.halo, b.halo, t),
+    dots: lerp(a.dots, b.dots, t),
   };
 }
 

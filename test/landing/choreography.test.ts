@@ -36,8 +36,16 @@ describe("landing choreography", () => {
     expect(planetsAt([], stage, false)).toEqual([]);
   });
 
+  it("puts the globe in its slot, with room for the glow, and shows its dots", () => {
+    const slot = { x: 560, y: 200, width: 400, height: 400 };
+    const globe = planetIn({ name: "exchange", top: 0, height: 800, slot }, stage);
+    expect([globe.x, globe.y]).toEqual([760, 400]);
+    expect(globe.radius).toBeLessThan(200);
+    expect(globe.dots).toBe(1);
+  });
+
   it("changes scale evenly", () => {
-    const a = { x: 0, y: 0, radius: 100, sun: [0, 1], rim: 1 } as const;
+    const a = { x: 0, y: 0, radius: 100, sun: [0, 1], rim: 1, halo: 0, dots: 0 } as const;
     expect(between(a, { ...a, radius: 10000 }, 0.5).radius).toBeCloseTo(1000);
   });
 });

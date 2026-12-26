@@ -1,11 +1,14 @@
 // The landing page's 3D scene in plain WebGL2: no 3D library. It only knows how to draw one
 // frame; run.ts decides when. Null means "no WebGL2 here", and the static sky stays.
-import { WIDE, type Planet, type Stage } from "./choreography";
+import type { GlobeDots } from "@/lib/globe/dots";
+import { GLOBE_TILT, WIDE, type Planet, type Stage } from "./choreography";
 import * as glsl from "./shaders";
 
 export interface Frame {
   stage: Stage;
   planets: readonly Planet[];
+  /** Rotation of the globe around its axis, radians. */
+  yaw: number;
   /** Pointer position, -0.5..0.5 from the middle of the viewport. */
   pointer: readonly [number, number];
   /** Screens scrolled from the top. */
@@ -101,7 +104,12 @@ function starField(count: number): Float32Array {
   return stars;
 }
 
-export async function createSpaceScene(canvas: HTMLCanvasElement): Promise<SpaceScene | null> {
+/** `levels`: the light of each dot, from `dotLevels`. */
+export async function createSpaceScene(
+  canvas: HTMLCanvasElement,
+  dots: GlobeDots,
+  levels: Uint8Array,
+): Promise<SpaceScene | null> {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false });
   if (!gl) return null;
   await pause();
@@ -111,16 +119,19 @@ export async function createSpaceScene(canvas: HTMLCanvasElement): Promise<Space
     sky: [glsl.FULLSCREEN_VERTEX, glsl.SKY_FRAGMENT],
     stars: [glsl.STARS_VERTEX, glsl.STARS_FRAGMENT],
     planet: [glsl.PLANET_VERTEX, glsl.PLANET_FRAGMENT],
+    dots: [glsl.DOTS_VERTEX, glsl.DOTS_FRAGMENT],
   });
   if (!built) return null;
   const { programs, handles } = built;
 
   const colors = {
     base: token("--color-bg-base"),
+    surface: token("--color-bg-surface"),
     blue: token("--color-accent-blue"),
     violet: token("--color-accent-violet"),
     cyan: token("--color-accent-cyan"),
     white: token("--color-text-primary"),
+    neutral: token("--color-text-secondary"),
   };
 
   const quad = gl.createVertexArray();
@@ -152,7 +163,22 @@ export async function createSpaceScene(canvas: HTMLCanvasElement): Promise<Space
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 
-  function draw({ stage, planets, pointer, travel, still, quiet, clear }: Frame) {
+  const dotArray = gl.createVertexArray();
+  const dotBuffer = gl.createBuffer();
+  const levelBuffer = gl.createBuffer();
+  gl.bindVertexArray(dotArray);
+  gl.bindBuffer(gl.ARRAY_BUFFER, dotBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, dots.positions, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribDivisor(0, 1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, levelBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, levels, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 1, gl.UNSIGNED_BYTE, false, 0, 0);
+  gl.vertexAttribDivisor(1, 1);
+
+  function draw({ stage, planets, yaw, pointer, travel, still, quiet, clear }: Frame) {
     if (!gl || gl.isContextLost()) return;
     const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
     const width = Math.max(1, Math.round(stage.width * ratio));
@@ -211,12 +237,25 @@ export async function createSpaceScene(canvas: HTMLCanvasElement): Promise<Space
       gl.uniform1f(programs.planet.at("u_reach"), reach);
       gl.uniform2f(programs.planet.at("u_sun"), planet.sun[0], planet.sun[1]);
       gl.uniform1f(programs.planet.at("u_rim"), planet.rim);
+      gl.uniform1f(programs.planet.at("u_halo"), planet.halo);
       gl.uniform1f(programs.planet.at("u_pixel"), ratio);
       gl.uniform3fv(programs.planet.at("u_base"), colors.base);
+      gl.uniform3fv(programs.planet.at("u_surface"), colors.surface);
       gl.uniform3fv(programs.planet.at("u_blue"), colors.blue);
       gl.uniform3fv(programs.planet.at("u_cyan"), colors.cyan);
       gl.uniform3fv(programs.planet.at("u_white"), colors.white);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      if (planet.dots < 0.01) continue;
+      gl.bindVertexArray(dotArray);
+      programs.dots.use();
+      gl.uniform2f(programs.dots.at("u_stage"), stage.width, stage.height);
+      gl.uniform3f(programs.dots.at("u_planet"), planet.x, planet.y, planet.radius);
+      gl.uniform2f(programs.dots.at("u_turn"), yaw, GLOBE_TILT);
+      gl.uniform1f(programs.dots.at("u_dots"), planet.dots);
+      gl.uniform3fv(programs.dots.at("u_neutral"), colors.neutral);
+      gl.uniform3fv(programs.dots.at("u_white"), colors.white);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, levels.length);
     }
   }
 
@@ -224,8 +263,8 @@ export async function createSpaceScene(canvas: HTMLCanvasElement): Promise<Space
     draw,
     destroy() {
       gl.deleteTexture(texture);
-      gl.deleteBuffer(starBuffer);
-      [quad, starArray].forEach((array) => gl.deleteVertexArray(array));
+      [starBuffer, dotBuffer, levelBuffer].forEach((buffer) => gl.deleteBuffer(buffer));
+      [quad, starArray, dotArray].forEach((array) => gl.deleteVertexArray(array));
       handles.forEach((program) => gl.deleteProgram(program));
       // Frees the GPU memory now instead of at the next garbage collection.
       gl.getExtension("WEBGL_lose_context")?.loseContext();

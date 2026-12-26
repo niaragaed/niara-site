@@ -2,6 +2,15 @@
 // type, so neither can miss a key. The site renders English (`en.landing`); there is no
 // language switch yet.
 
+/** One product: a heading, a short explanation, up to three facts and the text of its link. */
+export interface LandingSection {
+  heading: string;
+  text: string;
+  facts: readonly string[];
+  note?: string;
+  link: string;
+}
+
 export interface LandingDictionary {
   meta: { title: string; description: string };
   ticker: {
@@ -21,4 +30,5 @@ export interface LandingDictionary {
     testnet: string;
     scroll: string;
   };
+  sections: Record<"exchange" | "sme" | "wallet" | "register", LandingSection>;
 }
