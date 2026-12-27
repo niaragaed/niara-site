@@ -130,7 +130,7 @@ If something needs a hex value (Recharts, lightweight-charts, the landing's WebG
 read the CSS vars with `getComputedStyle`.
 
 **Surfaces:** `bg-base` #05070E · `bg-surface` #0A0E1A · `bg-elevated` #111728 · `border` #1C2438
-**Text:** `text-primary` #F4F6FB · `text-secondary` #A6B0C3 · `text-muted` #6B7688
+**Text:** `text-primary` #F4F6FB · `text-secondary` #A6B0C3 · `text-muted` #838EA1 (WCAG AA on every surface; never with an opacity)
 **Accent:** `accent-blue` #2E6BFF · `accent-violet` #7B3FE4 · `accent-cyan` #38BDF8
 **Primary gradient:** `bg-gradient-primary` (135deg, blue → violet)
 **Semantic:** `positive` #16C784 (buy) · `negative` #F6465D (sell) · `warning` #F0B90B

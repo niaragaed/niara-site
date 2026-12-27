@@ -48,7 +48,7 @@ describe("the site's copy", () => {
 
   it("says in the docs what Niara is and whom the user trusts", () => {
     const docs = JSON.stringify(en.docs);
-    for (const fact of [/self-custody/, /from its own wallet/, /off-chain/, /settles? on-chain/, /trusted party/, /approves the listing/, /test networks/]) {
+    for (const fact of [/self-custody exchange/, /Direct listing of businesses and companies/, /approves every listing/, /from its own wallet/, /off-chain/, /settles? on-chain/, /trusted party/, /approves the listing/, /test networks/]) {
       expect(docs).toMatch(fact);
     }
   });

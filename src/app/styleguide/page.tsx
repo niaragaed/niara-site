@@ -16,7 +16,7 @@ const surfaceSwatches: Swatch[] = [
 const textSwatches: Swatch[] = [
   { label: "text-primary", hex: "#F4F6FB", className: "bg-text-primary" },
   { label: "text-secondary", hex: "#A6B0C3", className: "bg-text-secondary" },
-  { label: "text-muted", hex: "#6B7688", className: "bg-text-muted" },
+  { label: "text-muted", hex: "#838EA1", className: "bg-text-muted" },
 ];
 
 const accentSwatches: Swatch[] = [

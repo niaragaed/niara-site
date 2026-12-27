@@ -741,7 +741,7 @@ export const en = {
     },
 
     whatIs:
-      "Niara is an exchange for tokenized securities, with self-custody and curated listing. A company creates its own token from its own wallet, and that token is the security itself: equity, fixed income or credit. Niara decides which assets can be listed and never holds anyone's assets. Today it runs only on public test networks, with test tokens that have no real value.",
+      "Niara is a self-custody exchange for tokenized securities: your assets stay in your own wallet, and Niara never holds them. A company creates its own token from its own wallet, and that token is the security itself: equity, fixed income or credit. Niara approves every listing. Orders are matched off-chain and each match settles on-chain. Today it runs only on public test networks, with test tokens that have no real value.",
 
     tokenizationSteps: [
       {
@@ -749,8 +749,8 @@ export const en = {
         text: "The company creates the token from its own wallet. The token is the security, not a receipt for something kept elsewhere.",
       },
       {
-        title: "Listing approval",
-        text: "The asset can be traded only after Niara approves the listing. Niara controls what is listed, not who holds it.",
+        title: "Direct listing of businesses and companies",
+        text: "The company that issued the asset asks Niara to list it. Niara approves every listing, and the asset can be traded only after that. Niara controls what is listed, not who holds it.",
       },
       {
         title: "Off-chain matching",

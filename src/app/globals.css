@@ -18,7 +18,8 @@
   /* Texto */
   --color-text-primary: #f4f6fb;
   --color-text-secondary: #a6b0c3;
-  --color-text-muted: #6b7688;
+  /* Small text: at least 4.5:1 on every surface above (test/styles/contrast.test.ts). */
+  --color-text-muted: #838ea1;
 
   /* Acento */
   --color-accent-blue: #2e6bff;
