@@ -4,6 +4,10 @@
 // None of these is listed on Niara, and /trade?market=<slug> says so. When one is, give it
 // its network and token address here and have /trade select exactly that listing. Never match
 // by symbol: any issuer can choose the symbol "DAX".
+//
+// With TradingView's widget on (tradingview.ts), its tape covers these names. They stay in the
+// page as its fallback and as the way to reach a market by keyboard.
+import { TAPE_MARKETS, tapeSlug } from "./tradingview";
 
 interface MarketBase {
   /** Used in `/trade?market=<slug>`. Part of a public URL: never rename one. */
@@ -40,9 +44,12 @@ export const MARKETS: readonly Market[] = [
 export const marketHref = (slug: string) => `/trade?market=${slug}`;
 
 /** The market of a `?market=` value, or null for anything that is not a known slug. */
-export function findMarket(param: string | string[] | undefined): Market | null {
+export function findMarket(param: string | string[] | undefined): MarketBase | null {
   const slug = Array.isArray(param) ? param[0] : param;
-  return MARKETS.find((m) => m.slug === slug) ?? null;
+  const named = MARKETS.find((m) => m.slug === slug);
+  if (named) return named;
+  const onTape = TAPE_MARKETS.find((m) => tapeSlug(m.symbol) === slug);
+  return onTape ? { slug: tapeSlug(onTape.symbol), name: onTape.name } : null;
 }
 
 /** One quote of a licensed market data feed, already formatted for display. */

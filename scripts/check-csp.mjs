@@ -1,8 +1,8 @@
 // Checks the built site: run `npm run build` first, then `npm run test:csp`.
 // Starts `next start` on a free 127.0.0.1 port and asks every page twice. Each
 // answer must carry its own CSP nonce, that nonce must be on every <script> of the
-// page, and the static security headers of next.config.ts must be there. Prints no
-// CSP: it holds the configured RPC hosts.
+// page, and the static security headers of next.config.ts must be there. Only / may allow
+// TradingView. Prints no CSP: it holds the configured RPC hosts.
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:net";
@@ -59,6 +59,8 @@ try {
       check(response.status === status, `${path}: status ${response.status}`);
       checkHeaders(path, response);
       const scriptSrc = response.headers.get("content-security-policy")?.match(/script-src ([^;]*)/)?.[1] ?? "";
+      const csp = response.headers.get("content-security-policy") ?? "";
+      check(path === "/" || !csp.includes("tradingview"), `${path}: TradingView is allowed`);
       const nonce = scriptSrc.match(/'nonce-([^']+)'/)?.[1];
       check(nonce, `${path}: no nonce in script-src`);
       check(scriptSrc === `'self' 'nonce-${nonce}' 'strict-dynamic'`, `${path}: script-src is not strict`);

@@ -17,6 +17,10 @@ export interface LandingDictionary {
     ariaLabel: string;
     /** Source and time of a licensed quote; nothing renders it while the feed is empty. */
     quoteNote: (source: string, time: string) => string;
+    /** Beside TradingView's widget. */
+    tapeSource: string;
+    /** The widget shows its own short names and has no setting to change them. */
+    tapeCfds: string;
   };
   /** The button that stops the ticker and the globe. */
   motion: { pause: string; play: string };

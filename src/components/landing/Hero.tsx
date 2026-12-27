@@ -2,9 +2,15 @@ import { Bot, ChevronDown, ExternalLink, FlaskConical, MessageCircle } from "luc
 import { IndexTicker } from "@/components/IndexTicker";
 import { en } from "@/lib/i18n/en";
 import { AI_ENTRIES, type AiEntry } from "@/lib/landing/ai-entries";
+import { TRADINGVIEW_TICKER } from "@/lib/landing/tradingview";
 import { HeroHorizon } from "./HeroHorizon";
 
 const t = en.landing.hero;
+
+/** On a small phone the TradingView ticker has its source text below it, so the rest gives way. */
+const tight = TRADINGVIEW_TICKER
+  ? { text: "max-sm:short:pt-1 max-sm:short:pb-1", list: "max-sm:short:mt-1.5", slot: "max-sm:short:min-h-0 max-sm:short:pt-2 max-sm:short:pb-1" }
+  : { text: "", list: "", slot: "" };
 
 /** The element after the hero, where "Scroll to discover" goes. */
 export const DISCOVER_ID = "discover";
@@ -55,7 +61,7 @@ export function Hero() {
     >
       <IndexTicker />
 
-      <div className="flex flex-1 flex-col items-center justify-center px-6 pb-6 pt-8 text-center short:pb-3 short:pt-3">
+      <div className={`flex flex-1 flex-col items-center justify-center px-6 pb-6 pt-8 text-center short:pb-3 short:pt-3 ${tight.text}`}>
         <div data-scene-quiet className="flex w-full max-w-3xl flex-col items-center">
           <h1
             id="hero-heading"
@@ -66,7 +72,7 @@ export function Hero() {
           <p className="mt-5 font-display text-xl text-text-primary sm:mt-7 sm:text-3xl short:mt-3">{t.subtitle}</p>
           <p className="mt-3 max-w-xl text-balance text-base text-text-secondary sm:text-lg short:mt-2">{t.text}</p>
 
-          <ul aria-label={t.entriesLabel} className="mt-7 flex flex-wrap justify-center gap-x-1 gap-y-2 sm:mt-9 short:mt-3 short:gap-y-0">
+          <ul aria-label={t.entriesLabel} className={`mt-7 flex flex-wrap justify-center gap-x-1 gap-y-2 sm:mt-9 short:mt-3 short:gap-y-0 ${tight.list}`}>
             {AI_ENTRIES.map((entry) => (
               <li key={entry.name}>
                 <Entry entry={entry} />
@@ -78,7 +84,7 @@ export function Hero() {
       </div>
 
       {/* The planet starts at the top of this block, so its bright edge never crosses the text. */}
-      <div data-scene-slot className="relative flex min-h-36 flex-col items-center justify-end px-6 pb-6 text-center sm:min-h-[21svh] short:min-h-[15svh] short:pb-3">
+      <div data-scene-slot className={`relative flex min-h-36 flex-col items-center justify-end px-6 pb-6 text-center sm:min-h-[21svh] short:min-h-[15svh] short:pb-3 ${tight.slot}`}>
         <HeroHorizon />
         <div data-scene-quiet className="flex flex-col items-center gap-4 short:gap-1">
           <p className="flex items-center gap-2 text-sm text-text-secondary">

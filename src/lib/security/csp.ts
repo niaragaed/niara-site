@@ -8,6 +8,7 @@
 // confirms transactions over a subscription). Wallet extensions talk to the page
 // through window events (EIP-6963, Wallet Standard), not through the network, so
 // they need nothing here.
+import { TAPE_ORIGIN } from "@/lib/landing/tradingview";
 import { baseSepolia, hyperliquidEvmTestnet, robinhoodTestnet, sepolia, tempoModerato } from "viem/chains";
 
 /** The origin of a URL, or null when it is missing or not http(s)/ws(s). */
@@ -96,13 +97,18 @@ export function buildCsp({
   dev,
   connect,
   walletConnect = false,
+  tradingView = false,
 }: {
   nonce: string;
   dev: boolean;
   connect: readonly string[];
   walletConnect?: boolean;
+  /** Only for `/`, and only while the ticker's TradingView switch is on. */
+  tradingView?: boolean;
 }): string {
   const wc = walletConnect ? WALLETCONNECT_SOURCES : { connect: [], img: [], font: [], frame: [] };
+  // The widget's script needs no entry: our own script adds it, which 'strict-dynamic' allows.
+  const frames = [...wc.frame, ...(tradingView ? [TAPE_ORIGIN] : [])];
   const directives: [string, ...string[]][] = [
     ["default-src", "'self'"],
     // React needs eval only in development (debug stack reconstruction).
@@ -117,8 +123,9 @@ export function buildCsp({
     ["connect-src", "'self'", ...connect, ...wc.connect],
     ["worker-src", "'self'", "blob:"],
     ["manifest-src", "'self'"],
-    // WalletConnect's Verify API runs in an iframe; nothing else is framed.
-    wc.frame.length > 0 ? ["frame-src", ...wc.frame] : ["frame-src", "'none'"],
+    // WalletConnect's Verify API and TradingView's data connection run in iframes; nothing
+    // else is framed.
+    ["frame-src", ...(frames.length > 0 ? frames : ["'none'"])],
     ["object-src", "'none'"],
     ["base-uri", "'self'"],
     ["form-action", "'self'"],

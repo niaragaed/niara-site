@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { TAPE_ORIGIN } from "@/lib/landing/tradingview";
 import { WALLETCONNECT_SOURCES, buildCsp, originOf, wsOriginOf } from "@/lib/security/csp";
 
 const directive = (csp: string, name: string) =>
@@ -44,6 +45,14 @@ describe("CSP", () => {
     expect(originOf("not a url")).toBeNull();
     expect(wsOriginOf("https://api.devnet.solana.com")).toBe("wss://api.devnet.solana.com");
     expect(wsOriginOf("http://127.0.0.1:8899")).toBe("ws://127.0.0.1:8900");
+  });
+
+  it("adds TradingView's one host, as a frame, only when asked, and leaves the rest as it was", () => {
+    expect(prod).not.toContain("tradingview");
+    const tv = buildCsp({ nonce: "abc123", dev: false, connect, tradingView: true });
+    expect(tv).toBe(prod.replace("frame-src 'none'", `frame-src ${TAPE_ORIGIN}`));
+    const both = buildCsp({ nonce: "abc123", dev: false, connect, walletConnect: true, tradingView: true });
+    expect(directive(both, "frame-src")).toEqual([...WALLETCONNECT_SOURCES.frame, TAPE_ORIGIN]);
   });
 
   it("adds the WalletConnect hosts only when enabled", () => {

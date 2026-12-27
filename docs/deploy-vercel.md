@@ -68,6 +68,8 @@ Set them in Vercel → Project → Settings → Environment Variables, scope
 | `NEXT_PUBLIC_REGISTER_URL` | `https://register.niaraglobal.com` (empty = the "Register" link and the "Register record ↗" links on `/trade` are hidden) |
 | `NEXT_PUBLIC_SMES_URL` | `https://sme.niaraglobal.com` (empty = the "SMEs" link is hidden) |
 | `NEXT_PUBLIC_WALLET_URL` | `https://wallet.niaraglobal.com` (empty = the "Wallet" link and the header's "Create account" button are hidden) |
+| **Market values on `/`** (TradingView's widget, see `docs/market-data.md`) | |
+| `NEXT_PUBLIC_TRADINGVIEW_TICKER` | `on`, or empty for names only. **Testnet only: turn it off before mainnet**, unless TradingView agrees in writing |
 | **AI entries on `/`** (a public https URL makes the entry a link; empty = "Coming soon", not clickable) | |
 | `NEXT_PUBLIC_AI_CLAUDE_URL` | *(empty)* |
 | `NEXT_PUBLIC_AI_CHATGPT_URL` | *(empty)* |
@@ -135,7 +137,8 @@ Vercel issues the HTTPS certificates once the records resolve.
 - `src/proxy.ts`: a per-request `Content-Security-Policy` with a nonce. Scripts run
   only with the nonce (`'strict-dynamic'`), with no `'unsafe-inline'` and, in
   production, no `'unsafe-eval'`. `connect-src` allows only the engine, Supabase and
-  the RPCs above (plus Solana devnet's WebSocket), and `frame-ancestors 'none'`.
+  the RPCs above (plus Solana devnet's WebSocket), and `frame-ancestors 'none'`. With
+  `NEXT_PUBLIC_TRADINGVIEW_TICKER=on`, `/` alone may also frame `widgets.tradingview-widget.com`.
 - `next.config.ts`: `X-Frame-Options: DENY`, HSTS (two years, subdomains, no
   `preload`), `Referrer-Policy: strict-origin-when-cross-origin`,
   `X-Content-Type-Options: nosniff` and a `Permissions-Policy` that turns off

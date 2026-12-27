@@ -78,7 +78,10 @@ regulatory risk.
 - `test/copy/honesty.test.ts` fails if any text in `src/` claims 1:1 backing, custody other
   than self-custody, or decentralization.
 - Don't show third-party logos (Goldman Sachs, asset managers, etc.); they
-  would suggest partnerships that don't exist.
+  would suggest partnerships that don't exist. One exception: TradingView's own logo and
+  attribution line in its Ticker Tape widget on `/`. Their terms require them, so they stay
+  exactly as delivered: never restyled, and never hidden while its data shows. The logos of
+  exchanges stay off (`hide-logo`).
 
 ### Real testnet flow (`/trade`)
 
@@ -252,8 +255,13 @@ src/
   only at display time, through `CurrencyContext` (`format()`/`convert()`).
   Fixed rates live in `src/lib/rates.ts`, marked as simulated references. Fixed
   formatting per currency: USDT with 2 decimals, BTC with 8 (satoshis).
-  The home ticker has names and flags only. A number needs a licensed feed, a source and a
+  Our own home ticker has names and flags only. A number needs a licensed feed, a source and a
   timestamp (`MarketFeed` in `src/lib/landing/markets.ts`); never type one in.
+- **TradingView's widget** (`NEXT_PUBLIC_TRADINGVIEW_TICKER=on`, `src/lib/landing/tradingview.ts`)
+  is the only source of market values, on `/` only, and only on testnet: it must be **off before
+  mainnet** unless TradingView agrees in writing. Never read, store, proxy or trade on its data.
+  A CFD is named as a CFD ("US 500 CFD"), never as the index. Test a symbol in the real widget
+  before adding it, and record it in `docs/market-data.md`.
 - **Numbers:** JetBrains Mono + `tabular-nums`, right-aligned in tables.
 - **Flags:** `src/components/ui/Flag.tsx` (flag-icons), ~16–18px in lists, ~20px
   when highlighted. Crypto has no country → a lucide icon of the same size, so
@@ -279,7 +287,8 @@ src/
   nothing that suggests a partnership (`src/lib/landing/ai-entries.ts`).
 - **CSP:** `src/proxy.ts` sends a per-request nonce CSP (`src/lib/security/csp.ts`); other
   security headers live in `next.config.ts`. A new external host the browser calls must be
-  added to `connect-src` there, or it is blocked. No inline `<script>`, no `eval`.
+  added to `connect-src` there, or it is blocked. No inline `<script>`, no `eval`. TradingView's
+  host is allowed on `/` only, so with the widget on, links from `/` load a new document.
 - **Wallets:** one connect dialog (`src/components/web3/WalletDialog.tsx`). EVM detected only
   through EIP-6963, mobile EVM through WalletConnect (lazy, project id in env), Solana through Wallet
   Standard. Never read or write `window.ethereum`. "Get a wallet" links only to official vendor
@@ -311,7 +320,7 @@ Git identity for this repository: `Niara <niaragaed@gmail.com>` (local, not `--g
   a language switcher wait for bilingual demand (see "Language").
 - `/profile`: done (personal data, investor profile/suitability and wallet). It
   won't get security or preferences sections.
-- Landing: no market feed is licensed (the ticker has no numbers), no AI entry has a URL, and
+- Landing: no market feed is licensed (the ticker's only numbers are TradingView's widget, which needs their written agreement before mainnet), no AI entry has a URL, and
   the globe has no data until KYC is live
 - Page for issuing companies (cashback at the center of the pitch)
 - Replace the remaining mocks (`/assets`, `/exchange`) with real data

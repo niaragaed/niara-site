@@ -1,11 +1,14 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Bitcoin, Coins } from "lucide-react";
 import { MotionToggle, useMotionPaused } from "@/components/landing/MotionToggle";
+import { TradingViewTape } from "@/components/landing/TradingViewTape";
 import { Flag } from "@/components/ui/Flag";
 import { en } from "@/lib/i18n/en";
 import { MARKETS, MARKET_FEED, displayQuote, marketHref, utcTime, type Market, type MarketFeed } from "@/lib/landing/markets";
+import { TRADINGVIEW_TICKER } from "@/lib/landing/tradingview";
 
 const t = en.landing.ticker;
 
@@ -52,33 +55,72 @@ function Cards({ feed, copy = false }: { feed: MarketFeed; copy?: boolean }) {
 }
 
 /**
- * The strip of markets under the header: flag and name, each linking to /trade. It stops
- * with its button, and while the pointer or the keyboard focus is on it. With reduced motion
- * it does not move at all (it scrolls by hand instead).
+ * The strip of names: flag and name, each linking to /trade. It stops with its button, and
+ * while the pointer or the keyboard focus is on it. With reduced motion it does not move at
+ * all (it scrolls by hand instead).
  */
-export function IndexTicker({ feed = MARKET_FEED }: { feed?: MarketFeed }) {
-  const paused = useMotionPaused();
+function Names({ feed, still, className = "" }: { feed: MarketFeed; still: boolean; className?: string }) {
   return (
-    <div className="flex w-full border-b border-border/60">
-      {/* Outside the strip, or its own focus and hover would hold the strip still. */}
-      <MotionToggle className="border-r border-border/60" />
-      <nav
-        aria-label={t.ariaLabel}
-        // Focusing a card makes the browser scroll the strip to it. Undo that when the focus
-        // leaves, or the loop would restart from the middle and run out of cards.
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.scrollLeft = 0;
-        }}
-        className="group min-w-0 flex-1 overflow-hidden py-3 motion-reduce:overflow-x-auto"
+    <nav
+      aria-label={t.ariaLabel}
+      // Focusing a card makes the browser scroll the strip to it. Undo that when the focus
+      // leaves, or the loop would restart from the middle and run out of cards.
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.scrollLeft = 0;
+      }}
+      className={`group min-w-0 flex-1 overflow-hidden py-3 motion-reduce:overflow-x-auto ${className}`}
+    >
+      <div
+        data-paused={still || undefined}
+        className="flex w-max animate-ticker group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] data-paused:[animation-play-state:paused] motion-reduce:animate-none"
       >
-        <div
-          data-paused={paused || undefined}
-          className="flex w-max animate-ticker group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] data-paused:[animation-play-state:paused] motion-reduce:animate-none"
-        >
-          <Cards feed={feed} />
-          <Cards feed={feed} copy />
+        <Cards feed={feed} />
+        <Cards feed={feed} copy />
+      </div>
+    </nav>
+  );
+}
+
+/**
+ * The markets under the header. With the TradingView switch on, their widget covers the strip
+ * of names once it works, in space kept for it from the start, so nothing moves. The names
+ * stay under it for the keyboard, which cannot reach the widget's symbols: they show while one
+ * of them has the focus.
+ */
+export function IndexTicker({ feed = MARKET_FEED, tape = TRADINGVIEW_TICKER }: { feed?: MarketFeed; tape?: boolean }) {
+  const paused = useMotionPaused();
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+
+  // The button is outside the strip, or its own focus and hover would hold the strip still.
+  const toggle = <MotionToggle className="border-r border-border/60" />;
+  if (!tape) {
+    return (
+      <div className="flex w-full border-b border-border/60">
+        {toggle}
+        <Names feed={feed} still={paused} />
+      </div>
+    );
+  }
+  return (
+    <div className="flex w-full flex-wrap border-b border-border/60 bg-bg-base/80 lg:flex-nowrap">
+      {toggle}
+      {/* 78px is the height of the compact widget with its attribution line. */}
+      <div className="relative flex min-h-[78px] min-w-0 flex-1 flex-col justify-center">
+        <Names
+          feed={feed}
+          still={paused}
+          // With reduced motion the strip has a scrollbar, and must still fit in the 78px. Under
+          // the widget it rests at its start, or a focused name could be off the left edge.
+          className={`w-full flex-none motion-reduce:py-1 ${ready ? "[&>div]:animate-none pointer-events-none absolute inset-0 z-10 flex items-center opacity-0 focus-within:pointer-events-auto focus-within:bg-bg-base focus-within:opacity-100" : ""}`}
+        />
+        <div className={ready ? "w-full" : "invisible absolute inset-x-0 top-0"}>
+          <TradingViewTape onReady={onReady} />
         </div>
-      </nav>
+      </div>
+      <div className={`w-full px-4 pb-1.5 text-center text-xs text-text-secondary lg:flex lg:w-64 lg:flex-col lg:justify-center lg:border-l lg:border-border/60 lg:py-1.5 lg:text-left ${ready ? "" : "invisible"}`}>
+        <p className="font-medium text-text-primary max-lg:inline">{t.tapeSource}</p> <p className="max-lg:inline">{t.tapeCfds}</p>
+      </div>
     </div>
   );
 }

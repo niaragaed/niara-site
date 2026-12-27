@@ -9,6 +9,8 @@ export const landingPt: LandingDictionary = {
   ticker: {
     ariaLabel: "Mercados",
     quoteNote: (source, time) => `${source}, ${time}`,
+    tapeSource: "Dados de mercado do TradingView. Não são preços da Niara.",
+    tapeCfds: "SPX500, NAS100, GOLD e similares são CFDs, não índices oficiais.",
   },
   motion: { pause: "Pausar as animações", play: "Retomar as animações" },
   hero: {

@@ -1,0 +1,78 @@
+// TradingView's Ticker Tape widget: the one place on the site with market values. They are
+// TradingView's, drawn by TradingView's own code; Niara never reads, stores or proxies them.
+// How each symbol was checked, and what the widget contacts: docs/market-data.md.
+
+/**
+ * The switch. Anything but "on" keeps the ticker with names only and TradingView out of the
+ * page and the CSP. It must be off before mainnet unless TradingView agrees in writing.
+ */
+export const TRADINGVIEW_TICKER = process.env.NEXT_PUBLIC_TRADINGVIEW_TICKER === "on";
+
+/** TradingView's widget host: the script, its parts and the frame that holds its data connection. */
+export const TAPE_ORIGIN = "https://widgets.tradingview-widget.com";
+export const TAPE_SCRIPT = `${TAPE_ORIGIN}/w/en/tv-ticker-tape.js`;
+
+/** `index`: the official index. `cfd`: a broker's or TradingView's CFD. `spot`: a crypto pair. */
+export interface TapeMarket {
+  /** TradingView's symbol, EXCHANGE:TICKER. */
+  symbol: string;
+  /** Our name for it. A CFD is always named as one, never as the index it follows. */
+  name: string;
+  kind: "index" | "cfd" | "spot";
+}
+
+// Only symbols that were seen working in the widget (docs/market-data.md, 2026-12-27).
+export const TAPE_MARKETS: readonly TapeMarket[] = [
+  { symbol: "FOREXCOM:SPXUSD", name: "US 500 CFD", kind: "cfd" },
+  { symbol: "FOREXCOM:NSXUSD", name: "US 100 CFD", kind: "cfd" },
+  { symbol: "FOREXCOM:DJI", name: "US 30 CFD", kind: "cfd" },
+  { symbol: "BMFBOVESPA:IBOV", name: "Ibovespa", kind: "index" },
+  { symbol: "BITSTAMP:BTCUSD", name: "BTC/USD", kind: "spot" },
+  { symbol: "TVC:GOLD", name: "Gold CFD", kind: "cfd" },
+  { symbol: "FOREXCOM:US2000", name: "US 2000 CFD", kind: "cfd" },
+  { symbol: "TSX:TSX", name: "S&P/TSX Composite", kind: "index" },
+  { symbol: "BCS:MXIPSAGC", name: "MSCI IPSA", kind: "index" },
+  { symbol: "FOREXCOM:EU50", name: "EU 50 CFD", kind: "cfd" },
+  { symbol: "FOREXCOM:UKXGBP", name: "UK 100 CFD", kind: "cfd" },
+  { symbol: "XETR:DAX", name: "DAX", kind: "index" },
+  { symbol: "EURONEXT:PX1", name: "CAC 40", kind: "index" },
+  { symbol: "BME:IBC", name: "IBEX 35", kind: "index" },
+  { symbol: "SIX:SMI", name: "SMI", kind: "index" },
+  { symbol: "VIE:ATX", name: "ATX", kind: "index" },
+  { symbol: "OMXSTO:OMXS30", name: "OMX Stockholm 30", kind: "index" },
+  { symbol: "OMXCOP:OMXC25", name: "OMX Copenhagen 25", kind: "index" },
+  { symbol: "OMXHEX:OMXH25", name: "OMX Helsinki 25", kind: "index" },
+  { symbol: "GPW:WIG20", name: "WIG20", kind: "index" },
+  { symbol: "PSECZ:PX", name: "PX", kind: "index" },
+  { symbol: "BET:BUX", name: "BUX", kind: "index" },
+  { symbol: "BVB:BET", name: "BET", kind: "index" },
+  { symbol: "ATHEX:GD", name: "ATHEX Composite", kind: "index" },
+  { symbol: "FOREXCOM:JPXJPY", name: "Japan 225 CFD", kind: "cfd" },
+  { symbol: "SSE:000001", name: "SSE Composite", kind: "index" },
+  { symbol: "HSI:HSI", name: "Hang Seng", kind: "index" },
+  { symbol: "BSE:SENSEX", name: "Sensex", kind: "index" },
+  { symbol: "FOREXCOM:AUXAUD", name: "Australia 200 CFD", kind: "cfd" },
+  { symbol: "IDX:COMPOSITE", name: "IDX Composite", kind: "index" },
+  { symbol: "TASE:TA35", name: "TA-35", kind: "index" },
+  { symbol: "EGX:EGX30", name: "EGX 30", kind: "index" },
+  { symbol: "CSEMA:MASI", name: "MASI", kind: "index" },
+  { symbol: "TVC:SILVER", name: "Silver CFD", kind: "cfd" },
+  { symbol: "TVC:PLATINUM", name: "Platinum CFD", kind: "cfd" },
+  { symbol: "TVC:PALLADIUM", name: "Palladium CFD", kind: "cfd" },
+  { symbol: "OANDA:XCUUSD", name: "Copper CFD", kind: "cfd" },
+  { symbol: "PEPPERSTONE:ALUMINIUM", name: "Aluminium CFD", kind: "cfd" },
+  { symbol: "TVC:USOIL", name: "WTI crude oil CFD", kind: "cfd" },
+  { symbol: "TVC:UKOIL", name: "Brent crude oil CFD", kind: "cfd" },
+  { symbol: "OANDA:NATGASUSD", name: "Natural gas CFD", kind: "cfd" },
+  { symbol: "OANDA:CORNUSD", name: "Corn CFD", kind: "cfd" },
+  { symbol: "OANDA:SOYBNUSD", name: "Soybean CFD", kind: "cfd" },
+  { symbol: "OANDA:WHEATUSD", name: "Wheat CFD", kind: "cfd" },
+  { symbol: "PEPPERSTONE:CATTLE", name: "Live cattle CFD", kind: "cfd" },
+  { symbol: "CAPITALCOM:COFFEEARABICA", name: "Coffee CFD", kind: "cfd" },
+];
+
+/** The `?market=` slug of a tape symbol: exactly what `tapeSymbolUrl` makes the widget open. */
+export const tapeSlug = (symbol: string) => symbol.replace(":", "-");
+
+/** The widget's documented `symbol-url` setting. It fills in the two tokens on a click. */
+export const tapeSymbolUrl = (origin: string) => `${origin}/trade?market={tvexchange}-{tvsymbol}`;
