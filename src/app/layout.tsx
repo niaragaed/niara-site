@@ -6,6 +6,7 @@ import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CurrencyProvider } from "@/context/CurrencyContext";
+import { en } from "@/lib/i18n/en";
 import { config } from "@/lib/web3/config";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -27,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Niara",
-  description: "Niara — decentralized global exchange infrastructure",
+  description: en.common.siteDescription,
   // Tab icons: transparent mark, dark for light tab bars and light for dark ones.
   // Source: public/icons (see public/icons/README.md).
   icons: {

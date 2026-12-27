@@ -17,11 +17,19 @@ type Input = CountryLevel[];
 | Field | Meaning |
 |---|---|
 | `country` | ISO 3166-1 alpha-2, upper case (`BR`) |
-| `level` | `0` = neutral, the same as a country that is not in the list. `1` to `4` = a stronger white light |
+| `level` | How strong the country's white light is, from its number of accounts (table below) |
 
-Nothing else. `dotLevels()` refuses the **whole** input if any entry has another field (a
-count, a city, a name) or an invalid value, and the globe stays neutral. That is deliberate:
-a leak in the server job must not reach the page.
+| Level | Accounts in the country | On the globe |
+|---|---|---|
+| `0` | under 20 | neutral, the same as a country that is not in the list |
+| `1` | 20 to 99 | the weakest light |
+| `2` | 100 to 999 | |
+| `3` | 1,000 to 9,999 | |
+| `4` | 10,000 or more | the strongest light |
+
+The site receives no other field. `dotLevels()` refuses the **whole** input if any entry has
+another field (a count, a city, a name) or an invalid value, and the globe stays neutral. That
+is deliberate: a leak in the server job must not reach the page.
 
 ## What the server will do, once KYC is live (planned, not built)
 
@@ -31,9 +39,9 @@ a leak in the server job must not reach the page.
    accounts and never receives the totals.
 3. **Small countries stay dark:** a country with fewer than **20 accounts** is always level
    `0`, exactly like a country with none, so a light never points at a few people.
-4. **Levels:** from 20 accounts up, the total becomes level `1` to `4`. The cut-offs between
-   the levels are still to be decided. They stay on the server, and the page must not print
-   them, because a published cut-off turns a level back into an approximate count.
+4. **Levels:** the server turns each total into a level with the table above and sends only the
+   level. This file is public, so a level tells anyone the range a country is in, never the
+   count. The page itself prints no ranges and no numbers.
 5. **Delivery:** the array above, replaced once a day. It has to come from the site's own
    origin, or its host has to be added to `connect-src` in `src/lib/security/csp.ts`.
 

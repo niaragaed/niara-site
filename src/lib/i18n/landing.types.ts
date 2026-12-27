@@ -18,6 +18,8 @@ export interface LandingDictionary {
     /** Source and time of a licensed quote; nothing renders it while the feed is empty. */
     quoteNote: (source: string, time: string) => string;
   };
+  /** The button that stops the ticker and the globe. */
+  motion: { pause: string; play: string };
   hero: {
     heading: string;
     subtitle: string;

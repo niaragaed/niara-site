@@ -48,37 +48,39 @@ export function Hero() {
     <section
       data-scene="hero"
       aria-labelledby="hero-heading"
-      // The header and the announcement bar above it take about 6.5rem.
-      className="relative flex min-h-[calc(100svh-6.5rem)] flex-col overflow-hidden"
+      // The header and the announcement bar above it take about 6.5rem, or 8rem where the bar's
+      // text wraps. On a `short` screen everything here is tighter, so the testnet line and the
+      // link below it stay on the first screen.
+      className="relative flex min-h-[calc(100svh-8rem)] flex-col overflow-hidden sm:min-h-[calc(100svh-6.5rem)]"
     >
       <IndexTicker />
 
-      <div className="flex flex-1 flex-col items-center justify-center px-6 pb-6 pt-8 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center px-6 pb-6 pt-8 text-center short:pb-3 short:pt-3">
         <div data-scene-quiet className="flex w-full max-w-3xl flex-col items-center">
           <h1
             id="hero-heading"
-            className="text-[clamp(5rem,min(23vw,28svh),17rem)] font-medium leading-[0.85] tracking-[0.02em]"
+            className="text-[clamp(5rem,min(23vw,28svh),17rem)] font-medium leading-[0.85] tracking-[0.02em] short:text-[clamp(5rem,min(23vw,23svh),17rem)]"
           >
             {t.heading}
           </h1>
-          <p className="mt-5 font-display text-xl text-text-primary sm:mt-7 sm:text-3xl">{t.subtitle}</p>
-          <p className="mt-3 max-w-xl text-balance text-base text-text-secondary sm:text-lg">{t.text}</p>
+          <p className="mt-5 font-display text-xl text-text-primary sm:mt-7 sm:text-3xl short:mt-3">{t.subtitle}</p>
+          <p className="mt-3 max-w-xl text-balance text-base text-text-secondary sm:text-lg short:mt-2">{t.text}</p>
 
-          <ul aria-label={t.entriesLabel} className="mt-7 flex flex-wrap justify-center gap-x-1 gap-y-2 sm:mt-9">
+          <ul aria-label={t.entriesLabel} className="mt-7 flex flex-wrap justify-center gap-x-1 gap-y-2 sm:mt-9 short:mt-3 short:gap-y-0">
             {AI_ENTRIES.map((entry) => (
               <li key={entry.name}>
                 <Entry entry={entry} />
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-text-secondary">{t.entriesNote}</p>
+          <p className="mt-2 text-xs text-text-secondary short:mt-1">{t.entriesNote}</p>
         </div>
       </div>
 
       {/* The planet starts at the top of this block, so its bright edge never crosses the text. */}
-      <div data-scene-slot className="relative flex min-h-36 flex-col items-center justify-end px-6 pb-6 text-center sm:min-h-[21svh]">
+      <div data-scene-slot className="relative flex min-h-36 flex-col items-center justify-end px-6 pb-6 text-center sm:min-h-[21svh] short:min-h-[15svh] short:pb-3">
         <HeroHorizon />
-        <div data-scene-quiet className="flex flex-col items-center gap-4">
+        <div data-scene-quiet className="flex flex-col items-center gap-4 short:gap-1">
           <p className="flex items-center gap-2 text-sm text-text-secondary">
             <FlaskConical className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
             {t.testnet}

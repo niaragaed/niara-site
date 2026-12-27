@@ -4,6 +4,7 @@
 import dotFile from "@/lib/globe/country-dots.json";
 import { COUNTRY_LEVELS, dotLevels } from "@/lib/globe/country-levels";
 import { decodeDots } from "@/lib/globe/dots";
+import { isMotionPaused, onMotionChange } from "@/lib/landing/motion";
 import { GLOBE_YAW, planetsAt, type Place } from "./choreography";
 import { createSpaceScene, type SpaceScene } from "./space-scene";
 import { drawStaticGlobe } from "./static-globe";
@@ -73,7 +74,7 @@ export function runScene(host: HTMLElement, root: HTMLElement): () => void {
     const stage = { width: host.clientWidth, height: host.clientHeight };
     const planets = planetsAt(places(), stage, still);
     if (still) yaw = GLOBE_YAW;
-    else if (canSpin && planets.some((p) => p.dots > SPIN_FROM)) {
+    else if (canSpin && !isMotionPaused() && planets.some((p) => p.dots > SPIN_FROM)) {
       yaw += elapsed * SPIN;
       moving = true;
       spinTime += elapsed;
@@ -94,6 +95,8 @@ export function runScene(host: HTMLElement, root: HTMLElement): () => void {
       clear: Math.max(HEADER, ticker?.getBoundingClientRect().bottom ?? 0),
     });
     canvas.style.opacity = "1";
+    // Shows the globe's pause button (Landing.tsx) only where there is something to pause.
+    root.toggleAttribute("data-spins", canSpin);
     flatGlobe?.remove();
     flatGlobe = null;
     if (moving) schedule();
@@ -137,6 +140,7 @@ export function runScene(host: HTMLElement, root: HTMLElement): () => void {
       event.preventDefault();
       stop();
       scene = null;
+      root.removeAttribute("data-spins");
       canvas.style.opacity = "0";
       showFlatGlobe();
     },
@@ -168,6 +172,7 @@ export function runScene(host: HTMLElement, root: HTMLElement): () => void {
     else stop();
   });
   visibility.observe(root);
+  const forgetMotion = onMotionChange(schedule);
 
   host.append(canvas);
   void start();
@@ -176,6 +181,8 @@ export function runScene(host: HTMLElement, root: HTMLElement): () => void {
     listeners.abort();
     resize.disconnect();
     visibility.disconnect();
+    forgetMotion();
+    root.removeAttribute("data-spins");
     stop();
     scene?.destroy();
     scene = null;

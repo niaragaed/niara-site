@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { IndexTicker } from "@/components/IndexTicker";
-import { MARKETS, displayQuote, findMarket, marketHref, type MarketFeed } from "@/lib/landing/markets";
+import { MARKETS, displayQuote, findMarket, marketHref, utcTime, type MarketFeed } from "@/lib/landing/markets";
 
 /** The text a visitor sees, one entry per card. */
 const cards = (feed?: MarketFeed) =>
@@ -56,6 +56,13 @@ describe("market feed slot", () => {
     const shown = cards({ dax: { ...quote, asOf }, "cac-40": { ...quote, asOf, source: "" } });
     expect(shown).toContain("DAX 5,000.00 Licensed feed, 12/1/2026, 10:00:00 AM UTC");
     expect(shown).toContain("CAC 40");
+  });
+
+  it("writes a time in UTC, in the en-US order", () => {
+    expect(utcTime("2026-12-01T00:05:09Z")).toBe("12/1/2026, 12:05:09 AM UTC");
+    expect(utcTime("2026-12-31T21:30:00-03:00")).toBe("1/1/2027, 12:30:00 AM UTC");
+    expect(utcTime("2026-07-04T12:00:00Z")).toBe("7/4/2026, 12:00:00 PM UTC");
+    expect(utcTime("2026-07-04T23:59:59Z")).toBe("7/4/2026, 11:59:59 PM UTC");
   });
 
   it("refuses a timestamp without a time zone or in the future", () => {

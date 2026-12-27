@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "flag-icons/css/flag-icons.min.css";
 
+/* Screens too low for the landing hero's full spacing: laptops with a browser window, small
+   phones. The hero must fit from 600px of height with the announcement bar open. */
+@custom-variant short (@media (max-height: 52rem));
+
 @theme {
   /* Width from which the header shows the full nav: the row needs about 1030px on one line. */
   --breakpoint-nav: 68.75rem;

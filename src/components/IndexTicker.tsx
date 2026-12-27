@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { Bitcoin, Coins } from "lucide-react";
+import { MotionToggle, useMotionPaused } from "@/components/landing/MotionToggle";
 import { Flag } from "@/components/ui/Flag";
 import { en } from "@/lib/i18n/en";
-import { MARKETS, MARKET_FEED, displayQuote, marketHref, type Market, type MarketFeed } from "@/lib/landing/markets";
+import { MARKETS, MARKET_FEED, displayQuote, marketHref, utcTime, type Market, type MarketFeed } from "@/lib/landing/markets";
 
 const t = en.landing.ticker;
 
@@ -22,7 +23,7 @@ function Quote({ feed, slug }: { feed: MarketFeed; slug: string }) {
     <span className="flex items-baseline gap-2">
       <span className="font-mono tabular-nums text-text-primary">{quote.value}</span>
       <span className="text-xs text-text-secondary">
-        {t.quoteNote(quote.source, new Date(quote.asOf).toLocaleString("en-US", { timeZone: "UTC", timeZoneName: "short" }))}
+        {t.quoteNote(quote.source, utcTime(quote.asOf))}
       </span>
     </span>
   );
@@ -52,24 +53,32 @@ function Cards({ feed, copy = false }: { feed: MarketFeed; copy?: boolean }) {
 
 /**
  * The strip of markets under the header: flag and name, each linking to /trade. It stops
- * while the pointer or the keyboard focus is on it, and does not move at all with reduced
- * motion (it scrolls by hand instead).
+ * with its button, and while the pointer or the keyboard focus is on it. With reduced motion
+ * it does not move at all (it scrolls by hand instead).
  */
 export function IndexTicker({ feed = MARKET_FEED }: { feed?: MarketFeed }) {
+  const paused = useMotionPaused();
   return (
-    <nav
-      aria-label={t.ariaLabel}
-      // Focusing a card makes the browser scroll the strip to it. Undo that when the focus
-      // leaves, or the loop would restart from the middle and run out of cards.
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.scrollLeft = 0;
-      }}
-      className="group w-full overflow-hidden border-b border-border/60 py-3 motion-reduce:overflow-x-auto"
-    >
-      <div className="flex w-max animate-ticker group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-reduce:animate-none">
-        <Cards feed={feed} />
-        <Cards feed={feed} copy />
-      </div>
-    </nav>
+    <div className="flex w-full border-b border-border/60">
+      {/* Outside the strip, or its own focus and hover would hold the strip still. */}
+      <MotionToggle className="border-r border-border/60" />
+      <nav
+        aria-label={t.ariaLabel}
+        // Focusing a card makes the browser scroll the strip to it. Undo that when the focus
+        // leaves, or the loop would restart from the middle and run out of cards.
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.scrollLeft = 0;
+        }}
+        className="group min-w-0 flex-1 overflow-hidden py-3 motion-reduce:overflow-x-auto"
+      >
+        <div
+          data-paused={paused || undefined}
+          className="flex w-max animate-ticker group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] data-paused:[animation-play-state:paused] motion-reduce:animate-none"
+        >
+          <Cards feed={feed} />
+          <Cards feed={feed} copy />
+        </div>
+      </nav>
+    </div>
   );
 }

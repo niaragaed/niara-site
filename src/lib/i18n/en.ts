@@ -10,6 +10,8 @@ export const en = {
   common: {
     demoLabel: "Demonstration",
     createAccount: "Create account",
+    siteDescription:
+      "Niara is an exchange for tokenized securities, with self-custody and curated listing. It runs on public test networks: test tokens, no real value.",
     disclaimer:
       "This content is for informational purposes only. It does not constitute an offer, investment recommendation, or solicitation to buy or sell securities. Project under development.",
     copyright: "© 2026 Niara",
@@ -739,46 +741,46 @@ export const en = {
     },
 
     whatIs:
-      "Niara is an infrastructure for tokenizing real-world assets — stocks, ETFs, commodities, and crypto assets — with 1:1 backing under regulated custody. Once tokenized, these assets can be traded 24 hours a day, 7 days a week, on a decentralized exchange, without depending on traditional exchanges or settlement networks like SWIFT.",
+      "Niara is an exchange for tokenized securities, with self-custody and curated listing. A company creates its own token from its own wallet, and that token is the security itself: equity, fixed income or credit. Niara decides which assets can be listed and never holds anyone's assets. Today it runs only on public test networks, with test tokens that have no real value.",
 
     tokenizationSteps: [
       {
-        title: "Custody of the real asset",
-        text: "The asset (stock, ETF, commodity, or crypto asset) is placed under custody.",
+        title: "Direct issuance",
+        text: "The company creates the token from its own wallet. The token is the security, not a receipt for something kept elsewhere.",
       },
       {
-        title: "Issuance of the backed token",
-        text: "A 1:1 token is issued on-chain, representing the fraction of the asset in custody.",
+        title: "Listing approval",
+        text: "The asset can be traded only after Niara approves the listing. Niara controls what is listed, not who holds it.",
       },
       {
-        title: "On-chain trading",
-        text: "The token circulates and is freely traded on Niara's decentralized exchange.",
+        title: "Off-chain matching",
+        text: "You sign an order with your wallet, and Niara's order engine matches it with another one. Your tokens stay in your wallet until a match settles.",
       },
       {
-        title: "Redemption or burn",
-        text: "The holder can redeem the token, which is burned as the corresponding backing is released.",
+        title: "On-chain settlement",
+        text: "A settlement operator sends each match to the contract, which exchanges the tokens and the USDT in a single transaction. If any part fails, nothing moves.",
       },
     ],
 
     cashback:
-      "A portion of the transaction fee is automatically returned, via smart contract, to the issuing company's wallet — proportional to the trading volume of its own asset. This mechanism is Niara's main differentiator and the main driver of adoption among companies: the more liquid a company's tokenized asset becomes, the more recurring revenue it earns, with no additional operating cost.",
+      "20% of the trading fee goes back to the company that issued the traded asset. The contract credits it in USDT when an eligible trade settles, and the company withdraws it. The listing fee earns no cashback, and neither do currency trades. This is what sets Niara apart for companies: when their asset trades, they earn a part of the fee.",
 
     revenueItems: [
       {
-        title: "Transaction fee",
-        text: "0.1% to 0.5% of each trade, paid in USDT.",
+        title: "Trading fee",
+        text: "0.1% to 0.5% of each trade, in USDT, paid by whoever receives USDT (the seller, in the order book). The contracts cap it at 0.5%.",
       },
       {
-        title: "Listing/tokenization fee",
-        text: "0.1% to 1% of the issuer's valuation, charged to the issuing company when listing an asset on Niara and paid in USDT.",
+        title: "Listing fee",
+        text: "0.1% to 1% of the issuer's valuation, in USDT, paid by the company once per listing. The contracts cap it at 1%.",
       },
     ],
 
     technology:
-      "Niara's contracts are written in Solidity and are EVM-compatible (Ethereum Virtual Machine), which allows deployment on any compatible network — the final network is still being defined. In the long run, the vision is to migrate to a dedicated blockchain (L1), built for the specific needs of a tokenized-asset market operating 24/7.",
+      "Niara has contracts for Solana and for EVM networks. Orders are messages you sign with your wallet; Niara's order engine, which is centralized by design, matches them off-chain, and each match settles on-chain in a single transaction. The settlement operator that sends it is run by Niara and is a trusted party until the contracts verify signed orders themselves. Equity trades in an order book. Fixed income, credit and currency are designed for peer-to-peer deals, with an escrow contract for each one. In the long run, the vision is a dedicated blockchain (L1) for tokenized assets.",
     technologyNoteLabel: "Current stage:",
     technologyNote:
-      "prototype in a testnet environment. There are no contracts in production on mainnet, nor any published security audit at this time.",
+      "public test networks only (Solana devnet, Base Sepolia, Robinhood Chain testnet and Tempo testnet). There are no contracts in production on mainnet, no published security audit and no regulatory authorization at this time.",
 
     faqTitle: "Frequently asked questions",
 
@@ -786,32 +788,37 @@ export const en = {
       {
         question: "What is a tokenized asset?",
         answer:
-          "It's the digital representation of a real asset — a stock, an ETF, a commodity, or a crypto asset — recorded on-chain as a token. Each token is backed 1:1 by the corresponding asset, held in custody.",
+          "On Niara, it is a security that exists as a token: equity, fixed income or credit. The company that issues it creates the token from its own wallet, and the token is the instrument itself, not a receipt for something kept elsewhere.",
       },
       {
-        question: "What guarantees the backing?",
+        question: "Who holds my tokens?",
         answer:
-          "The real asset is held under regulated custody, and the token is only issued after that backing is confirmed. The custody process (responsible institution, reserve audits) is still being defined — we do not currently claim a specific custody structure in production.",
+          "You do, in your own wallet. Niara never holds them. To sell or buy in the order book, you approve the exact amount your open orders need, and the contract can move it only to settle your trades.",
+      },
+      {
+        question: "What do I have to trust Niara with?",
+        answer:
+          "Three things: which assets are listed, how orders are matched, and the settlement operator, which sends matched trades to the contract. The operator is a trusted party until the contracts verify signed orders on-chain.",
       },
       {
         question: "Do I need a wallet to trade?",
         answer:
-          "Yes, on-chain trading depends on a wallet compatible with the network used. Wallet connection is not yet available on the site — the current terminal and exchange are demonstrations with simulated data.",
+          "Yes, a self-custody wallet for the network you choose: Solana devnet or one of the three EVM test networks. You connect it on the Trade page and use test tokens.",
       },
       {
         question: "What are the fees?",
         answer:
-          "The planned model has two fees, both paid in USDT: a transaction fee of 0.1% to 0.5% of each trade, and a listing/tokenization fee of 0.1% to 1% of the issuer's valuation. Final figures within these ranges are still being defined.",
+          "There are two, both in USDT: a trading fee of 0.1% to 0.5% of each trade, and a listing fee of 0.1% to 1% of the issuer's valuation, paid once per listing. There is no fee for holding assets.",
       },
       {
         question: "How does a company list its asset on Niara?",
         answer:
-          "The process involves due diligence of the asset, structuring custody of the backing, and configuring the issuance smart contract — including the issuer cashback mechanism. Reach out through the Contact page to discuss listing.",
+          "The company creates its token from its own wallet and asks for a listing. Niara reviews the asset, and it can be traded only after Niara approves the listing. The pages for this are not on the site yet: use the Contact page to talk about a listing.",
       },
       {
         question: "What stage is the project at?",
         answer:
-          "Niara is under development: the current site shows the product structure with a fully simulated terminal, exchange, and wallet, with no connection to blockchain or real market data. The smart contracts are in prototype stage, in a testnet environment.",
+          "Niara is under development and runs on test networks. The Trade page is the real flow, with signed orders and on-chain settlement, using test tokens. The Exchange and Assets pages are demonstrations with simulated data, and they say so. Nothing here has real value.",
       },
     ],
   },

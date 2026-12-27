@@ -75,6 +75,8 @@ regulatory risk.
   Never fake a successful transaction.
 - Don't make up audits, partnerships, regulatory licenses, user counts,
   contract addresses or financial institutions' logos.
+- `test/copy/honesty.test.ts` fails if any text in `src/` claims 1:1 backing, custody other
+  than self-custody, or decentralization.
 - Don't show third-party logos (Goldman Sachs, asset managers, etc.); they
   would suggest partnerships that don't exist.
 
@@ -266,7 +268,8 @@ src/
 - **Responsive**, always: test desktop and mobile.
 - **Landing scene:** `src/components/landing/scene/` is plain WebGL2 in a chunk of its own,
   loaded only on `/`, after the text has painted. It draws only when something changed, so a
-  new animation needs a reason to run and a way to stop. Without WebGL the static sky
+  new animation needs a reason to run and a way to stop; what moves by itself (ticker, globe)
+  also stops with `MotionToggle`. Without WebGL the static sky
   (`StaticSky`, `HeroHorizon`) and a 2D globe take over; with reduced motion nothing moves.
   Never put text on the globe, and never let the scene delay or hide the text.
 - **Globe lights:** the input is `{ country, level }[]` and stays **empty until KYC is live**:

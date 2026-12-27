@@ -99,8 +99,7 @@ export default function DocsPage() {
               </span>{" "}
               {en.docs.technologyNote}
             </p>
-            {/* TODO: name the specific network/testnet and the contract
-                addresses once they are public */}
+            {/* TODO: link the contract addresses on each network's explorer */}
           </section>
 
           <section id="faq" className="scroll-mt-24">

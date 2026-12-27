@@ -10,6 +10,7 @@ export const landingEn: LandingDictionary = {
     ariaLabel: "Markets",
     quoteNote: (source, time) => `${source}, ${time}`,
   },
+  motion: { pause: "Pause the animations", play: "Resume the animations" },
   hero: {
     heading: "Niara",
     subtitle: "Space Money",

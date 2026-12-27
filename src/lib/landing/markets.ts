@@ -62,6 +62,19 @@ export const MARKET_FEED: MarketFeed = {};
 
 const ISO_WITH_ZONE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
+/**
+ * "12/1/2026, 10:00:00 AM UTC". Written out instead of Intl: the server's and the browser's
+ * Intl can put a different space before AM and PM, which breaks hydration, and Node reads all
+ * its locale data from disk the first time it formats a date.
+ */
+export function utcTime(iso: string): string {
+  const at = new Date(iso);
+  const two = (n: number) => String(n).padStart(2, "0");
+  const hours = at.getUTCHours();
+  const day = `${at.getUTCMonth() + 1}/${at.getUTCDate()}/${at.getUTCFullYear()}`;
+  return `${day}, ${hours % 12 || 12}:${two(at.getUTCMinutes())}:${two(at.getUTCSeconds())} ${hours < 12 ? "AM" : "PM"} UTC`;
+}
+
 /** The quote if it may be shown: it needs a value, a source and a past timestamp. */
 export function displayQuote(quote: MarketQuote | undefined, now = Date.now()): MarketQuote | null {
   if (!quote || !quote.value.trim() || !quote.source.trim() || !ISO_WITH_ZONE.test(quote.asOf)) return null;

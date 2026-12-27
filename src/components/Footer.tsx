@@ -39,7 +39,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-border px-6 py-6">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 text-xs text-text-secondary sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-2xl">{en.common.disclaimer}</p>
           <p className="whitespace-nowrap">{en.common.copyright}</p>
         </div>
