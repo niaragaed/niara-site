@@ -950,6 +950,8 @@ export const en = {
     surfaceCardText: "Default card over the base background, used for panels and content blocks.",
     elevatedCardTitle: "bg-elevated",
     elevatedCardText: "Elevated card, used on hover or to highlight an element over bg-surface.",
+    niaOrb: "Nia-ORB",
+    niaOrbText: "Icon for 16 to 48 px, animated drawing for larger sizes. The files are in design/.",
   },
 } as const;
 

@@ -1,3 +1,5 @@
+import { NiaOrbAnimated } from "@/components/ui/NiaOrbAnimated";
+import { NiaOrbIcon } from "@/components/ui/NiaOrbIcon";
 import { en } from "@/lib/i18n/en";
 
 type Swatch = {
@@ -149,6 +151,17 @@ export default function StyleGuide() {
             </p>
           </div>
         </div>
+      </Section>
+
+      <Section title={en.styleguide.niaOrb}>
+        {/* Two of each on purpose: their ids and animations must not mix. */}
+        <div className="flex flex-wrap items-end gap-6">
+          <NiaOrbIcon className="h-6 w-6" />
+          <NiaOrbIcon className="h-12 w-12" />
+          <NiaOrbAnimated className="h-32 w-32" />
+          <NiaOrbAnimated className="h-48 w-48" />
+        </div>
+        <p className="mt-4 text-sm text-text-secondary">{en.styleguide.niaOrbText}</p>
       </Section>
     </div>
   );
