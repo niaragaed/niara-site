@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ExternalLink, Loader2, XCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { intoView } from "@/components/ui/into-view";
 import { CHAINS } from "@/lib/exchange/chains";
 import { ENGINE_URL, explorerTxUrl } from "@/lib/exchange/config";
 import {
@@ -450,7 +451,7 @@ export function OrderTicket() {
       </h2>
 
       {phase.step === "done" ? (
-        <div className="mt-4 flex flex-col gap-2 rounded-md border border-positive/30 bg-positive/10 p-3 text-sm text-positive">
+        <div ref={intoView} className="scroll-mt-20 mt-4 flex flex-col gap-2 rounded-md border border-positive/30 bg-positive/10 p-3 text-sm text-positive">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t.accepted}
           </span>
@@ -472,7 +473,7 @@ export function OrderTicket() {
           </button>
         </div>
       ) : phase.step === "error" ? (
-        <div role="alert" className="mt-4 flex flex-col gap-2 rounded-md border border-negative/30 bg-negative/10 p-3 text-sm text-negative">
+        <div ref={intoView} role="alert" className="scroll-mt-20 mt-4 flex flex-col gap-2 rounded-md border border-negative/30 bg-negative/10 p-3 text-sm text-negative">
           <span className="flex items-center gap-2">
             <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" /> {t.failed}
           </span>

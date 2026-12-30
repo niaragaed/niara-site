@@ -93,6 +93,14 @@
   }
 }
 
+/* While a field is in use the button gives way. An on-screen keyboard leaves too little of the
+   screen for both, and the button would sit on the field and take its taps. */
+@media (pointer: coarse), (width < 64rem) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus) [data-nia-orb] {
+    visibility: hidden;
+  }
+}
+
 /* The keyboard focus never stops under the button. */
 html {
   scroll-padding-bottom: var(--orb-room);
