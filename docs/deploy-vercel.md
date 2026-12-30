@@ -75,7 +75,7 @@ Set them in Vercel → Project → Settings → Environment Variables, scope
 | `NEXT_PUBLIC_AI_CHATGPT_URL` | *(empty)* |
 | `NEXT_PUBLIC_AI_GROK_URL` | *(empty)* |
 | `NEXT_PUBLIC_AI_GEMINI_URL` | *(empty)* |
-| `NEXT_PUBLIC_AI_WHATSAPP_URL` | *(empty)* |
+| `NEXT_PUBLIC_AI_WHATSAPP_URL` (also opened by the floating Nia-ORB button of every page; only `https://wa.me/<digits>`, with an optional `?text=`) | *(empty)* |
 
 The contract addresses are the testnet deployments from `niara-exchange-engine/config`
 (the same values as `.env.example`). Check them against the engine's config before

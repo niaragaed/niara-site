@@ -5,8 +5,11 @@ import { cookieToInitialState } from "wagmi";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { NiaOrbButton } from "@/components/NiaOrbButton";
+import { NiaOrbIcon } from "@/components/ui/NiaOrbIcon";
 import { CurrencyProvider } from "@/context/CurrencyContext";
 import { en } from "@/lib/i18n/en";
+import { ORB_WHATSAPP_URL } from "@/lib/landing/orb-link";
 import { config } from "@/lib/web3/config";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -62,6 +65,9 @@ export default async function RootLayout({
             <Header />
             <main className="flex-1">{children}</main>
             <Footer />
+            <NiaOrbButton url={ORB_WHATSAPP_URL} copy={en.landing.orb}>
+              <NiaOrbIcon className="h-[70%] w-[70%]" />
+            </NiaOrbButton>
           </CurrencyProvider>
         </Providers>
       </body>

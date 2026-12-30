@@ -26,6 +26,11 @@ export const landingPt: LandingDictionary = {
     testnet: "Somente testnet: tokens de teste, sem valor real.",
     scroll: "Role para descobrir",
   },
+  orb: {
+    button: "Falar com a Nia-ORB no WhatsApp",
+    comingSoon: "A Nia-ORB no WhatsApp chega em breve.",
+    close: "Fechar",
+  },
   sections: {
     exchange: {
       heading: "Exchange",

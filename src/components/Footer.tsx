@@ -38,7 +38,8 @@ export function Footer() {
         </nav>
       </div>
 
-      <div className="border-t border-border px-6 py-6">
+      {/* Room for the floating Nia-ORB under the last line, where the page has no free margin. */}
+      <div className="border-t border-border px-6 pb-(--orb-room) pt-6 min-[82rem]:pb-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 text-xs text-text-secondary sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-2xl">{en.common.disclaimer}</p>
           <p className="whitespace-nowrap">{en.common.copyright}</p>

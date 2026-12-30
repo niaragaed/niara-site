@@ -15,6 +15,16 @@ export const en = {
     disclaimer:
       "This content is for informational purposes only. It does not constitute an offer, investment recommendation, or solicitation to buy or sell securities. Project under development.",
     copyright: "© 2026 Niara",
+    notFound: {
+      title: "Page not found",
+      text: "This address does not exist, or the page has moved.",
+      home: "Go to the home page",
+    },
+    error: {
+      title: "This page could not be shown",
+      text: "Something failed while loading it. If you had just sent an order or a transaction, check it in /trade before you try again.",
+      retry: "Try again",
+    },
   },
 
   announcement: {

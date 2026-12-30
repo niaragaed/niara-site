@@ -7,6 +7,7 @@
 // and Meta's WhatsApp logos come with terms Niara has not accepted. Do not add a vendor's
 // logo without its written permission.
 import { httpsUrl } from "@/lib/site-links";
+import { ORB_WHATSAPP_URL } from "./orb-link";
 
 export interface AiEntry {
   name: string;
@@ -20,5 +21,5 @@ export const AI_ENTRIES: readonly AiEntry[] = [
   { name: "ChatGPT", url: httpsUrl(process.env.NEXT_PUBLIC_AI_CHATGPT_URL) },
   { name: "Grok", url: httpsUrl(process.env.NEXT_PUBLIC_AI_GROK_URL) },
   { name: "Gemini", url: httpsUrl(process.env.NEXT_PUBLIC_AI_GEMINI_URL) },
-  { name: "WhatsApp", url: httpsUrl(process.env.NEXT_PUBLIC_AI_WHATSAPP_URL) },
+  { name: "WhatsApp", url: ORB_WHATSAPP_URL },
 ];

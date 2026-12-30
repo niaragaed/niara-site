@@ -38,5 +38,7 @@ export interface LandingDictionary {
     testnet: string;
     scroll: string;
   };
+  /** The floating button of every page (NiaOrbButton). */
+  orb: { button: string; comingSoon: string; close: string };
   sections: Record<"exchange" | "sme" | "wallet" | "register", LandingSection>;
 }

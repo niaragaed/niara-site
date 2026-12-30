@@ -79,6 +79,25 @@
   );
 }
 
+/* The floating Nia-ORB (NiaOrbButton): its size, its place, and the room it needs. */
+:root {
+  --orb-size: 3rem;
+  --orb-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  --orb-left: calc(1rem + env(safe-area-inset-left, 0px));
+  --orb-room: calc(var(--orb-bottom) + var(--orb-size) + 0.75rem);
+}
+
+@media (width >= 40rem) {
+  :root {
+    --orb-size: 3.5rem;
+  }
+}
+
+/* The keyboard focus never stops under the button. */
+html {
+  scroll-padding-bottom: var(--orb-room);
+}
+
 ::selection {
   background-color: color-mix(in srgb, var(--color-accent-blue) 40%, transparent);
   color: var(--color-text-primary);
