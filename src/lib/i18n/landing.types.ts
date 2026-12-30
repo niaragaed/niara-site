@@ -28,7 +28,9 @@ export interface LandingDictionary {
     heading: string;
     subtitle: string;
     text: string;
-    entriesLabel: string;
+    /** Beside the orb: name and text read as one sentence, "Nia-ORB, through these assistants". */
+    orbName: string;
+    orbText: string;
     entriesNote: string;
     comingSoon: string;
     open: string;

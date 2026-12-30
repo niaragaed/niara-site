@@ -1,5 +1,6 @@
-import { Bot, ChevronDown, ExternalLink, FlaskConical, MessageCircle } from "lucide-react";
+import { ChevronDown, ExternalLink, FlaskConical } from "lucide-react";
 import { IndexTicker } from "@/components/IndexTicker";
+import { NiaOrbIcon } from "@/components/ui/NiaOrbIcon";
 import { en } from "@/lib/i18n/en";
 import { AI_ENTRIES, type AiEntry } from "@/lib/landing/ai-entries";
 import { TRADINGVIEW_TICKER } from "@/lib/landing/tradingview";
@@ -16,16 +17,10 @@ const tight = TRADINGVIEW_TICKER
 export const DISCOVER_ID = "discover";
 
 function Entry({ entry }: { entry: AiEntry }) {
-  const Icon = entry.kind === "messenger" ? MessageCircle : Bot;
-  const name = (
-    <span className="flex items-center gap-2 font-medium text-text-primary">
-      <Icon className="h-4 w-4 text-text-secondary" aria-hidden="true" />
-      {entry.name}
-    </span>
-  );
+  const name = <span className="font-medium text-text-primary">{entry.name}</span>;
   if (!entry.url) {
     return (
-      <span className="flex flex-col items-center gap-0.5 px-2 py-2 text-sm sm:px-4">
+      <span className="flex flex-col items-center gap-0.5 px-2 py-2 text-sm sm:px-3">
         {name}
         <span className="text-xs text-text-secondary">{t.comingSoon}</span>
       </span>
@@ -36,7 +31,7 @@ function Entry({ entry }: { entry: AiEntry }) {
       href={entry.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex flex-col items-center gap-0.5 rounded-md px-2 py-2 text-sm sm:px-4 transition-colors hover:bg-bg-elevated/70 focus-visible:outline-2 focus-visible:outline-accent-cyan"
+      className="flex flex-col items-center gap-0.5 rounded-md px-2 py-2 text-sm sm:px-3 transition-colors hover:bg-bg-elevated/70 focus-visible:outline-2 focus-visible:outline-accent-cyan"
     >
       {name}
       <span className="flex items-center gap-1 text-xs text-accent-cyan">
@@ -72,13 +67,23 @@ export function Hero() {
           <p className="mt-5 font-display text-xl text-text-primary sm:mt-7 sm:text-3xl short:mt-3">{t.subtitle}</p>
           <p className="mt-3 max-w-xl text-balance text-base text-text-secondary sm:text-lg short:mt-2">{t.text}</p>
 
-          <ul aria-label={t.entriesLabel} className={`mt-7 flex flex-wrap justify-center gap-x-1 gap-y-2 sm:mt-9 short:mt-3 short:gap-y-0 ${tight.list}`}>
-            {AI_ENTRIES.map((entry) => (
-              <li key={entry.name}>
-                <Entry entry={entry} />
-              </li>
-            ))}
-          </ul>
+          <div className={`mt-7 flex flex-col items-center gap-2 sm:mt-9 lg:w-max lg:flex-row lg:gap-4 short:mt-3 short:gap-1 lg:short:gap-4 ${tight.list}`}>
+            <p id="nia-orb-name" className="flex items-center gap-2 text-left text-sm text-text-secondary lg:whitespace-nowrap lg:border-r lg:border-border lg:pr-4">
+              <NiaOrbIcon className="h-9 w-9 shrink-0 lg:h-12 lg:w-12" />
+              <span className="lg:flex lg:flex-col">
+                <span className="font-display text-base font-medium text-text-primary">{t.orbName}</span>
+                <span className="lg:sr-only">, </span>
+                <span>{t.orbText}</span>
+              </span>
+            </p>
+            <ul aria-labelledby="nia-orb-name" className="flex flex-wrap justify-center gap-x-1 gap-y-2 short:gap-y-0">
+              {AI_ENTRIES.map((entry) => (
+                <li key={entry.name}>
+                  <Entry entry={entry} />
+                </li>
+              ))}
+            </ul>
+          </div>
           <p className="mt-2 text-xs text-text-secondary short:mt-1">{t.entriesNote}</p>
         </div>
       </div>
