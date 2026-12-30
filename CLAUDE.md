@@ -308,7 +308,8 @@ src/
 ## Workflow
 
 1. Before coding, read the files involved; don't assume.
-2. Run `tsc --noEmit` and `eslint` at the end; fix whatever comes up.
+2. Run `tsc --noEmit` and `eslint` at the end; fix whatever comes up. The full gate is
+   `npm run gate`; it needs `NIARA_ENGINE_DIR` and accepts no skipped test.
 3. Check that the routes return 200 on the dev server.
 4. **Local commit at the end of each task**, message in English using
    `feat:` / `fix:` / `refactor:` / `chore:`.

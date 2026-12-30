@@ -7,8 +7,9 @@
 //    the engine's verifier) — patterned bytes, never
 //    used on any network. The signatures are deterministic (ed25519 and
 //    ECDSA RFC 6979), so reproducing them proves the whole payload.
-// 2. Differential (optional): with NIARA_ENGINE_DIR pointing at the engine
-//    repo, it runs the real verifier and checks random intents.
+// 2. Differential: with NIARA_ENGINE_DIR pointing at the engine repo, it runs the
+//    real verifier and checks random intents. Plain `npm test` skips it without the
+//    engine; the full gate (`npm run gate`) refuses to run without it.
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { getPublicKeyAsync, signAsync, verifyAsync } from "@noble/ed25519";
