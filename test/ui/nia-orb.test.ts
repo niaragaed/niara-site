@@ -1,5 +1,6 @@
 // The components against the artist's files in design/: same drawing, and nothing that can
 // reach or be reached by the rest of the page.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -22,7 +23,23 @@ const prefix = (svg: string) => svg.match(/id="([\w-]*?)nia-orb-figure"/)?.[1] ?
 const style = (svg: string) => svg.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? "";
 const cssOnly = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, "");
 
+/** SHA-256 of every d and points value, in document order, one per line. */
+const drawing = (svg: string) =>
+  createHash("sha256").update([...svg.matchAll(/\s(?:d|points)="([^"]*)"/g)].map((m) => m[1]).join("\n")).digest("hex");
+
+// The final art, as the founder approved it on December 30, 2026. A new drawing needs a new
+// approval, and then new hashes.
+const FINAL_ART = {
+  "nia-orb": "5a50612959fffc7f931b8f73c4e8e738f99985ef6969bc0a84a3867d66ebfd46",
+  "nia-orb-animated": "a58fdaaa3d6a041a80dd734d0e1dea2d6d79042d1ae10c01dae042de2a96e0f3",
+  "nia-orb-icon": "d47cf2f4592b1445bafc653775bf7e8fc1e319317eb47c3c5c577fa8da711279",
+};
+
 describe("Nia-ORB", () => {
+  it("is the final art in design/", () => {
+    for (const [name, hash] of Object.entries(FINAL_ART)) expect(drawing(file(name)), name).toBe(hash);
+  });
+
   it("has the same shapes as the files, in the same order", () => {
     expect(shapes(file("nia-orb-icon")).length).toBeGreaterThan(20);
     expect(shapes(icon)).toEqual(shapes(file("nia-orb-icon")));
