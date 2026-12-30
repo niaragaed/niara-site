@@ -21,13 +21,15 @@ export interface TapeMarket {
   kind: "index" | "cfd" | "spot";
 }
 
-// Only symbols that were seen working in the widget (docs/market-data.md, 2026-12-27).
+// Only symbols that were seen working in the widget (docs/market-data.md).
 export const TAPE_MARKETS: readonly TapeMarket[] = [
   { symbol: "FOREXCOM:SPXUSD", name: "US 500 CFD", kind: "cfd" },
   { symbol: "FOREXCOM:NSXUSD", name: "US 100 CFD", kind: "cfd" },
   { symbol: "FOREXCOM:DJI", name: "US 30 CFD", kind: "cfd" },
   { symbol: "BMFBOVESPA:IBOV", name: "Ibovespa", kind: "index" },
   { symbol: "BITSTAMP:BTCUSD", name: "BTC/USD", kind: "spot" },
+  { symbol: "BITSTAMP:USDCUSD", name: "USDC/USD", kind: "spot" },
+  { symbol: "BITSTAMP:USDTUSD", name: "USDT/USD", kind: "spot" },
   { symbol: "TVC:GOLD", name: "Gold CFD", kind: "cfd" },
   { symbol: "FOREXCOM:US2000", name: "US 2000 CFD", kind: "cfd" },
   { symbol: "TSX:TSX", name: "S&P/TSX Composite", kind: "index" },

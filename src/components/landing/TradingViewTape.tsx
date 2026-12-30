@@ -36,25 +36,12 @@ function loadScript(): Promise<void> {
 
 /**
  * The CSP is the one the document was loaded with, and only the one of `/` allows the widget.
- * After a client-side navigation from another page the names stay.
+ * NewDocumentLinks makes every link to `/` load a new one; if something ever goes around it,
+ * the names stay.
  */
 function loadedAsHome(): boolean {
   const [entry] = performance.getEntriesByType("navigation");
   return Boolean(entry) && new URL(entry.name).pathname === "/";
-}
-
-/**
- * TradingView's script runs in this page, not in a frame. A client-side navigation would take
- * it, and this page's CSP, along to /trade, where wallets sign. So from here every link inside
- * the site loads a new document.
- */
-function leaveWithNewDocument(event: MouseEvent) {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = event.target instanceof Element ? event.target.closest("a") : null;
-  if (!link?.href || (link.target && link.target !== "_self")) return;
-  if (link.origin !== location.origin || link.pathname === location.pathname) return;
-  event.preventDefault();
-  location.assign(link.href);
 }
 
 /**
@@ -76,7 +63,6 @@ export function TradingViewTape({ onReady }: { onReady: () => void }) {
     let cancelled = false;
 
     const cancel = afterPaint(() => {
-      document.addEventListener("click", leaveWithNewDocument, true);
       loadScript().then(
         () => {
           if (cancelled) return;
@@ -102,7 +88,6 @@ export function TradingViewTape({ onReady }: { onReady: () => void }) {
       cancelled = true;
       cancel();
       clearTimeout(timer);
-      document.removeEventListener("click", leaveWithNewDocument, true);
       tape?.remove();
     };
   }, [onReady]);

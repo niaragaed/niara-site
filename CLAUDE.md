@@ -288,7 +288,8 @@ src/
 - **CSP:** `src/proxy.ts` sends a per-request nonce CSP (`src/lib/security/csp.ts`); other
   security headers live in `next.config.ts`. A new external host the browser calls must be
   added to `connect-src` there, or it is blocked. No inline `<script>`, no `eval`. TradingView's
-  host is allowed on `/` only, so with the widget on, links from `/` load a new document.
+  host is allowed on `/` only, so with the widget on, links into and out of `/` load a new document
+  (`NewDocumentLinks`).
 - **Nia-ORB** (Niara's agent): the art is in `design/` and is never redrawn or recolored; the code
   strings come from `scripts/generate-nia-orb.mjs`. The floating button (`NiaOrbButton`, in the root
   layout) opens only a valid `NEXT_PUBLIC_AI_WHATSAPP_URL` and says "coming soon" without one: never

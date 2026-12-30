@@ -63,12 +63,19 @@ function Names({ feed, still, className = "" }: { feed: MarketFeed; still: boole
   return (
     <nav
       aria-label={t.ariaLabel}
+      // Browsers leave a card that is partly in sight cut at the edge: show all of it. For the
+      // keyboard only, as below.
+      onFocus={(event) => {
+        if (event.target.matches(":focus-visible")) event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }}
       // Focusing a card makes the browser scroll the strip to it. Undo that when the focus
       // leaves, or the loop would restart from the middle and run out of cards.
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.scrollLeft = 0;
       }}
-      className={`group min-w-0 flex-1 overflow-hidden py-3 motion-reduce:overflow-x-auto ${className}`}
+      // A name the loop has carried past the left edge cannot be scrolled back to, so the strip
+      // returns to its start for the keyboard. A mouse press must not move it: focus-visible.
+      className={`group min-w-0 flex-1 overflow-hidden py-3 motion-reduce:overflow-x-auto [&:has(:focus-visible)>div]:animate-none ${className}`}
     >
       <div
         data-paused={still || undefined}

@@ -5,11 +5,13 @@ import { cookieToInitialState } from "wagmi";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { NewDocumentLinks } from "@/components/NewDocumentLinks";
 import { NiaOrbButton } from "@/components/NiaOrbButton";
 import { NiaOrbIcon } from "@/components/ui/NiaOrbIcon";
 import { CurrencyProvider } from "@/context/CurrencyContext";
 import { en } from "@/lib/i18n/en";
 import { ORB_WHATSAPP_URL } from "@/lib/landing/orb-link";
+import { TRADINGVIEW_TICKER } from "@/lib/landing/tradingview";
 import { config } from "@/lib/web3/config";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -61,6 +63,7 @@ export default async function RootLayout({
       <body className="flex min-h-full flex-col">
         <Providers initialState={initialState}>
           <CurrencyProvider>
+            {TRADINGVIEW_TICKER && <NewDocumentLinks />}
             <AnnouncementBar />
             <Header />
             <main className="flex-1">{children}</main>

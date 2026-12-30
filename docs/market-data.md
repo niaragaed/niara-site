@@ -33,6 +33,12 @@ Every symbol was opened in the real widget, in a normal Chrome window, and judge
 which agrees with TradingView's [list of markets][markets]. That list calls forex, CFDs and crypto
 real-time; this was not measured. December 27 was a Sunday, so only BTC was seen changing.
 
+On Tuesday, December 29, 2026, with the US market open, twelve symbols were opened in the widget
+and looked at twice, 60 seconds apart (19:07:32 and 19:08:32 UTC). Ten showed another value or
+change: `FOREXCOM:SPXUSD`, `FOREXCOM:NSXUSD`, `FOREXCOM:US2000`, `BMFBOVESPA:IBOV`, `TSX:TSX`,
+`TVC:GOLD`, `TVC:USOIL`, `BITSTAMP:BTCUSD`, `FOREXCOM:EU50` and `OANDA:NATGASUSD`. Two showed the
+same: `FOREXCOM:DJI` and `OANDA:CORNUSD`.
+
 A symbol that fails says "This symbol is only available on TradingView": the exchange does not
 allow it in widgets.
 
@@ -86,6 +92,8 @@ allow it in widgets.
 | Live cattle | `PEPPERSTONE:CATTLE` | CATTLE | broker CFD | not marked |
 | Coffee | `CAPITALCOM:COFFEEARABICA` | COFFEE | broker CFD | not marked |
 | BTC | `BITSTAMP:BTCUSD` | BTCUSD | spot price of one exchange | not marked |
+| USDC | `BITSTAMP:USDCUSD` | USDCUSD | spot price of one exchange | not marked |
+| USDT | `BITSTAMP:USDTUSD` | USDTUSD | spot price of one exchange | not marked |
 
 1. MSCI has run the IPSA since September 1, 2026, as the [MSCI IPSA][ipsa]. TradingView names this
    symbol "MSCI IPSA Index (with dividends)". The old `BCS:SP_IPSA` now leads to it.
@@ -108,12 +116,25 @@ and coffee in cents, which the widget labels "USD"; the ones above are in dollar
 | ADX | `ADX:FADGI`, `ADX:FADX15` | only on TradingView |
 | | `ADX:GENERAL` | does not exist |
 
+Tested on December 29, 2026. None of these five markets has a symbol that is official and works,
+so none is on the page:
+
+| Market | Official, only on TradingView | Works, but not clearly official |
+|---|---|---|
+| VIX | `TVC:VIX`, `CBOE:VIX` | `CAPITALCOM:VIX` and `PEPPERSTONE:VIX`, broker symbols whose values differ |
+| Nifty 50 | `NSE:NIFTY`, `NSEIX:NIFTY1!` | none found |
+| KOSPI | `KRX:KOSPI`, `KRX:KOSPI200`, `TVC:KOSPI` | `INDEX:KSIC`, which TradingView calls the KOSPI without saying who publishes it (see note 2) |
+| Merval | `BYMA:IMV`, `BCBA:IMV`, `SP:IMV` | `INDEX:IAR`, "S&P MERVAL ARGENTINA INDEX", which may be another index than the S&P Merval |
+| ADX | `ADX:FADGI`, `ADX:FADX15`, `FTSE:FADGI` | none found |
+
+These do not exist: `NSE:NIFTY50`, `OANDA:NIFTY`, `PEPPERSTONE:NIFTY`, `CAPITALCOM:NIFTY50`,
+`CAPITALCOM:INDIA50`, `FTSE:KOSPI`, `BCBA:IAR`, `BYMA:IAR`, `ADX:FTFADGI`, `ADX:FADX`,
+`COINBASE:USDCUSD`.
+
 The official versions of these indices fail too, which is why their CFD is used: `SP:SPX`,
 `NASDAQ:NDX`, `DJ:DJI`, `TVC:DJI`, `TVC:RUT`, `TVC:SX5E`, `TVC:UKX`, `FTSE:UKX`, `TVC:NI225`,
 `ASX:XJO`. Also only on TradingView: `TVC:CAC40`, `TVC:IBEX35`, `TVC:SSMI`, `TVC:HSI`, `CME:LE1!`,
 `ICEUS:KC1!`, `CBOT:ZC1!`, `COMEX:GC1!`.
-
-VIX, Nifty 50, KOSPI, USDC and USDT are in the strip of names and were not tested for the tape.
 
 ## What the browser contacts
 
@@ -152,8 +173,11 @@ TradingView's release notes use for its newer Web Components.
   could change what `/` shows. So with the widget on:
   - a link from `/` to another page of the site loads a new document. The script never reaches
     `/trade`, where wallets sign;
-  - someone who comes to `/` through a link inside the site sees the names, because the page
-    still has the CSP of the page they came from. A reload shows the widget.
+  - a link from another page to `/` loads a new document too. The CSP belongs to the document, so
+    without that the page would keep the CSP of the page they came from, and show only the names.
+
+  `src/components/NewDocumentLinks.tsx` does both. The browser's back and forward need nothing:
+  `/` and the other pages are never in the same document.
 
 ## Behavior
 
