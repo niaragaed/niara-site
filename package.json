@@ -61,6 +61,9 @@
         "utf-8-validate": "^6.0.0"
       }
     },
+    "viem": {
+      "ws": "^8.23.2"
+    },
     "@walletconnect/jsonrpc-ws-connection": {
       "ws": {
         "utf-8-validate": "^6.0.0"
