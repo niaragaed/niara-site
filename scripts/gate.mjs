@@ -5,11 +5,15 @@
 // The engine repository is required. test/exchange/intents.test.ts runs its real verifier on
 // the site's orders, and plain `npm test` skips that without it. Nothing is written there. The gate also
 // fails if any test was skipped, whatever the reason.
+//
+// The last step runs the site in Chromium, Firefox and WebKit. What it needs on the machine, once,
+// is at the top of scripts/check-browsers.mjs. It builds, serves and cleans up by itself.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { BUILD_ENV } from "./check-browsers.mjs";
 
 /** What is wrong with NIARA_ENGINE_DIR, or null. */
 export function engineProblem(dir) {
@@ -48,12 +52,13 @@ function main() {
     ["test:csp"],
     ["audit:prod"],
     ["audit:all"],
+    ["test:browsers"],
   ];
   const failed = [];
   for (const [name, ...args] of steps) {
     const start = Date.now();
     console.log(`\n=== ${name}`);
-    const { status } = spawnSync("npm", ["run", name, ...args], { stdio: "inherit", shell: process.platform === "win32" });
+    const { status } = spawnSync("npm", ["run", name, ...args], { stdio: "inherit", shell: process.platform === "win32", env: { ...process.env, ...BUILD_ENV } });
     let ok = status === 0;
     if (name === "test") {
       const wrong = existsSync(report) ? reportProblem(JSON.parse(readFileSync(report, "utf8"))) : "vitest wrote no report.";

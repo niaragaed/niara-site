@@ -10,6 +10,7 @@
     "test": "vitest run",
     "gate": "node scripts/gate.mjs",
     "test:csp": "node scripts/check-csp.mjs",
+    "test:browsers": "node scripts/check-browsers.mjs",
     "audit:prod": "npm audit --omit=dev --audit-level=low",
     "audit:all": "npm audit --audit-level=low",
     "typecheck": "tsc --noEmit"
@@ -42,6 +43,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
+    "playwright-core": "1.65.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "4.1.12"
