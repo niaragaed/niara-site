@@ -295,6 +295,10 @@ src/
   layout) opens only a valid `NEXT_PUBLIC_AI_WHATSAPP_URL` and says "coming soon" without one: never
   invent a number, never add user data to the link. It must not cover anything at the end of a
   page (`--orb-room` in `globals.css`).
+- **Crashed root layout:** `src/app/global-error.tsx` replaces the whole document, so it is on its own
+  on purpose: no provider, dictionary or `globals.css`. Its copy (EN and PT) and its token colors are
+  written in the file, and `test/ui/global-error.test.ts` checks them. A page that crashes shows
+  `error.tsx`, inside the layout.
 - **Wallets:** one connect dialog (`src/components/web3/WalletDialog.tsx`). EVM detected only
   through EIP-6963, mobile EVM through WalletConnect (lazy, project id in env), Solana through Wallet
   Standard. Never read or write `window.ethereum`. "Get a wallet" links only to official vendor
