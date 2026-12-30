@@ -182,6 +182,9 @@ TradingView's release notes use for its newer Web Components.
 ## Behavior
 
 - It loads after the page has painted, like the 3D scene.
+- While it loads, the widget is transparent (`opacity-0`), not only `invisible`. It draws its loading
+  boxes with `visibility: visible`, which wins over the `visibility: hidden` around it: until
+  December 30, 2026 the boxes were on top of the names.
 - The names stay until the widget fires `tv-widget-ready`, which it does only when its data has
   arrived. That event is not in TradingView's documentation. If they remove it, the names stay
   for good and nothing else breaks.

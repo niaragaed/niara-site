@@ -121,7 +121,9 @@ export function IndexTicker({ feed = MARKET_FEED, tape = TRADINGVIEW_TICKER }: {
           // the widget it rests at its start, or a focused name could be off the left edge.
           className={`w-full flex-none motion-reduce:py-1 ${ready ? "[&>div]:animate-none pointer-events-none absolute inset-0 z-10 flex items-center opacity-0 focus-within:pointer-events-auto focus-within:bg-bg-base focus-within:opacity-100" : ""}`}
         />
-        <div className={ready ? "w-full" : "invisible absolute inset-x-0 top-0"}>
+        {/* `invisible` alone is not enough: the widget draws its loading boxes with
+            `visibility: visible`, over the names. Nothing inside can undo the opacity. */}
+        <div inert={!ready} className={ready ? "w-full" : "invisible absolute inset-x-0 top-0 opacity-0"}>
           <TradingViewTape onReady={onReady} />
         </div>
       </div>
