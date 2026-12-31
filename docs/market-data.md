@@ -39,6 +39,18 @@ change: `FOREXCOM:SPXUSD`, `FOREXCOM:NSXUSD`, `FOREXCOM:US2000`, `BMFBOVESPA:IBO
 `TVC:GOLD`, `TVC:USOIL`, `BITSTAMP:BTCUSD`, `FOREXCOM:EU50` and `OANDA:NATGASUSD`. Two showed the
 same: `FOREXCOM:DJI` and `OANDA:CORNUSD`.
 
+It was repeated on Wednesday, December 30, 2026, on the built site, on `/`, with the US market open:
+two readings 60 seconds apart (20:03:37 and 20:04:37 UTC), and every symbol watched for 240 seconds.
+
+- `FOREXCOM:DJI` works. It was updated 91 times in those 240 seconds. Two readings a minute apart
+  can be equal by chance, which is the likely reason for the 29th.
+- `TVC:USOIL` was equal this time, by chance too: 41 updates in the same 240 seconds.
+- `OANDA:CORNUSD` had no update: its market was closed. [OANDA's hours][oanda] for corn have a break
+  every day from 13:19 to 19:01 in Chicago (19:19 to 01:01 UTC in winter). After it reopened (01:09:16
+  and 01:10:17 UTC on the 31st) it changed. It works, but it is slow: 15 updates in 240 seconds, and
+  half of the readings a minute apart were equal. On the 29th its market was open, so that is the
+  likely reason.
+
 A symbol that fails says "This symbol is only available on TradingView": the exchange does not
 allow it in widgets.
 
@@ -116,16 +128,21 @@ and coffee in cents, which the widget labels "USD"; the ones above are in dollar
 | ADX | `ADX:FADGI`, `ADX:FADX15` | only on TradingView |
 | | `ADX:GENERAL` | does not exist |
 
-Tested on December 29, 2026. None of these five markets has a symbol that is official and works,
-so none is on the page:
+**Decided on December 30, 2026: VIX, KOSPI, Merval, Nifty 50 and ADX have no value on the site.** No
+official symbol with a clear publisher works for any of them. VIX, KOSPI and Nifty 50 stay in the
+strip of names, without a number. Merval and ADX were never in it. A broker's version is never added
+under the index's name. What was tried, on December 29, 2026:
 
-| Market | Official, only on TradingView | Works, but not clearly official |
+| Market | Official, only on TradingView | Works, but not used, and why |
 |---|---|---|
-| VIX | `TVC:VIX`, `CBOE:VIX` | `CAPITALCOM:VIX` and `PEPPERSTONE:VIX`, broker symbols whose values differ |
+| VIX | `TVC:VIX`, `CBOE:VIX` | `CAPITALCOM:VIX` and `PEPPERSTONE:VIX`: broker symbols whose values differ |
 | Nifty 50 | `NSE:NIFTY`, `NSEIX:NIFTY1!` | none found |
-| KOSPI | `KRX:KOSPI`, `KRX:KOSPI200`, `TVC:KOSPI` | `INDEX:KSIC`, which TradingView calls the KOSPI without saying who publishes it (see note 2) |
-| Merval | `BYMA:IMV`, `BCBA:IMV`, `SP:IMV` | `INDEX:IAR`, "S&P MERVAL ARGENTINA INDEX", which may be another index than the S&P Merval |
+| KOSPI | `KRX:KOSPI`, `KRX:KOSPI200`, `TVC:KOSPI` | `INDEX:KSIC`: TradingView calls it the KOSPI without saying who publishes it (see note 2) |
+| Merval | `BYMA:IMV`, `BCBA:IMV`, `SP:IMV` | `INDEX:IAR`: "S&P MERVAL ARGENTINA INDEX", which may be another index than the S&P Merval |
 | ADX | `ADX:FADGI`, `ADX:FADX15`, `FTSE:FADGI` | none found |
+
+To open this again, one of the symbols in the second column must start working in the widget, or its
+publisher must confirm another one.
 
 These do not exist: `NSE:NIFTY50`, `OANDA:NIFTY`, `PEPPERSTONE:NIFTY`, `CAPITALCOM:NIFTY50`,
 `CAPITALCOM:INDIA50`, `FTSE:KOSPI`, `BCBA:IAR`, `BYMA:IAR`, `ADX:FTFADGI`, `ADX:FADX`,
@@ -205,4 +222,5 @@ To add a symbol: test it in the widget, add it to `TAPE_MARKETS` in
 [markets]: https://www.tradingview.com/widget-docs/markets/
 [faq]: https://www.tradingview.com/widget-docs/faq/general/
 [terms]: https://www.tradingview.com/policies/
+[oanda]: https://www.oanda.com/uk-en/trading/hours-of-operation/
 [ipsa]: https://www.msci.com/indexes/index/767564/msci-ipsa-index
