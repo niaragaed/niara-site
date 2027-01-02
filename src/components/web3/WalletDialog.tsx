@@ -107,7 +107,7 @@ function FamilySlots({ has, renderSlot }: { has: WalletFamily[]; renderSlot?: (f
   );
 }
 
-const rowClass = "relative h-14 rounded-md border border-border bg-bg-elevated";
+const rowClass = "relative flex min-h-14 rounded-md border border-border bg-bg-elevated";
 
 function BrandRow({
   brand,
@@ -158,38 +158,39 @@ function BrandRow({
         aria-describedby={sublineId}
         className="absolute inset-0 rounded-md transition-colors enabled:hover:bg-accent-blue/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-blue disabled:cursor-not-allowed"
       />
-      <div className="pointer-events-none relative flex h-full items-center gap-3 px-3">
+      <div className="pointer-events-none relative flex w-full items-center gap-3 px-3 py-1.5">
         <IconBox icons={walletIconCandidates([brand.evm?.icon, brand.solana?.icon], brand.name)}>{here ?<Loader2 className="h-4 w-4 animate-spin text-text-secondary" aria-hidden="true" /> : icon}</IconBox>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm leading-5 text-text-primary" title={brand.name}>
-            {brand.name}
-          </p>
-          <p id={sublineId} className={`truncate text-[11px] leading-4 ${canTarget ? "text-text-muted" : "text-warning"}`}>
-            {subline}
-          </p>
+        {/* Never cut: where the name has no room beside the tags (320px), they go under it. */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
+          <div className="min-w-32 flex-1">
+            <p className="break-words text-sm leading-5 text-text-primary">{brand.name}</p>
+            <p id={sublineId} className={`text-[11px] leading-4 ${canTarget ? "text-text-muted" : "text-warning"}`}>
+              {subline}
+            </p>
+          </div>
+          <FamilySlots
+            has={has}
+            renderSlot={
+              dual
+                ? (f) => (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onConnect(f)}
+                      aria-label={t.connectFamily(brand.name, t.family[f])}
+                      className={`pointer-events-auto h-6 w-full rounded-md border text-[10px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-blue disabled:cursor-not-allowed disabled:opacity-60 ${
+                        f === target
+                          ? "border-accent-blue/60 bg-accent-blue/15 text-text-primary hover:bg-accent-blue/25"
+                          : "border-border text-text-secondary hover:text-text-primary"
+                      }`}
+                    >
+                      {t.family[f]}
+                    </button>
+                  )
+                : undefined
+            }
+          />
         </div>
-        <FamilySlots
-          has={has}
-          renderSlot={
-            dual
-              ? (f) => (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => onConnect(f)}
-                    aria-label={t.connectFamily(brand.name, t.family[f])}
-                    className={`pointer-events-auto h-6 w-full rounded-md border text-[10px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-blue disabled:cursor-not-allowed disabled:opacity-60 ${
-                      f === target
-                        ? "border-accent-blue/60 bg-accent-blue/15 text-text-primary hover:bg-accent-blue/25"
-                        : "border-border text-text-secondary hover:text-text-primary"
-                    }`}
-                  >
-                    {t.family[f]}
-                  </button>
-                )
-              : undefined
-          }
-        />
       </div>
     </li>
   );
@@ -402,11 +403,11 @@ export function WalletDialog({
         )}
 
         {/* Niara Wallet does not exist yet: visible, labelled, not clickable. */}
-        <div aria-disabled="true" className={`${rowClass} flex items-center gap-3 border-dashed px-3 opacity-70`}>
+        <div aria-disabled="true" className={`${rowClass} items-center gap-3 border-dashed px-3 opacity-70`}>
           <IconBox>
             <Wallet className="h-4 w-4 text-accent-violet" aria-hidden="true" />
           </IconBox>
-          <span className="min-w-0 flex-1 truncate text-sm text-text-secondary">{t.niaraWallet}</span>
+          <span className="min-w-0 flex-1 text-sm text-text-secondary">{t.niaraWallet}</span>
           <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-text-muted">{t.comingSoon}</span>
         </div>
 
@@ -476,13 +477,14 @@ export function WalletDialog({
                   href={w.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-10 items-center gap-2 rounded-md border border-border px-3 text-sm hover:border-accent-blue/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-blue"
+                  className="flex min-h-10 items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm hover:border-accent-blue/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-blue"
                 >
                   <IconBox small light={w.iconOnLight} icons={w.icon ? [w.icon] : []} />
-                  <span className="min-w-0 flex-1 truncate text-text-primary" title={w.name}>
-                    {w.name}
-                  </span>
-                  <FamilySlots has={w.families} />
+                  {/* The tags go under the name in two columns and at 320px, in every row alike. */}
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="min-w-28 flex-1 text-text-primary">{w.name}</span>
+                    <FamilySlots has={w.families} />
+                  </div>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
                   <span className="sr-only">{t.officialSite}</span>
                 </a>
@@ -499,7 +501,7 @@ export function WalletDialog({
                   href={w.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-10 items-center gap-2 rounded-md border border-border px-3 text-sm hover:border-accent-blue/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-blue"
+                  className="flex min-h-10 items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm hover:border-accent-blue/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-blue"
                 >
                   <IconBox small light={w.iconOnLight} icons={w.icon ? [w.icon] : []} />
                   <span className="min-w-0 flex-1 truncate text-text-primary" title={w.name}>

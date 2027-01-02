@@ -50,7 +50,7 @@ function Levels({
               {formatUnits(l.price, usdtDecimals, lang, 2)}
             </span>
             <span className="relative text-right text-text-secondary">{formatDecimal((l.quantity / lotSize).toString(), lang)}</span>
-            <span className="relative w-10 text-right text-text-muted">{l.orders}</span>
+            <span className="relative w-12 text-right text-text-muted">{l.orders}</span>
           </li>
         );
       })}
@@ -100,7 +100,7 @@ export function OrderBookPanel() {
           <div className="grid grid-cols-[1fr_1fr_auto] gap-2 px-3 pb-1 text-[10px] uppercase tracking-wide text-text-muted">
             <span>{t.price}</span>
             <span className="text-right">{t.lots}</span>
-            <span className="w-10 text-right">{t.orders}</span>
+            <span className="w-12 text-right">{t.orders}</span>
           </div>
           <h3 className="px-3 pt-1 text-[10px] uppercase tracking-wide text-negative">{t.asks}</h3>
           {/* asks shown from highest to lowest, next to the spread */}

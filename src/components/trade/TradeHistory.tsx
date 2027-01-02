@@ -46,10 +46,10 @@ export function TradeHistory() {
             <thead>
               <tr className="text-left text-[10px] uppercase tracking-wide text-text-muted">
                 <th className="py-1 font-normal">{t.time}</th>
-                <th className="py-1 text-right font-normal">{t.price}</th>
-                <th className="py-1 text-right font-normal">{t.lots}</th>
-                <th className="py-1 text-right font-normal">{t.taker}</th>
-                <th className="py-1 text-right font-normal">{t.tx}</th>
+                <th className="py-1 pl-2 text-right font-normal">{t.price}</th>
+                <th className="py-1 pl-2 text-right font-normal">{t.lots}</th>
+                <th className="py-1 pl-2 text-right font-normal">{t.taker}</th>
+                <th className="py-1 pl-2 text-right font-normal">{t.tx}</th>
               </tr>
             </thead>
             <tbody className="font-mono tabular-nums">
@@ -60,14 +60,14 @@ export function TradeHistory() {
                 return (
                   <tr key={tr.matchId} className="border-t border-border">
                     <td className="py-1 text-text-secondary">{formatDateTime(tr.matchedAt, dict.lang)}</td>
-                    <td className={`py-1 text-right ${tr.takerSide === "buy" ? "text-positive" : "text-negative"}`}>
+                    <td className={`py-1 pl-2 text-right ${tr.takerSide === "buy" ? "text-positive" : "text-negative"}`}>
                       {formatUnits(BigInt(tr.price), usdtDecimals, dict.lang, 2)}
                     </td>
-                    <td className="py-1 text-right text-text-secondary">{formatDecimal((BigInt(tr.quantity) / BigInt(tr.lotSize)).toString(), dict.lang)}</td>
-                    <td className="py-1 text-right text-text-muted">
+                    <td className="py-1 pl-2 text-right text-text-secondary">{formatDecimal((BigInt(tr.quantity) / BigInt(tr.lotSize)).toString(), dict.lang)}</td>
+                    <td className="py-1 pl-2 text-right text-text-muted">
                       {tr.takerSide === "buy" ? dict.trade.ticket.buy : dict.trade.ticket.sell}
                     </td>
-                    <td className="py-1 text-right">
+                    <td className="py-1 pl-2 text-right">
                       <span className="inline-flex flex-wrap items-center justify-end gap-x-2">
                         {url && (
                           <a

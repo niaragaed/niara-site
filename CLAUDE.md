@@ -170,6 +170,9 @@ We adapt the **structure** of external references, never their look or copy.
   `exchange`, `assets`, `profile`, `docs`, `contact`, `pilot`, `common`, etc.); the landing's is in
   `landing.en.ts` and `landing.pt.ts`. A missing key does not compile. Change both languages together;
   don't hardcode interface strings in JSX.
+- The Portuguese is Brazilian, and uses the terms of the glossary in `docs/language.md`: one term for
+  one thing on every page. `test/i18n/dictionary.test.ts` checks it, and that no English is left. A new
+  term goes into the glossary first.
 - Numbers, money and dates follow the language, whatever the currency: EN `US$ 1,234.50 USDT`, PT
   `US$ 1.234,50 USDT` (`src/lib/i18n/format.ts`). Nowhere else call `toLocaleString`,
   `toFixed` or `Intl` for a text on screen: the server's and the browser's can differ, which breaks hydration.
