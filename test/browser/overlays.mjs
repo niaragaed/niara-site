@@ -1,7 +1,7 @@
 // The floating button against everything that opens over the page or needs the room: it is never
 // above a dialog, and never takes a click meant for something else. The site has no toasts: its
 // messages are part of the page or of the dialog, and one of each is checked here.
-import { KEYBOARD, SIZES, coveredByOrb, orbHits, withMarket, withWallet } from "./lib.mjs";
+import { COPY, KEYBOARD, SIZES, WALLET, coveredByOrb, inspect, orbHits, withMarket, withWallet } from "./lib.mjs";
 
 const orbButton = (page) => page.locator("[data-nia-orb]").locator("button[aria-expanded], a").first();
 const place = (page) => page.evaluate(() => {
@@ -15,20 +15,24 @@ export async function dialog(s) {
       await withWallet(context, { refuseConnection: true });
       await s.open(page, "/pilot");
       const before = context.pages().length;
-      const connect = page.getByRole("button", { name: /connect/i }).first();
+      const connect = page.getByRole("button", { name: COPY[s.lang].connect }).first();
       const open = page.locator("dialog[open]");
       await connect.click();
       await open.waitFor();
       s.check((await page.evaluate(orbHits)) === 0, `${w}px wallet dialog: no point of the button takes a click`);
+      const wrong = await inspect(s, page);
+      s.check(wrong.length === 0, `${w}px wallet dialog: whole and in one language ${wrong.join("; ")}`);
       await s.shot(page, `dialog-${w}`);
       await page.mouse.click(...(await place(page)));
       const expanded = await page.evaluate(() => document.querySelector("[data-nia-orb] [aria-expanded=true]") !== null);
       s.check(!expanded && context.pages().length === before, `${w}px wallet dialog: a click where the button is does not reach it`);
 
       if (!(await open.count())) await connect.click();
-      await open.getByRole("button", { name: /Test Wallet/ }).first().click();
+      await open.getByRole("button", { name: new RegExp(WALLET) }).first().click();
       await open.getByRole("alert").waitFor();
       s.check((await page.evaluate(orbHits)) === 0, `${w}px wallet error in the dialog: the button is under it`);
+      const error = await inspect(s, page);
+      s.check(error.length === 0, `${w}px wallet error in the dialog: whole and in one language ${error.join("; ")}`);
       await s.shot(page, `dialog-error-${w}`);
     });
   }
@@ -40,13 +44,13 @@ export async function notice(s) {
     await s.page(w, h, async (page, context) => {
       await withWallet(context);
       await s.open(page, "/pilot");
-      await page.getByRole("button", { name: /connect/i }).first().click();
+      await page.getByRole("button", { name: COPY[s.lang].connect }).first().click();
       const dialog = page.locator("dialog[open]");
-      await dialog.getByRole("button", { name: /Test Wallet/ }).first().click();
+      await dialog.getByRole("button", { name: new RegExp(WALLET) }).first().click();
       await dialog.getByRole("alert").waitFor();
-      await dialog.getByRole("button", { name: "Close" }).click();
+      await dialog.getByRole("button", { name: COPY[s.lang].close }).click();
       await dialog.waitFor({ state: "detached" });
-      await page.getByRole("button", { name: /switch/i }).first().click();
+      await page.getByRole("button", { name: COPY[s.lang].switchNetwork }).first().click();
       const alert = page.getByRole("alert").first();
       await alert.waitFor();
       const covered = await page.evaluate(coveredByOrb);
@@ -84,6 +88,8 @@ export async function menu(s) {
           return wrong;
         });
         s.check(taken.length === 0, `${w}px ${path} menu: every item takes its own click ${taken.join(" | ")}`);
+        const wrong = await inspect(s, page);
+        s.check(wrong.length === 0, `${w}px ${path} menu: whole and in one language ${wrong.join("; ")}`);
         await s.shot(page, `menu-${path === "/" ? "home" : "trade"}-${w}`);
       }
     });

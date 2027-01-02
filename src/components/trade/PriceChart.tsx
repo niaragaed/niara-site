@@ -227,7 +227,8 @@ function Legend({
   const lotCount = (lots: bigint) => formatDecimal(lots.toString(), lang);
   const tone = candle && candle.close < candle.open ? "text-negative" : "text-positive";
   return (
-    <div className="pointer-events-none absolute left-2 top-1 z-10 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[11px] tabular-nums">
+    // Clear of the price axis on the right, whose numbers it would cover on a phone.
+    <div data-candle className="pointer-events-none absolute left-2 right-20 top-1 z-10 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[11px] tabular-nums">
       <span className="text-text-muted">{slotTime(time, seconds, lang)}</span>
       {candle ? (
         <>
@@ -555,7 +556,7 @@ export function PriceChart() {
       ) : (
         <div className="flex flex-1 flex-col">
           {/* Decorative: the same trades are listed in the trade history table. */}
-          <div aria-hidden="true" className="relative h-[420px] w-full flex-1 lg:h-auto lg:min-h-[420px]">
+          <div aria-hidden="true" className="relative h-[420px] w-full flex-none lg:h-auto lg:min-h-[420px] lg:flex-1">
             {legendSlot && (
               <Legend
                 candle={legendSlot.candle}

@@ -93,7 +93,7 @@ export function PortfolioEvolution() {
 
       <div aria-hidden="true" className="mt-4 h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <BarChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
             <CartesianGrid stroke="var(--color-border)" vertical={false} />
             <XAxis
               dataKey="month"
@@ -105,7 +105,7 @@ export function PortfolioEvolution() {
               tick={{ fill: "var(--color-text-muted)", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
-              width={48}
+              width={56}
               tickFormatter={(value: number) => formatNumber(value, dict.lang, 0)}
             />
             <Tooltip

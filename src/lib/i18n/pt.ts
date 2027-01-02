@@ -47,7 +47,7 @@ export const pt: Dictionary = {
   },
 
   announcement: {
-    text: "Niara — a exchange global de ativos tokenizados, 24 horas por dia. Em construção.",
+    text: "Niara — exchange global de ativos tokenizados, 24/7. Em construção.",
     learnMore: "Saiba mais",
     dismiss: "Fechar o aviso",
   },

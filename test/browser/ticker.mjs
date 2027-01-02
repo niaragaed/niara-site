@@ -119,6 +119,22 @@ export async function states(s) {
   }
 }
 
+/** TradingView's script comes in one language: the site's. Changing it on `/` loads the page again. */
+export async function language(s) {
+  await s.page(1366, 768, async (page, context) => {
+    const asked = [];
+    page.on("request", (request) => TV.test(request.url()) && asked.push(new URL(request.url()).pathname));
+    await withStandIn(context);
+    await s.open(page, "/");
+    await page.waitForSelector("tv-ticker-tape", { state: "attached" });
+    await page.locator("header button[aria-pressed=false]:visible").first().click();
+    await page.waitForFunction((was) => document.documentElement.lang !== was, s.lang === "pt" ? "pt-BR" : "en");
+    await page.waitForSelector("tv-ticker-tape", { state: "attached" });
+    const own = { en: "/w/en/tv-ticker-tape.js", pt: "/w/br/tv-ticker-tape.js" };
+    s.check(asked.join(" ") === `${own[s.lang]} ${own[s.lang === "pt" ? "en" : "pt"]}`, `ticker: the widget is in the site's language, before and after the switch ${asked.join(" ")}`);
+  });
+}
+
 /** The widget is only ever in a document that was loaded as `/`, with the CSP that allows it. */
 export async function documents(s) {
   for (const from of ["/docs", "/trade"]) {
@@ -178,7 +194,8 @@ export async function realWidget(s) {
       ready = await page.waitForFunction(() => document.querySelector("tv-ticker-tape")?.closest("[inert]") === null, null, { timeout: 16_000 }).then(() => true, () => false);
     }
     const text = ready ? await page.evaluate(() => window.tapeText()) : "";
-    s.check(ready && /\d[.,]\d/.test(text) && /TradingView/.test(text), `TradingView's own widget shows values and its attribution${ready ? "" : ": no data in 3 loads. Is TradingView reachable from here?"}`);
+    const comma = s.lang === "pt" ? /\d,\d+%/ : /\d\.\d+%/;
+    s.check(ready && comma.test(text) && /TradingView/.test(text), `TradingView's own widget shows values and its attribution${ready ? "" : ": no data in 3 loads. Is TradingView reachable from here?"}`);
     await s.shot(page, "real-widget-390", { clip: { x: 0, y: 0, width: 390, height: 300 } });
   });
 }

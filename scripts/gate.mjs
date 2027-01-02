@@ -13,7 +13,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { BUILD_ENV } from "./check-browsers.mjs";
+import { BUILD_ENV } from "./build-env.mjs";
 
 /** What is wrong with NIARA_ENGINE_DIR, or null. */
 export function engineProblem(dir) {

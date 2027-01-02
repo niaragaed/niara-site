@@ -3,6 +3,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { englishIn } from "../i18n/english.mjs";
 
 /** Every page of the site, and one that does not exist. */
 export const ROUTES = ["/", "/futures", "/trade", "/exchange", "/assets", "/profile", "/pilot", "/docs", "/contact", "/styleguide", "/no-such-page"];
@@ -20,22 +21,44 @@ export function webkitLauncher() {
   return existsSync(path) ? path : undefined;
 }
 
-/** One engine on one built site. `check` records a result; nothing throws on a failed one. */
+/** The site's language cookie (src/lib/i18n/languages.ts). */
+export const COOKIE = "niara_ui_lang";
+
+/** The made-up wallet of the checks. Not an English word: the checks look for those. */
+export const WALLET = "Carteira Xis";
+
+/** What the checks look for on the page, in each language. */
+export const COPY = {
+  en: {
+    docs: "Documentation", orb: "Talk to Nia-ORB on WhatsApp", soon: "coming soon", close: "Close", connect: "Connect wallet", connectWallet: "Connect", switchNetwork: "Switch to Sepolia",
+    crashed: "This page could not be shown", sell: "Sell", price: "25.00", place: "Sign and place order", meaning: "What it means", perLot: "US$ 25.00 USDT",
+    total: () => "US$ 125.00 USDT", explain: "Before your wallet opens: the approval", cancel: "Cancel", notSent: "Nothing was sent", cancelOrder: "Cancel (signed)", unavailable: "The order service is temporarily unavailable",
+  },
+  pt: {
+    docs: "Documentação", orb: "Falar com a Nia-ORB no WhatsApp", soon: "chega em breve", close: "Fechar", connect: "Conectar carteira", connectWallet: "Conectar", switchNetwork: "Mudar para Sepolia",
+    crashed: "Não foi possível mostrar esta página", sell: "Vender", price: "25,00", place: "Assinar e enviar ordem", meaning: "O que isso quer dizer", perLot: "US$ 25,00 USDT",
+    total: () => "US$ 125,00 USDT", explain: "Antes de a carteira abrir: a aprovação", cancel: "Cancelar", notSent: "Nada foi enviado", cancelOrder: "Cancelar (com assinatura)", unavailable: "O serviço de ordens está temporariamente indisponível",
+  },
+};
+
+/** One engine on one built site, in one language. `check` records a result; nothing throws on a failed one. */
 export class Session {
-  constructor({ engine, browser, base, build, screens }) {
-    Object.assign(this, { engine, browser, base, build, screens, passed: 0, failures: [] });
+  constructor({ engine, browser, base, build, lang, screens }) {
+    Object.assign(this, { engine, browser, base, build, lang, screens, passed: 0, failures: [] });
     if (screens) mkdirSync(screens, { recursive: true });
   }
 
   check(ok, message) {
     if (ok) this.passed++;
     else this.failures.push(message);
-    console.log(`${ok ? "ok  " : "FAIL"} ${this.engine} ${this.build} ${message}`);
+    console.log(`${ok ? "ok  " : "FAIL"} ${this.engine} ${this.build} ${this.lang} ${message}`);
   }
 
   /** Runs `task` with a new page of this size, and closes it whatever happens. */
   async page(width, height, task, options = {}) {
     const context = await this.browser.newContext({ viewport: { width, height }, ignoreHTTPSErrors: true, ...options });
+    // English needs no cookie: it is what a first visit gets.
+    if (this.lang !== "en") await context.addCookies([{ name: COOKIE, value: this.lang, url: this.base }]);
     context.setDefaultNavigationTimeout(60_000);
     context.setDefaultTimeout(30_000);
     try {
@@ -51,8 +74,78 @@ export class Session {
   }
 
   async shot(page, name, options = {}) {
-    if (this.screens) await page.screenshot({ path: join(this.screens, `${this.build}-${name}-${this.engine}.png`), ...options });
+    if (this.screens) await page.screenshot({ path: join(this.screens, `${this.lang}-${this.build}-${name}-${this.engine}.png`), ...options });
   }
+}
+
+export const toEnd = async (page) => {
+  // Twice: images and charts that load on the way make the page longer.
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await page.waitForTimeout(150);
+  }
+};
+
+/** In the page: every text that is cut by its box, leaves the screen or makes the page wider than it. */
+export function cutText() {
+  const wrong = [];
+  const wide = document.documentElement.scrollWidth - innerWidth;
+  if (wide > 0) wrong.push(`the page is ${wide}px too wide`);
+  for (const e of document.querySelectorAll("body *")) {
+    if (e.closest("[aria-hidden=true], .sr-only, svg, [inert]") || e.getClientRects().length === 0) continue;
+    const box = e.getBoundingClientRect();
+    if (box.width <= 2 || ![...e.childNodes].some((node) => node.nodeType === 3 && node.data.trim())) continue;
+    const style = getComputedStyle(e);
+    const name = e.textContent.trim().slice(0, 40);
+    if (style.display !== "inline" && e.scrollWidth > e.clientWidth + 1 && !/auto|scroll/.test(style.overflowX)) wrong.push(`cut: ${name}`);
+    let parent = e.parentElement;
+    // The moving names and the tables scroll inside their own box.
+    while (parent && getComputedStyle(parent).overflowX === "visible") parent = parent.parentElement;
+    if (!parent && (box.right > innerWidth + 1 || box.left < -1)) wrong.push(`out of the screen: ${name}`);
+  }
+  // The numbers of the charts, which are hidden from screen readers but not from the eye.
+  for (const text of document.querySelectorAll("svg.recharts-surface text")) {
+    const [box, chart] = [text.getBoundingClientRect(), text.closest("svg.recharts-surface").getBoundingClientRect()];
+    if (box.width > 0 && (box.left < chart.left - 1 || box.right > chart.right + 1)) wrong.push(`cut in the chart: ${text.textContent}`);
+  }
+  const axis = document.querySelector("[data-candle] + div tr td:last-child")?.getBoundingClientRect();
+  for (const e of axis ? document.querySelectorAll("[data-candle] > span") : []) {
+    if (e.getBoundingClientRect().right > axis.left + 1) wrong.push(`over the price axis: ${e.textContent}`);
+  }
+  return [...new Set(wrong)];
+}
+
+/** In the page: everything it says, seen or read aloud, except what declares its own language. */
+export function textsInPage() {
+  const other = (e) => e.closest("[lang]") !== document.documentElement;
+  const texts = [document.title, document.querySelector("meta[name=description]")?.content ?? ""];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const e = walk.currentNode.parentElement;
+    if (!e.closest("script, style, code") && !other(e)) texts.push(walk.currentNode.data);
+  }
+  for (const e of document.querySelectorAll("body [aria-label], body [alt], body [title], body [placeholder]")) {
+    if (!other(e)) for (const attribute of ["aria-label", "alt", "title", "placeholder"]) texts.push(e.getAttribute(attribute) ?? "");
+  }
+  return [...new Set(texts.map((text) => text.trim()).filter(Boolean))];
+}
+
+/** What English copy has no use for. The names of documents and of this file's wallet are not copy. */
+const PORTUGUESE = /[ãõçáéíóúâêôà]|\b(não|você|uma|para|ordens?|carteira)\b/i;
+const NAMES = new RegExp(`Numéro fiscal|${WALLET}`, "g");
+
+/** What is wrong with the page as it is now: a text cut or out of the screen, or in the other language. */
+export async function inspect(s, page) {
+  const lang = await page.evaluate(() => document.documentElement.lang);
+  const wrong = lang === (s.lang === "pt" ? "pt-BR" : "en") ? [] : [`the page is in ${lang}`];
+  // An arrow that is still turning is wider than itself: the places are right once it has stopped.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished)));
+  wrong.push(...(await page.evaluate(cutText)));
+  for (const text of await page.evaluate(textsInPage)) {
+    const copy = text.replace(NAMES, "");
+    if (s.lang === "pt" ? englishIn(copy).length > 0 : PORTUGUESE.test(copy)) wrong.push(`other language: ${text.slice(0, 80)}`);
+  }
+  return wrong;
 }
 
 /** In the page: every control and every line of text that crosses the button's box. */
@@ -99,7 +192,7 @@ export function orbHits() {
 
 /** Answers the order service with one made-up market, so /trade shows its real order form. */
 export async function withMarket(context) {
-  const market = { asset: "So11111111111111111111111111111111111111112", symbol: "TEST", name: "Test only", assetDecimals: 6, lotSize: "1000000", status: "approved" };
+  const market = { asset: "So11111111111111111111111111111111111111112", symbol: "XIS3", name: "Xis", assetDecimals: 6, lotSize: "1000000", status: "approved" };
   const chain = {
     id: "solana-devnet", kind: "solana", caip2: "solana:devnet", evmChainId: null, settlementProgram: null, quoteAsset: null,
     minOrderNotional: "0", maxIntentValiditySecs: 2592000, ordersAccepted: true, settlementEnabled: true, markets: [market],
@@ -112,7 +205,7 @@ export async function withMarket(context) {
 
 /** Announces a wallet (EIP-6963) on the wrong network that refuses to switch, and, when asked, to connect. */
 export async function withWallet(context, { refuseConnection = false } = {}) {
-  await context.addInitScript((refuse) => {
+  await context.addInitScript(({ refuse, name }) => {
     const rejected = () => Object.assign(new Error("User rejected the request."), { code: 4001 });
     const accounts = ["0x000000000000000000000000000000000000dEaD"];
     // Empty until the visitor connects, or wagmi would reconnect it by itself.
@@ -133,9 +226,9 @@ export async function withWallet(context, { refuseConnection = false } = {}) {
       removeListener() {},
     };
     const icon = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>";
-    const detail = Object.freeze({ info: { uuid: "6f1c1f0e-0000-4000-8000-000000000001", name: "Test Wallet", rdns: "test.wallet", icon }, provider });
+    const detail = Object.freeze({ info: { uuid: "6f1c1f0e-0000-4000-8000-000000000001", name, rdns: "test.wallet", icon }, provider });
     const announce = () => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", { detail }));
     window.addEventListener("eip6963:requestProvider", announce);
     announce();
-  }, refuseConnection);
+  }, { refuse: refuseConnection, name: WALLET });
 }

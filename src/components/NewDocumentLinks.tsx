@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { crossesHome } from "@/lib/landing/new-document";
 
 function onClick(event: MouseEvent) {
@@ -21,10 +21,14 @@ function onClick(event: MouseEvent) {
  * Back and forward need nothing: the two sides are never in the same document.
  */
 export function NewDocumentLinks() {
-  useEffect(() => {
+  // In the same step that makes the links work: an effect would come a moment later, and a quick
+  // click would stay in the old document. On <html>, not on the document: a click can be what makes
+  // React finish the page, and by then the document's own listeners are already being called.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
     // Capture: before next/link, which leaves a prevented click alone.
-    document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    root.addEventListener("click", onClick, true);
+    return () => root.removeEventListener("click", onClick, true);
   }, []);
   return null;
 }

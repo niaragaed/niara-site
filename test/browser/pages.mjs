@@ -1,16 +1,11 @@
 // The pages themselves, on every build: the floating button's place and panel, the hero, the
 // strip of names, the animated orb.
-import { ROUTES, SIZES, coveredByOrb } from "./lib.mjs";
+import { COPY, ROUTES, SIZES, coveredByOrb, inspect, toEnd } from "./lib.mjs";
 
-const toEnd = async (page) => {
-  // Twice: images and charts that load on the way make the page longer.
-  for (let i = 0; i < 2; i++) {
-    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-    await page.waitForTimeout(150);
-  }
-};
-
-/** On every page and width: one button, in its place, and nothing under it at the end of the page. */
+/**
+ * On every page and width: no text cut, out of the screen or in the other language; one button,
+ * in its place, and nothing under it at the end of the page.
+ */
 export async function place(s) {
   for (const [w, h] of SIZES) {
     await s.page(w, h, async (page) => {
@@ -23,19 +18,21 @@ export async function place(s) {
           return box && { count: all.length, size: box.width, left: box.left, bottom: innerHeight - box.bottom, wide: document.documentElement.scrollWidth - innerWidth };
         });
         if (!at || at.count !== 1 || at.size !== (w < 640 ? 48 : 56) || at.left < 16 || at.bottom < 16 || at.wide > 0) wrong.push(`${route} ${JSON.stringify(at)}`);
+        // Its charts draw themselves for a second and a half: before that, a picture shows half of them.
+        if (route === "/assets") await page.waitForTimeout(1800);
+        for (const text of await inspect(s, page)) wrong.push(`${route} ${text}`);
+        await s.shot(page, `page-${route === "/" ? "home" : route.slice(1)}-${w}`, { fullPage: route !== "/" });
         await toEnd(page);
         const covered = await page.evaluate(coveredByOrb);
         if (covered.length > 0) wrong.push(`${route} covers ${covered.join(" | ")}`);
       }
-      s.check(wrong.length === 0, `${w}px button on ${ROUTES.length} pages: in its place, covers nothing at the end ${wrong.join("; ")}`);
+      s.check(wrong.length === 0, `${w}px, ${ROUTES.length} pages: whole, in one language, and the button covers nothing ${wrong.slice(0, 12).join("; ")}`);
     });
   }
 }
 
-const ORB = { en: ["Talk to Nia-ORB on WhatsApp", "coming soon", "Close"], pt: ["Falar com a Nia-ORB no WhatsApp", "chega em breve", "Fechar"] };
-
 export async function panel(s) {
-  const [name, soon, close] = ORB[s.build.slice(0, 2)];
+  const { orb: name, soon, close } = COPY[s.lang];
   await s.page(390, 844, async (page, context) => {
     await s.open(page, "/docs");
     const button = page.getByRole("button", { name });
@@ -63,7 +60,7 @@ export async function panel(s) {
 export async function link(s, chat) {
   await s.page(390, 844, async (page) => {
     await s.open(page, "/trade");
-    const a = page.getByRole("link", { name: ORB[s.build.slice(0, 2)][0] });
+    const a = page.getByRole("link", { name: COPY[s.lang].orb });
     const got = await Promise.all(["href", "target", "rel"].map((attribute) => a.getAttribute(attribute)));
     s.check(got.join(" ") === `${chat} _blank noopener noreferrer`, "button with an address: that exact link, in a new tab");
   });

@@ -1,6 +1,6 @@
 // The two error pages, in a production build that crashes on purpose (scripts/check-browsers.mjs
 // adds the crashes to a copy of the site): /boom for a page, a cookie for the root layout.
-import { SIZES, coveredByOrb } from "./lib.mjs";
+import { COPY, SIZES, coveredByOrb, inspect } from "./lib.mjs";
 
 const toEnd = (page) => page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
 
@@ -10,7 +10,9 @@ export async function pageError(s) {
     for (const path of ["/boom", "/boom/server"]) {
       await s.page(w, h, async (page) => {
         await s.open(page, path);
-        await page.getByText("This page could not be shown").waitFor();
+        await page.getByText(COPY[s.lang].crashed).waitFor();
+        const wrong = await inspect(s, page);
+        s.check(wrong.length === 0, `${w}px ${path}: whole and in one language ${wrong.join("; ")}`);
         await toEnd(page);
         await page.waitForTimeout(150);
         const covered = await page.evaluate(coveredByOrb);
