@@ -4,10 +4,10 @@ import { useMemo } from "react";
 import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import { useBalance, useConnection, useReadContracts, useSwitchChain } from "wagmi";
 import { sepolia } from "wagmi/chains";
-import { formatUnits } from "viem";
 import { erc20Abi } from "@/lib/web3/abis/erc20";
 import { ERC20_TOKENS } from "@/lib/web3/tokens";
 import { useDict } from "@/context/LanguageContext";
+import { formatUnits } from "@/lib/i18n/format";
 
 type Row = {
   key: string;
@@ -66,6 +66,7 @@ export function TokenBalances() {
       formatted = formatUnits(
         balanceEntry.result as unknown as bigint,
         decimalsEntry.result as unknown as number,
+        dict.lang,
       );
     }
 
@@ -82,7 +83,7 @@ export function TokenBalances() {
     key: "eth-native",
     symbol: ethBalance.data?.symbol ?? "ETH",
     formatted: ethBalance.data
-      ? formatUnits(ethBalance.data.value, ethBalance.data.decimals)
+      ? formatUnits(ethBalance.data.value, ethBalance.data.decimals, dict.lang)
       : null,
     isLoading: enabled && ethBalance.isPending,
     isError: enabled && !ethBalance.isPending && ethBalance.isError,

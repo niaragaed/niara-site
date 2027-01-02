@@ -17,6 +17,7 @@ export function InvestorProfileQuiz() {
   );
 
   const question = QUIZ_QUESTIONS[step];
+  const copy = dict.profile.investorProfile.questions[question.id];
   const selected = answers[step];
   const isLast = step === QUIZ_QUESTIONS.length - 1;
   const progress = ((step + 1) / QUIZ_QUESTIONS.length) * 100;
@@ -66,12 +67,12 @@ export function InvestorProfileQuiz() {
 
       <fieldset className="mt-6">
         <legend className="font-display text-base text-text-primary">
-          {question.prompt}
+          {copy.prompt}
         </legend>
         <div className="mt-4 flex flex-col gap-2">
-          {question.options.map((option) => {
-            const optionId = `${question.id}-${option.weight}`;
-            const checked = selected === option.weight;
+          {question.weights.map((weight, index) => {
+            const optionId = `${question.id}-${weight}`;
+            const checked = selected === weight;
             return (
               <label
                 key={optionId}
@@ -87,10 +88,10 @@ export function InvestorProfileQuiz() {
                   type="radio"
                   name={question.id}
                   checked={checked}
-                  onChange={() => selectOption(option.weight)}
+                  onChange={() => selectOption(weight)}
                   className="h-4 w-4 accent-accent-blue"
                 />
-                {option.label}
+                {copy.options[index]}
               </label>
             );
           })}

@@ -42,7 +42,7 @@ export function ContactForm() {
     // pre-filled, so the form doesn't pretend to send the message itself.
     const subject = encodeURIComponent(dict.contact.form.subjectPrefix(interestOptions[interest], name));
     const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nType of inquiry: ${interestOptions[interest]}\n\nMessage:\n${message}`,
+      dict.contact.form.body(name, email, interestOptions[interest], message),
     );
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   }

@@ -9,6 +9,8 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { Flag } from "@/components/ui/Flag";
 import { useDict } from "@/context/LanguageContext";
 import type { Dictionary } from "@/lib/i18n/en";
+import { formatPercent } from "@/lib/i18n/format";
+import { lookup } from "@/lib/i18n/lookup";
 
 type ViewMode = "classe" | "ativo" | "regiao";
 
@@ -30,6 +32,9 @@ const PALETTE = [
   "color-mix(in srgb, var(--color-accent-cyan) 45%, black)",
   "color-mix(in srgb, var(--color-positive) 45%, black)",
 ];
+
+/** A class or a region in the language of the page. An asset is shown by its symbol. */
+const labelOf = (key: string, { assets }: Dictionary) => lookup(assets.classes, key) ?? lookup(assets.regions, key) ?? key;
 
 type AllocationItem = {
   key: string;
@@ -81,14 +86,15 @@ type DonutTooltipProps = {
 };
 
 function DonutTooltip({ active, payload, format }: DonutTooltipProps) {
+  const dict = useDict();
   if (!active || !payload?.length) return null;
   const item = payload[0]?.payload;
   if (!item) return null;
   return (
     <div className="rounded-md border border-border bg-bg-elevated px-3 py-2 text-xs shadow-lg">
-      <p className="font-medium text-text-primary">{item.key}</p>
+      <p className="font-medium text-text-primary">{labelOf(item.key, dict)}</p>
       <p className="font-mono tabular-nums text-text-secondary">
-        {item.pct.toFixed(1)}% · {format(item.value)}
+        {formatPercent(item.pct, dict.lang, 1)} · {format(item.value)}
       </p>
     </div>
   );
@@ -151,7 +157,7 @@ export function AllocationDonut() {
 
         <div className="min-w-0 flex-1 divide-y divide-border">
           {data.map((item, index) => (
-            <div key={item.key} className="flex items-center gap-2 py-2 text-sm">
+            <div key={item.key} className="flex flex-wrap items-center gap-2 py-2 text-sm">
               <span
                 aria-hidden="true"
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -161,9 +167,9 @@ export function AllocationDonut() {
               {mode === "ativo" && item.asset?.country && (
                 <Flag country={item.asset.country} size="sm" />
               )}
-              <span className="min-w-0 flex-1 truncate text-text-secondary">{item.key}</span>
-              <span className="shrink-0 whitespace-nowrap font-mono text-xs tabular-nums">
-                <span className="text-text-muted">{item.pct.toFixed(1)}%</span>
+              <span className="flex-1 whitespace-nowrap text-text-secondary">{labelOf(item.key, dict)}</span>
+              <span className="ml-auto whitespace-nowrap font-mono text-xs tabular-nums">
+                <span className="text-text-muted">{formatPercent(item.pct, dict.lang, 1)}</span>
                 <span className="mx-1.5 text-text-muted">—</span>
                 <span className="text-text-primary">{format(item.value)}</span>
               </span>

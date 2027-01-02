@@ -4,6 +4,7 @@ import { MOCK_ASSETS } from "@/lib/mock-assets";
 import { MOCK_HOLDINGS, MOCK_EVOLUTION } from "@/lib/mock-portfolio";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useDict } from "@/context/LanguageContext";
+import { formatPercent } from "@/lib/i18n/format";
 
 function computeTotals() {
   const priceBySymbol = new Map(MOCK_ASSETS.map((asset) => [asset.symbol, asset.priceUsdt]));
@@ -44,7 +45,7 @@ export function PortfolioSummary() {
     {
       label: dict.assets.summary.totalEquity,
       value: format(totalValue),
-      sub: `${plPositive ? "+" : ""}${plPct.toFixed(2)}%`,
+      sub: `${plPositive ? "+" : ""}${formatPercent(plPct, dict.lang, 2)}`,
       positive: plPositive,
     },
     {
@@ -56,12 +57,12 @@ export function PortfolioSummary() {
     {
       label: dict.assets.summary.totalPl,
       value: `${plPositive ? "+" : ""}${format(pl)}`,
-      sub: `${plPositive ? "+" : ""}${plPct.toFixed(2)}%`,
+      sub: `${plPositive ? "+" : ""}${formatPercent(plPct, dict.lang, 2)}`,
       positive: plPositive,
     },
     {
       label: dict.assets.summary.periodReturn,
-      value: `${periodPositive ? "+" : ""}${periodReturnPct.toFixed(2)}%`,
+      value: `${periodPositive ? "+" : ""}${formatPercent(periodReturnPct, dict.lang, 2)}`,
       sub: dict.assets.summary.last12Months,
       positive: periodPositive,
     },

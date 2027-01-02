@@ -23,7 +23,7 @@ export const landingPt: LandingDictionary = {
     comingSoon: "Em breve",
     open: "Abrir",
     newTab: "(abre em uma nova aba)",
-    testnet: "Somente testnet: tokens de teste, sem valor real.",
+    testnet: "Só testnet: tokens de teste, sem valor real.",
     scroll: "Role para descobrir",
   },
   orb: {

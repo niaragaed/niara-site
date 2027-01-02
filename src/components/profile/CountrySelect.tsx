@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
-import { COUNTRIES } from "@/lib/countries";
+import { getCountryName, searchCountries } from "@/lib/countries";
 import { Flag } from "@/components/ui/Flag";
 import { useDict } from "@/context/LanguageContext";
 
@@ -16,18 +16,11 @@ export function CountrySelect({
   error?: string;
 }) {
   const dict = useDict();
+  const { lang } = dict;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
-  const selected = COUNTRIES.find((country) => country.code === value);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return COUNTRIES;
-    return COUNTRIES.filter(
-      (country) => country.name.toLowerCase().includes(q) || country.code.toLowerCase() === q,
-    );
-  }, [query]);
+  const filtered = useMemo(() => searchCountries(query, lang), [query, lang]);
 
   function select(code: string) {
     onChange(code);
@@ -51,10 +44,10 @@ export function CountrySelect({
           error ? "border-negative" : "border-border"
         }`}
       >
-        {selected ? (
+        {value ? (
           <>
-            <Flag country={selected.code.toLowerCase()} size="sm" />
-            <span className="flex-1 truncate">{selected.name}</span>
+            <Flag country={value.toLowerCase()} size="sm" />
+            <span className="flex-1 truncate">{getCountryName(value, lang)}</span>
           </>
         ) : (
           <span className="flex-1 truncate text-text-muted">
@@ -120,7 +113,7 @@ export function CountrySelect({
                       className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-text-secondary transition-colors hover:bg-bg-surface hover:text-text-primary"
                     >
                       <Flag country={country.code.toLowerCase()} size="sm" />
-                      <span className="truncate">{country.name}</span>
+                      <span className="truncate">{country[lang]}</span>
                     </button>
                   </li>
                 ))

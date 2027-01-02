@@ -7,8 +7,8 @@
 
 import { ExternalLink } from "lucide-react";
 import { explorerTxUrl } from "@/lib/exchange/config";
-import { formatUnitsExact } from "@/lib/exchange/units";
 import { useDict } from "@/context/LanguageContext";
+import { formatDateTime, formatDecimal, formatUnits } from "@/lib/i18n/format";
 import { registerRecordUrl } from "@/lib/site-links";
 import { engineErrorMessage } from "./OrderTicket";
 import { RegisterRecordLink } from "./RegisterRecordLink";
@@ -59,11 +59,11 @@ export function TradeHistory() {
                 const record = registerRecordUrl(config.chain, tr.txHash);
                 return (
                   <tr key={tr.matchId} className="border-t border-border">
-                    <td className="py-1 text-text-secondary">{new Date(tr.matchedAt).toLocaleString("en-US")}</td>
+                    <td className="py-1 text-text-secondary">{formatDateTime(tr.matchedAt, dict.lang)}</td>
                     <td className={`py-1 text-right ${tr.takerSide === "buy" ? "text-positive" : "text-negative"}`}>
-                      {formatUnitsExact(BigInt(tr.price), usdtDecimals, true)}
+                      {formatUnits(BigInt(tr.price), usdtDecimals, dict.lang, 2)}
                     </td>
-                    <td className="py-1 text-right text-text-secondary">{(BigInt(tr.quantity) / BigInt(tr.lotSize)).toString()}</td>
+                    <td className="py-1 text-right text-text-secondary">{formatDecimal((BigInt(tr.quantity) / BigInt(tr.lotSize)).toString(), dict.lang)}</td>
                     <td className="py-1 text-right text-text-muted">
                       {tr.takerSide === "buy" ? dict.trade.ticket.buy : dict.trade.ticket.sell}
                     </td>

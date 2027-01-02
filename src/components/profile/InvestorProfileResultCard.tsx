@@ -2,26 +2,19 @@
 
 import { RefreshCw, TrendingUp } from "lucide-react";
 import { useInvestorProfile } from "@/context/InvestorProfileContext";
-import {
-  INVESTOR_CATEGORY_DETAILS,
-  INVESTOR_CATEGORY_LABELS,
-  SCORE_MAX,
-  SCORE_MIN,
-} from "@/lib/investor-profile";
+import { INVESTOR_CATEGORIES, SCORE_MAX, SCORE_MIN } from "@/lib/investor-profile";
 import { useDict } from "@/context/LanguageContext";
+import { formatDate } from "@/lib/i18n/format";
 
 export function InvestorProfileResultCard() {
   const dict = useDict();
   const { result, clearResult } = useInvestorProfile();
   if (!result) return null;
 
-  const details = INVESTOR_CATEGORY_DETAILS[result.category];
+  const { categories } = dict.profile.investorProfile;
+  const details = categories[result.category];
   const percent = ((result.score - SCORE_MIN) / (SCORE_MAX - SCORE_MIN)) * 100;
-  const date = new Date(result.completedAt).toLocaleDateString("en-US", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
+  const date = formatDate(result.completedAt, dict.lang);
 
   return (
     <div className="rounded-lg border border-border bg-bg-surface p-6">
@@ -29,7 +22,7 @@ export function InvestorProfileResultCard() {
         <div className="inline-flex items-center gap-2 rounded-full border border-accent-blue/40 bg-accent-blue/10 px-3 py-1.5">
           <TrendingUp className="h-4 w-4 text-accent-blue" aria-hidden="true" />
           <span className="font-display text-sm font-semibold text-text-primary">
-            {INVESTOR_CATEGORY_LABELS[result.category]}
+            {details.label}
           </span>
         </div>
         <span className="text-xs text-text-muted">
@@ -39,9 +32,9 @@ export function InvestorProfileResultCard() {
 
       <div className="mt-6">
         <div className="flex justify-between text-[10px] uppercase tracking-wide text-text-muted">
-          <span>{INVESTOR_CATEGORY_LABELS.conservador}</span>
-          <span>{INVESTOR_CATEGORY_LABELS.moderado}</span>
-          <span>{INVESTOR_CATEGORY_LABELS.arrojado}</span>
+          {INVESTOR_CATEGORIES.map((category) => (
+            <span key={category}>{categories[category].label}</span>
+          ))}
         </div>
         <div className="relative mt-2">
           <div className="flex h-2 w-full overflow-hidden rounded-full bg-bg-elevated">

@@ -3,11 +3,18 @@
 // import it: they read the visitor's language with `useDict()` (client) or `getDict()`
 // (server). The landing's copy is in landing.en.ts and landing.pt.ts.
 
+import type { SignedTxCheckCode } from "../exchange/solana-tx-check";
+import type { SiteErrorCode } from "../site-error";
 import { landingEn } from "./landing.en";
 import type { Lang } from "./languages";
 
 const copy = {
   common: {
+    amount: {
+      ambiguous: (typed: string, low: string, high: string) => `“${typed}” can be read in two ways. Type ${low} or ${high}.`,
+      otherLanguage: "In English the decimal sign is a point, and a comma separates thousands: 1,234.56.",
+      invalid: "Type only a number, for example 1234.56.",
+    },
     demoLabel: "Demonstration",
     createAccount: "Create account",
     siteDescription:
@@ -92,7 +99,7 @@ const copy = {
       "Ledger, Trezor and Tangem keep your keys on a device. They do not connect to websites directly: pair the device with a software wallet (for example MetaMask, Rabby, Phantom or Solflare, or the vendor's own app) and connect that wallet here, or through WalletConnect.",
     disclaimer:
       "Links go to each provider's official site. Niara has no partnership with these providers and does not endorse them. Only install wallets from official sources, and never share your recovery phrase.",
-    family: { evm: "EVM", solana: "Solana" } as Record<string, string>,
+    family: { evm: "EVM", solana: "Solana" },
     familiesAria: "Networks",
     connectOn: (wallet: string, network: string) => `Connect ${wallet} on ${network}`,
     connectsOn: (network: string) => `Connects on ${network}`,
@@ -148,6 +155,8 @@ const copy = {
     notConnected: "not connected",
     unknownNetwork: (id: number) => `unsupported network (chain ${id})`,
     walletOn: (network: string) => `wallet on ${network}`,
+    /** What a wallet app says about this site when it connects through WalletConnect. */
+    siteInWallet: "Niara testnet exchange. Test tokens only, no real value.",
   },
 
   trade: {
@@ -165,6 +174,13 @@ const copy = {
       ariaLabel: "Settlement network",
       notConfigured: "not configured",
       notConfiguredDetail: (problems: string) => `This network is not configured in this deployment: ${problems}.`,
+      problems: {
+        rpc: "RPC URL not set",
+        settlement: "settlement program or contract not set or invalid",
+        usdt: "USDT address not set or invalid",
+        explorer: "explorer URL template ({tx}) not set",
+        chain_id: "chain id not set or not the one of this network",
+      },
     },
 
     wallet: {
@@ -207,6 +223,8 @@ const copy = {
       notEnoughData: (have: number, need: number) => `not enough data (${have}/${need} candles)`,
       notEnoughDetail: (label: string, have: number, need: number) =>
         `${label} needs at least ${need} intervals with settled trades; this timeframe has ${have}. Nothing is drawn until there are enough.`,
+      ohlc: { open: "O", high: "H", low: "L", close: "C" },
+      timeframes: { "5m": "5m", "15m": "15m", "1h": "1h", "4h": "4h", "1D": "1D", "1W": "1W" },
       volume: "Vol",
       lots: "lots",
       noTrades: "no trade in this interval",
@@ -261,10 +279,10 @@ const copy = {
         toggleHint: "Show only part of the order in the book at a time.",
         approvalNote: "The book shows only the visible part. The on-chain approval is public and covers the whole order.",
         visibleLabel: "Visible quantity (lots)",
-        invalidVisible: "Enter a whole number of visible lots (at least 1).",
+        invalidVisible: "Enter a whole number of visible lots, digits only (at least 1).",
         visibleNotBelow: "The visible quantity must be less than the order quantity.",
         visibleBelowMin: (min: string) =>
-          `The visible part at this price is below this network's minimum order value (${min} USDT). Show more lots at a time or raise the price.`,
+          `The visible part at this price is below this network's minimum order value (${min}). Show more lots at a time or raise the price.`,
         accepted: (visible: string, total: string) => `Iceberg: the book shows at most ${visible} of your ${total} lots at a time.`,
       },
       market: {
@@ -285,7 +303,7 @@ const copy = {
         bookLoading: "Reading the order book…",
         bookError: "The order book could not be read, so a market order's cap cannot be computed.",
         capMoved: (cap: string) =>
-          `The book changed before signing: the cap is now ${cap} USDT per lot. Review it and place the order again.`,
+          `The book changed before signing: the cap is now ${cap} per lot. Review it and place the order again.`,
         validity: "Signed validity: 1 day, the time its matches have to settle. An IOC never rests in the book.",
         place: "Sign and place market order",
       },
@@ -293,27 +311,27 @@ const copy = {
         `Immediate or cancel: ${filled} lots matched; ${cancelled} lots could not fill within the cap and were cancelled, not left in the book.`,
       iocNothing: "Nothing could fill at or better than the cap, so the whole order was cancelled. Nothing will settle and nothing rests in the book.",
       expiryLabel: "Expires in",
-      expiry: { "3600": "1 hour", "86400": "1 day", "604800": "7 days", "2592000": "30 days" } as Record<string, string>,
+      expiry: { "3600": "1 hour", "86400": "1 day", "604800": "7 days", "2592000": "30 days" },
       notional: "Order value",
       feeLabel: "Trading fee (seller pays, in USDT)",
       feeValue: (pct: string) => `${pct} (on-chain rate)`,
       cashbackLabel: "Issuer cashback",
       cashbackValue: (pct: string) => `${pct} of the trading fee`,
       cashbackNone: "not eligible",
-      minNotional: (value: string) => `Minimum order value: ${value} USDT`,
+      minNotional: (value: string) => `Minimum order value: ${value}`,
       approvalLabel: "On-chain approval",
       approvalWhy:
         "Your token account has a single approval for the exchange, and a new approval replaces the previous amount instead of adding to it. So it must cover all your open orders on this token plus this one, or the older orders would no longer be covered and could fail to settle.",
       openOrdersNeed: (n: number) => `Your open orders on this token (${n})`,
       thisOrderNeed: "This order",
       totalNeed: "Approval needed",
-      approvalExact: (amount: string, symbol: string, spender: string) =>
-        `Your wallet will be asked to approve exactly ${amount} ${symbol} to the ${spender} — nothing more.`,
+      approvalExact: (amount: string, spender: string) =>
+        `Your wallet will be asked to approve exactly ${amount} to the ${spender} — nothing more.`,
       approvalCovered: "Your current approval already covers your open orders and this one: no new approval.",
       explain: {
         title: "Before your wallet opens: the approval",
-        what: (amount: string, symbol: string, token: string, spender: string, spenderAddress: string) =>
-          `Your wallet will ask you to approve ${amount} ${symbol} (token ${token}) to the ${spender} (${spenderAddress}). That lets it move up to this amount from your wallet, only to settle your orders on this token when they match. Your tokens stay in your wallet until a trade settles.`,
+        what: (amount: string, token: string, spender: string, spenderAddress: string) =>
+          `Your wallet will ask you to approve ${amount} (token ${token}) to the ${spender} (${spenderAddress}). That lets it move up to this amount from your wallet, only to settle your orders on this token when they match. Your tokens stay in your wallet until a trade settles.`,
         why: "The amount covers your open orders on this token plus this one, because a new approval replaces the previous one instead of adding to it. You can revoke it in your wallet at any time.",
         solanaExtras:
           "Your wallet may add priority-fee and safety-check instructions to the transaction. This site accepts only those and refuses any other change.",
@@ -330,7 +348,7 @@ const copy = {
       settlementLabel: "NiaraSettlement contract",
       place: "Sign and place order",
       connectFirst: "Connect a wallet for this network to place an order.",
-      invalidLots: "Enter a whole number of lots (at least 1).",
+      invalidLots: "Enter a whole number of lots, digits only (at least 1).",
       invalidPrice: (decimals: number) => `Enter a positive price with at most ${decimals} decimals.`,
       belowMin: "The order value is below this network's minimum.",
       insufficientBalance: "Your wallet balance does not cover this order.",
@@ -353,7 +371,7 @@ const copy = {
         config_mismatch:
           "Ordering is disabled: this site's configuration does not match the order service (settlement program or USDT differ).",
         paused: "Ordering is disabled: the settlement program is paused on-chain.",
-      } as Record<string, string>,
+      },
       steps: {
         sign: "Sign the order intent in your wallet",
         explain: "Read what the approval does, then continue",
@@ -370,6 +388,28 @@ const copy = {
         `Status: ${status}. ${matches === 0 ? "No match yet." : `${matches} match${matches === 1 ? "" : "es"} — see Your orders for settlement.`}`,
       reset: "New order",
       signedText: "What your wallet signs",
+      /** Beside the signed text, never inside it: the order service rebuilds that text byte by byte. */
+      meaning: {
+        title: "What it means",
+        note: "Only the text your wallet shows is signed. It is always in English, and its quantities and prices are in the smallest unit of each token.",
+        noteTypedData: "Your wallet shows these fields with their names in English, and quantities and prices in the smallest unit of each token. Only what it shows is signed.",
+        action: "Action",
+        network: "Network",
+        asset: "Asset",
+        quantity: "Quantity",
+        lots: (lots: string, amount: string) => `${lots} lots (${amount})`,
+        price: (side: "buy" | "sell") => (side === "buy" ? "Most you pay per lot" : "Least you receive per lot"),
+        validity: "Time in force",
+        gtc: "GTC: stays in the book until filled, cancelled or expired",
+        ioc: "IOC: matches now, and the rest is cancelled",
+        visible: "Visible in the book",
+        payment: "Paid in",
+        nonce: "Nonce",
+        nonceValue: "a random number that makes this order unique",
+        expires: "Expires",
+        expiresValue: (period: string) => `${period} after you place it`,
+      },
+      unnamedAsset: "asset",
       loadingChain: "Reading the network…",
     },
 
@@ -395,18 +435,18 @@ const copy = {
       limitTitle: {
         buy: "Signed limit per lot, in USDT: the most this order pays per lot (for a market order, its price cap). Not the price paid.",
         sell: "Signed limit per lot, in USDT: the least this order accepts per lot (for a market order, its price floor). Not the price received.",
-      } as Record<string, string>,
-      avgFill: (price: string, approx: boolean) => `Avg fill ${approx ? "≈" : ""}${price} USDT/lot`,
+      },
+      avgFill: (price: string, approx: boolean) => `Avg fill ${approx ? "≈ " : ""}${price}/lot`,
       fillTotal: {
         buy: {
-          settled: (total: string) => `paid ${total} USDT`,
-          pending: (total: string) => `${total} USDT to pay on settlement`,
+          settled: (total: string) => `paid ${total}`,
+          pending: (total: string) => `${total} to pay on settlement`,
         },
         sell: {
-          settled: (total: string) => `received ${total} USDT before the trading fee`,
-          pending: (total: string) => `${total} USDT before the trading fee, on settlement`,
+          settled: (total: string) => `received ${total} before the trading fee`,
+          pending: (total: string) => `${total} before the trading fee, on settlement`,
         },
-      } as Record<string, Record<"settled" | "pending", (total: string) => string>>,
+      },
       fillsTitle: "From the fills the order service reports for this order; fills whose settlement failed are not counted.",
       fillsLoading: "Reading this order's fills…",
       filled: (filled: string, remaining: string) => `Filled ${filled} · remaining ${remaining} lots`,
@@ -424,31 +464,34 @@ const copy = {
       placed: "Placed",
       expires: "Expires",
       noMatches: "No match yet: the order rests in the book.",
-      matchQty: (lots: string, price: string) => `${lots} lots at ${price} USDT/lot`,
+      matchQty: (lots: string, price: string) => `${lots} lots at ${price}/lot`,
       matchStatus: {
         pending: "Matched off-chain — waiting for settlement",
         settling: "Settlement in progress",
         settled: "Settled on-chain",
         failed: "Settlement failed",
-      } as Record<string, string>,
-      role: { maker: "maker", taker: "taker" } as Record<string, string>,
+      },
+      role: { maker: "maker", taker: "taker" },
       viewTx: "View transaction",
+      settlementError: (detail: string) => detail,
       attempts: (n: number) => `${n} attempt${n === 1 ? "" : "s"}`,
       cancel: "Cancel (signed)",
       cancelling: "Sign the cancellation in your wallet…",
       cancelNote:
         "Cancelling removes the order from the book off-chain. The on-chain guarantee is revoking your approval in your wallet.",
+      cancelMeaning: (network: string) =>
+        `The text your wallet signs is always in English. It means: cancel this one order on ${network}, identified by its nonce. It moves no tokens.`,
       cancelReason: {
         by_wallet: "cancelled by you",
         self_trade_prevention: "cancelled: would trade with your own order",
         below_min_notional: "cancelled: below the minimum order value",
         ioc_unfilled: "IOC unfilled",
-      } as Record<string, string>,
-      timeInForce: { GTC: "GTC", IOC: "IOC" } as Record<string, string>,
+      },
+      timeInForce: { GTC: "GTC", IOC: "IOC" },
       timeInForceTitle: {
         GTC: "Good till cancelled: rests in the book until filled, cancelled or expired",
         IOC: "Immediate or cancel: matched at once; the unfilled part is cancelled",
-      } as Record<string, string>,
+      },
       noMatchesIoc: "No match: nothing could fill within the limit, and an IOC never rests in the book.",
       orderStatus: {
         open: "Open",
@@ -457,7 +500,7 @@ const copy = {
         cancelled: "Cancelled",
         expired: "Expired",
         stale: "Stale (approval or balance no longer covers it)",
-      } as Record<string, string>,
+      },
     },
 
     errors: {
@@ -467,7 +510,11 @@ const copy = {
       marketNotConfigured: "The exchange database (Supabase) is not configured in this deployment.",
       chainRead: "Could not read this network's RPC.",
       generic: (message: string) => `Something went wrong: ${message}`,
-      signedTx: (detail: string) =>
+      /** A text of ours plus what the service or the chain answered, which is always in English. */
+      withDetail: (text: string, detail: string) => `${text} (${detail})`,
+      unknownCode: (code: string, detail: string | null) =>
+        `The order service answered with an error this page does not know: ${code}${detail ? ` (${detail})` : ""}.`,
+      signedTx: (_code: SignedTxCheckCode, detail: string) =>
         `Your wallet returned a transaction that differs from the approval this site built, beyond the priority-fee and safety-check instructions wallets may add, so it was not sent. ${detail}.`,
       delegationMismatch:
         "The approval confirmed on-chain, but your token account does not show exactly the intended delegation to the program vault (it may have changed in the meantime, for example if an order settled). The order was not submitted.",
@@ -485,10 +532,57 @@ const copy = {
         wrong_settlement: "The intent names a different settlement program or contract than the order service.",
         wrong_payment_asset: "The intent names a different USDT than the order service.",
         chain_unavailable: "The order service could not read the chain. Try again.",
+        allowance_not_covered: "The order service found that your on-chain approval does not cover the order.",
         not_live: "The order is no longer live.",
         unknown_order: "The order service does not know this order.",
         unavailable: "The order service is temporarily unavailable.",
-      } as Record<string, string>,
+        starting: "The order service is starting. Try again in a moment.",
+        stopping: "The order service is restarting. Try again in a moment.",
+        rate_limited: "Too many requests to the order service. Wait a moment and try again.",
+        internal_error: "The order service failed while handling the request. Check your orders before you try again.",
+        not_found: "The order service does not have what was asked for.",
+        body_too_large: "The order service refused the request: it is too large.",
+        malformed: "The order service could not read the request.",
+        malformed_json: "The order service could not read the request.",
+        invalid_limit: "The order service refused the size of the page asked for.",
+        invalid_cursor: "The order service refused the position asked for in the list.",
+        invalid_since: "The order service refused the date asked for.",
+        invalid_chain: "The order service does not know this network.",
+        unknown_chain: "The order service does not know this network.",
+        unknown_market: "The order service does not know this market.",
+        unknown_match: "The order service does not know this match.",
+        unknown_orders: "The order service does not know these orders.",
+        invalid_wallet: "The wallet address is not valid on this network.",
+        invalid_address: "An address in the order is not valid on this network.",
+        wrong_chain: "The signature is for another network.",
+        wrong_signature_scheme: "The order service does not accept this kind of signature on this network.",
+        invalid_signature_format: "The signature is not in the format the order service expects.",
+        webauthn_not_enabled: "Signing with a passkey is not enabled on this network.",
+        webauthn_not_supported: "Signing with a passkey is not supported on this network.",
+        not_a_niara_wallet: "This address is not a Niara Wallet account.",
+        unknown_passkey: "This passkey does not belong to the account.",
+        unsupported_version: "The order service does not accept this version of the order.",
+        invalid_side: "The side of the order is not valid.",
+        invalid_amount: "An amount in the order is not valid.",
+        invalid_price: "The price of the order is not valid.",
+        invalid_slippage: "The slippage is not valid.",
+        empty_side: "There is no order on the other side of the book.",
+        amount_overflow: "Amounts are too large for this network.",
+        not_whole_lots: "The quantity is not a whole number of lots.",
+        invalid_nonce: "The nonce of the order is not valid.",
+        invalid_expiry: "The expiry of the order is not valid.",
+        invalid_time_in_force: "The time in force of the order is not valid.",
+      },
+      site: {
+        not_configured: "This network is not configured in this deployment.",
+        wrong_rpc: "This site's RPC answers for another network, so nothing was sent.",
+        bad_wallet_signature: "The signature your wallet returned does not match your address, so it was not used.",
+        different_message: "Your wallet signed a text different from the one this site asked for, so it was not used.",
+        wallet_not_connected: "The wallet is no longer connected. Connect it and try again.",
+        no_versioned_transactions: "Your wallet does not sign versioned (v0) Solana transactions. Use another wallet.",
+        approval_failed: "The approval transaction failed on-chain. The order was not submitted.",
+        unreadable_account: "An account read from the network is not the one this site expects.",
+      } satisfies Record<SiteErrorCode, string>,
     },
   },
 
@@ -512,15 +606,6 @@ const copy = {
       estimatedNet: "Estimated net amount",
       convert: "Convert",
       disclaimer: "Demonstration — no real conversion is performed.",
-      currencies: {
-        BRL: "Real (BRL)",
-        USD: "Dollar (USD)",
-        EUR: "Euro (EUR)",
-        ETH: "Ether (ETH)",
-        BTC: "Bitcoin (BTC)",
-        USDC: "USD Coin (USDC)",
-        USDT: "Tether (USDT)",
-      } as Record<string, string>,
     },
 
     rateGrid: {
@@ -556,6 +641,22 @@ const copy = {
       capitalGain: "Capital gain",
       description: (months: number) =>
         `Text description of the chart: invested value and accumulated capital gain, month by month, over the last ${months} months — the same data appears in the positions table below.`,
+    },
+
+    classes: {
+      Stocks: "Stocks",
+      ETFs: "ETFs",
+      Commodities: "Commodities",
+      Crypto: "Crypto",
+      Stablecoins: "Stablecoins",
+    },
+    regions: { BR: "BR", US: "US", EU: "EU", Global: "Global" },
+    /** Names that are not proper names. The others are in mock-assets.ts. */
+    names: {
+      SPY: "S&P 500 ETF",
+      QQQ: "Nasdaq 100 ETF",
+      GOLD: "Tokenized gold",
+      SILVER: "Tokenized silver",
     },
 
     allocation: {
@@ -658,6 +759,8 @@ const copy = {
       selectCountry: "Select a country",
       searchCountryPlaceholder: "Search country...",
       noCountriesFound: "No country found.",
+      // the order of the fields is the one of the country, not of the language
+      dateFormats: { DMY: "DD/MM/YYYY", MDY: "MM/DD/YYYY", YMD: "YYYY-MM-DD" },
 
       // identity document label + placeholder per country (ISO alpha-2).
       // Countries not in the map fall back to genericDocument.
@@ -681,12 +784,12 @@ const copy = {
         AE: { label: "Emirates ID", placeholder: "000-0000-0000000-0" },
         CH: { label: "AHV / AVS Number", placeholder: "756.0000.0000.00" },
         NL: { label: "BSN", placeholder: "123456789" },
-      } as Record<string, { label: string; placeholder: string }>,
+      },
       genericDocument: { label: "Tax ID / National ID", placeholder: "" },
 
       // regional labels that vary by country (postal code and state/
       // province); BR and US have their own, the rest use the default
-      postalLabels: { BR: "CEP", US: "ZIP code" } as Record<string, string>,
+      postalLabels: { BR: "CEP", US: "ZIP code" },
       postalLabelDefault: "Postal code",
       regionLabelBR: "State",
       regionLabelDefault: "State / Province / Region",
@@ -724,6 +827,92 @@ const copy = {
       disclaimer:
         "Illustrative result. This does not constitute investment advice or replace the investor profile assessment required by regulation.",
       retake: "Retake assessment",
+      // market (CVM) naming
+      categories: {
+        conservador: {
+          label: "Conservative",
+          summary: "Prioritizes capital preservation and predictability, with low tolerance for losses.",
+          riskReaction: "Tends to react to sharp drops by quickly reducing exposure, even if it means taking a loss.",
+          assetClasses: "Best suited to stablecoins, tokenized fixed income, and low-volatility assets.",
+        },
+        moderado: {
+          label: "Moderate",
+          summary:
+            "Seeks a balance between growth and safety, accepting moderate fluctuations for better returns than fixed income.",
+          riskReaction:
+            "Usually tolerates temporary drops without panicking, but reassesses the strategy if volatility persists.",
+          assetClasses:
+            "Best suited to a diversified mix combining tokenized ETFs, stocks, and a smaller allocation to crypto.",
+        },
+        arrojado: {
+          label: "Aggressive",
+          summary: "Prioritizes maximizing long-term returns and accepts high volatility as part of the process.",
+          riskReaction:
+            "Tends to hold or even increase positions during drops, trusting a recovery within the investment horizon.",
+          assetClasses:
+            "Best suited to greater exposure to growth stocks and crypto assets, with more concentrated positions.",
+        },
+      },
+      // the options are in the order of the weights in investor-profile.ts
+      questions: {
+        objetivo: {
+          prompt: "What is the main goal of your investment?",
+          options: [
+            "Preserve the capital I already have",
+            "Supplement income with predictability",
+            "Balanced growth over the medium term",
+            "Maximize return, accepting fluctuations",
+          ],
+        },
+        horizonte: {
+          prompt: "How long do you plan to hold this investment?",
+          options: ["Less than 1 year", "1 to 3 years", "3 to 5 years", "More than 5 years"],
+        },
+        experiencia: {
+          prompt: "What is your experience with stocks and crypto assets?",
+          options: [
+            "Never invested in stocks or crypto",
+            "Invested in stocks, but not crypto",
+            "Invested in stocks and crypto occasionally",
+            "Actively invest in stocks and crypto for years",
+          ],
+        },
+        "percentual-patrimonio": {
+          prompt: "What percentage of your wealth do you plan to invest?",
+          options: ["Up to 10%", "10% to 30%", "30% to 60%", "More than 60%"],
+        },
+        "renda-mensal": {
+          prompt: "What is your approximate monthly income?",
+          options: ["Up to 2 minimum wages", "2 to 5 minimum wages", "5 to 15 minimum wages", "More than 15 minimum wages"],
+        },
+        "reserva-emergencia": {
+          prompt: "What does your emergency fund look like?",
+          options: [
+            "I don't have an emergency fund",
+            "Covers less than 3 months of expenses",
+            "Covers 3 to 6 months of expenses",
+            "Covers more than 6 months of expenses",
+          ],
+        },
+        "reacao-queda": {
+          prompt: "If your portfolio dropped 20% in a month, what would you do?",
+          options: [
+            "Sell everything to avoid further losses",
+            "Sell part of it to reduce risk",
+            "Hold the position and wait for a recovery",
+            "Take the opportunity to buy more",
+          ],
+        },
+        "tolerancia-risco": {
+          prompt: "How would you describe your risk tolerance?",
+          options: [
+            "None — I don't accept losing invested money",
+            "Low — I accept small fluctuations",
+            "Moderate — I accept temporary losses for higher returns",
+            "High — I seek returns even with risk of significant losses",
+          ],
+        },
+      },
     },
 
     wallet: {
@@ -857,6 +1046,8 @@ const copy = {
       submit: "Open email",
       subjectPrefix: (interest: string, name: string) =>
         `[Niara] Contact — ${interest} — ${name}`,
+      body: (name: string, email: string, interest: string, message: string) =>
+        `Name: ${name}\nEmail: ${email}\nType of inquiry: ${interest}\n\nMessage:\n${message}`,
     },
   },
 
@@ -911,7 +1102,6 @@ const copy = {
       spenderLabel: "Spender (NiaraSettlement)",
       tokenLabel: "Token (mUSDT)",
       amountLabel: "Amount to approve",
-      amountPlaceholder: "0.00",
       balanceLabel: "Available balance",
       loadingTokenData: "Loading token data from Sepolia…",
       submit: "Approve USDT",

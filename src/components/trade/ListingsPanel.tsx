@@ -1,11 +1,11 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import { formatUnitsExact } from "@/lib/exchange/units";
 import { MarketDataError } from "@/lib/exchange/market-data";
 import { engineErrorMessage } from "./OrderTicket";
 import { useDict } from "@/context/LanguageContext";
 import type { Dictionary } from "@/lib/i18n/en";
+import { formatUnits } from "@/lib/i18n/format";
 import { useTrade } from "./TradeContext";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -74,7 +74,7 @@ export function ListingsPanel() {
               <div className="flex justify-between gap-3">
                 <dt className="text-text-muted">{t.lotSize}</dt>
                 <dd className="font-mono tabular-nums text-text-primary">
-                  {formatUnitsExact(listing.lotSize, listing.assetDecimals, true)} {listing.symbol ?? ""}
+                  {formatUnits(listing.lotSize, listing.assetDecimals, dict.lang)} {listing.symbol ?? ""}
                 </dd>
               </div>
               {listing.issuer && (

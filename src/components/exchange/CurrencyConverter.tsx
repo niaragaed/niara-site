@@ -5,6 +5,10 @@ import { ArrowUpDown, Bitcoin, CircleDollarSign, Coins, Gem } from "lucide-react
 import { convertCurrency, type ExchangeCurrency } from "@/lib/rates";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useDict } from "@/context/LanguageContext";
+import { useAmountText } from "@/components/ui/useAmountText";
+import { amountHint, amountText, parseAmount } from "@/lib/i18n/amount";
+import { formatNumber } from "@/lib/i18n/format";
+import type { Lang } from "@/lib/i18n/languages";
 
 const FEE_RATE = 0.001; // 0.1%: estimated Niara fee
 
@@ -49,19 +53,16 @@ function CurrencyIcon({ currency }: { currency: ExchangeCurrency }) {
   }
 }
 
-function formatAmount(value: number, currency: ExchangeCurrency): string {
-  if (!Number.isFinite(value)) return "0";
-  const decimals = currency === "BTC" || currency === "ETH" ? 6 : 2;
-  return value.toLocaleString("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
-}
+const decimalsOf = (currency: ExchangeCurrency) => (currency === "BTC" || currency === "ETH" ? 6 : 2);
+
+const formatAmount = (value: number, currency: ExchangeCurrency, lang: Lang) =>
+  Number.isFinite(value) ? formatNumber(value, lang, decimalsOf(currency)) : "0";
 
 const SUPPORTED: ExchangeCurrency[] = ["BRL", "USD", "EUR", "ETH", "BTC", "USDC", "USDT"];
 
 export function CurrencyConverter() {
   const dict = useDict();
+  const { lang } = dict;
   const { currency: globalCurrency } = useCurrency();
   const initialTo: ExchangeCurrency = (SUPPORTED as string[]).includes(
     globalCurrency,
@@ -73,11 +74,12 @@ export function CurrencyConverter() {
     initialTo === "USD" ? "BRL" : "USD",
   );
   const [to, setTo] = useState<ExchangeCurrency>(initialTo);
-  const [amountInput, setAmountInput] = useState("1000");
+  const [amountInput, setAmountInput] = useAmountText("1000");
 
-  const amount = Number(amountInput);
-  const hasAmount =
-    amountInput.trim() !== "" && Number.isFinite(amount) && amount > 0;
+  const typed = parseAmount(amountInput, lang);
+  const hint = amountHint(amountInput, dict);
+  const amount = typed.ok ? Number(typed.value) : 0;
+  const hasAmount = Number.isFinite(amount) && amount > 0;
   const convertedGross = hasAmount ? convertCurrency(amount, from, to) : 0;
   const fee = convertedGross * FEE_RATE;
   const convertedNet = convertedGross - fee;
@@ -85,7 +87,7 @@ export function CurrencyConverter() {
 
   function handleInvert() {
     const nextAmount = hasAmount
-      ? formatAmount(convertedGross, to).replace(/,/g, "")
+      ? amountText(convertedGross.toFixed(decimalsOf(to)), lang)
       : amountInput;
     setFrom(to);
     setTo(from);
@@ -106,10 +108,11 @@ export function CurrencyConverter() {
             <CurrencyIcon currency={from} />
             <input
               id="converter-from-amount"
-              type="number"
+              type="text"
               inputMode="decimal"
-              min="0"
-              step="any"
+              autoComplete="off"
+              aria-invalid={hint !== null}
+              aria-describedby={hint ? "converter-from-hint" : undefined}
               value={amountInput}
               onChange={(event) => setAmountInput(event.target.value)}
               className="w-full bg-transparent font-mono text-base tabular-nums text-text-primary focus:outline-none"
@@ -154,7 +157,7 @@ export function CurrencyConverter() {
               id="converter-to-amount"
               className="w-full font-mono text-base font-semibold tabular-nums text-text-primary"
             >
-              {hasAmount ? formatAmount(convertedGross, to) : "0"}
+              {hasAmount ? formatAmount(convertedGross, to, lang) : "0"}
             </output>
             <label htmlFor="converter-to-currency" className="sr-only">
               {dict.exchange.converter.toCurrencyLabel}
@@ -175,6 +178,12 @@ export function CurrencyConverter() {
         </div>
       </div>
 
+      {hint && (
+        <p id="converter-from-hint" role="status" className="mt-2 text-xs text-negative">
+          {hint}
+        </p>
+      )}
+
       <div className="mt-4 flex flex-wrap gap-2">
         {QUICK_AMOUNTS.map((value) => (
           <button
@@ -183,30 +192,30 @@ export function CurrencyConverter() {
             onClick={() => setAmountInput(String(value))}
             className="rounded-full border border-border px-3 py-1 text-xs text-text-secondary transition-colors hover:border-accent-blue/40 hover:text-text-primary"
           >
-            {value.toLocaleString("en-US")}
+            {formatNumber(value, lang, 0)}
           </button>
         ))}
       </div>
 
       <div className="mt-5 space-y-1 border-t border-border pt-4 font-mono text-xs tabular-nums text-text-secondary">
-        <div className="flex justify-between">
-          <span className="font-sans">
+        <div className="flex flex-wrap justify-between gap-x-3">
+          <span className="whitespace-nowrap font-sans">
             1 {from} ≈
           </span>
-          <span className="text-text-primary">
-            {formatAmount(unitRate, to)} {to} {dict.exchange.converter.unitRateSuffix}
+          <span className="ml-auto text-right text-text-primary">
+            {formatAmount(unitRate, to, lang)} {to} {dict.exchange.converter.unitRateSuffix}
           </span>
         </div>
-        <div className="flex justify-between text-text-muted">
+        <div className="flex flex-wrap justify-between gap-x-3 text-text-muted">
           <span className="font-sans">{dict.exchange.converter.estimatedFee}</span>
-          <span>
-            -{formatAmount(fee, to)} {to}
+          <span className="ml-auto whitespace-nowrap">
+            -{formatAmount(fee, to, lang)} {to}
           </span>
         </div>
-        <div className="flex justify-between">
+        <div className="flex flex-wrap justify-between gap-x-3">
           <span className="font-sans">{dict.exchange.converter.estimatedNet}</span>
-          <span className="text-text-primary">
-            {formatAmount(convertedNet, to)} {to}
+          <span className="ml-auto whitespace-nowrap text-text-primary">
+            {formatAmount(convertedNet, to, lang)} {to}
           </span>
         </div>
       </div>

@@ -10,15 +10,20 @@ import {
   useWriteContract,
 } from "wagmi";
 import { sepolia } from "wagmi/chains";
-import { formatUnits, InsufficientFundsError, parseUnits, UserRejectedRequestError } from "viem";
+import { InsufficientFundsError, UserRejectedRequestError } from "viem";
 import type { Address } from "viem";
 import { erc20Abi } from "@/lib/web3/abis/erc20";
 import { ERC20_TOKENS } from "@/lib/web3/tokens";
 import { useDict } from "@/context/LanguageContext";
+import { useAmountText } from "@/components/ui/useAmountText";
+import { parseUnitsExact } from "@/lib/exchange/units";
+import { amountHint, parseAmount } from "@/lib/i18n/amount";
+import { formatNumber, formatUsdt } from "@/lib/i18n/format";
 
 // Addresses confirmed with the user for Step 2 of the pilot. They don't
 // appear in any other doc in the repo; they are specific to this approve flow.
 const NIARA_SETTLEMENT_ADDRESS: Address = "0xd7DEabcAc261CbDC9bb898baF8E60DA1355bD178";
+const MOCK_USDT_SYMBOL = "mUSDT";
 const MOCK_USDT_ADDRESS =
   ERC20_TOKENS.find((token) => token.fallbackSymbol === "USDT")?.address ??
   (() => {
@@ -79,7 +84,7 @@ export function ApproveUsdt() {
   const enabled = connection.isConnected && isOnSepolia && Boolean(connection.address);
   const address = connection.address;
 
-  const [amountInput, setAmountInput] = useState("");
+  const [amountInput, setAmountInput] = useAmountText();
   const [formError, setFormError] = useState<ErrorKey | null>(null);
 
   const decimalsRead = useReadContract({
@@ -140,20 +145,14 @@ export function ApproveUsdt() {
       return;
     }
 
-    const trimmed = amountInput.trim();
-    if (trimmed === "") {
-      setFormError("errorEmpty");
+    const typed = parseAmount(amountInput, dict.lang);
+    if (!typed.ok) {
+      // An ambiguous one already says what is wrong under the field.
+      setFormError(typed.problem === "empty" ? "errorEmpty" : "errorInvalid");
       return;
     }
-    if (!/^\d+(\.\d+)?$/.test(trimmed)) {
-      setFormError("errorInvalid");
-      return;
-    }
-
-    let parsedAmount: bigint;
-    try {
-      parsedAmount = parseUnits(trimmed, decimals);
-    } catch {
+    const parsedAmount = parseUnitsExact(typed.value, decimals);
+    if (parsedAmount === null) {
       setFormError("errorTooManyDecimals");
       return;
     }
@@ -199,6 +198,7 @@ export function ApproveUsdt() {
   }
 
   const phase = computePhase();
+  const amountError = amountHint(amountInput, dict) ?? (formError ? t[formError] : null);
 
   return (
     <section className="rounded-lg border border-border bg-bg-surface p-4 sm:p-6">
@@ -251,14 +251,14 @@ export function ApproveUsdt() {
             <div className="flex items-center justify-between gap-4">
               <dt className="text-text-muted">{t.balanceLabel}</dt>
               <dd className="font-mono tabular-nums text-text-primary text-right">
-                {tokenDataReady ? formatUnits(balance, decimals) : "…"}
+                {tokenDataReady ? formatUsdt(balance, decimals, dict.lang, MOCK_USDT_SYMBOL) : "…"}
               </dd>
             </div>
             {allowanceRead.data !== undefined && typeof decimals === "number" && (
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-text-muted">{t.currentAllowanceLabel}</dt>
                 <dd className="font-mono tabular-nums text-text-primary text-right">
-                  {formatUnits(allowanceRead.data, decimals)}
+                  {formatUsdt(allowanceRead.data, decimals, dict.lang, MOCK_USDT_SYMBOL)}
                 </dd>
               </div>
             )}
@@ -274,7 +274,9 @@ export function ApproveUsdt() {
                   id="approve-amount"
                   type="text"
                   inputMode="decimal"
-                  placeholder={t.amountPlaceholder}
+                  placeholder={formatNumber(0, dict.lang, 2)}
+                  aria-invalid={amountError !== null}
+                  aria-describedby={amountError ? "approve-amount-error" : undefined}
                   value={amountInput}
                   onChange={(e) => {
                     setAmountInput(e.target.value);
@@ -283,8 +285,12 @@ export function ApproveUsdt() {
                   disabled={isSigning || !tokenDataReady}
                   className="w-full rounded-md border border-border bg-bg-elevated px-3 py-1.5 font-mono text-sm tabular-nums text-text-primary placeholder:text-text-muted focus:border-accent-blue focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                 />
-                {formError && <p className="mt-1 text-xs text-negative">{t[formError]}</p>}
-                {!tokenDataReady && !formError && (
+                {amountError && (
+                  <p id="approve-amount-error" className="mt-1 text-xs text-negative">
+                    {amountError}
+                  </p>
+                )}
+                {!tokenDataReady && !amountError && (
                   <p className="mt-1 text-xs text-text-muted">{t.loadingTokenData}</p>
                 )}
               </div>

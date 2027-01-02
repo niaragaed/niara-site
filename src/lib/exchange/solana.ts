@@ -14,6 +14,7 @@ import {
   type ParsedAccountData,
 } from "@solana/web3.js";
 import { Buffer } from "buffer";
+import { SiteError } from "../site-error";
 import { SOLANA_DEVNET_GENESIS } from "./chains";
 
 export const TOKEN_PROGRAM_ID = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
@@ -37,7 +38,7 @@ const devnetChecked = new WeakSet<Connection>();
 export async function assertDevnet(connection: Connection): Promise<void> {
   if (devnetChecked.has(connection)) return;
   const genesis = await connection.getGenesisHash();
-  if (genesis !== SOLANA_DEVNET_GENESIS) throw new Error("the configured Solana RPC is not devnet");
+  if (genesis !== SOLANA_DEVNET_GENESIS) throw new SiteError("wrong_rpc", "the configured Solana RPC is not devnet");
   devnetChecked.add(connection);
 }
 
@@ -64,17 +65,17 @@ export interface SolanaMintInfo {
 export async function readMint(connection: Connection, mint: string): Promise<SolanaMintInfo> {
   const res = await connection.getParsedAccountInfo(new PublicKey(mint));
   const account = res.value;
-  if (!account) throw new Error(`mint ${mint} not found`);
+  if (!account) throw new SiteError("unreadable_account", `mint ${mint} not found`);
   const owner = account.owner;
   if (!owner.equals(TOKEN_PROGRAM_ID) && !owner.equals(TOKEN_2022_PROGRAM_ID)) {
-    throw new Error(`${mint} is not an SPL token mint`);
+    throw new SiteError("unreadable_account", `${mint} is not an SPL token mint`);
   }
   const data = account.data as ParsedAccountData;
   const info = (data.parsed?.info ?? {}) as {
     decimals?: number;
     extensions?: { extension: string; state?: { name?: string; symbol?: string } }[];
   };
-  if (typeof info.decimals !== "number") throw new Error(`${mint} is not a mint`);
+  if (typeof info.decimals !== "number") throw new SiteError("unreadable_account", `${mint} is not a mint`);
   const meta = info.extensions?.find((e) => e.extension === "tokenMetadata")?.state;
   return {
     decimals: info.decimals,
@@ -185,7 +186,7 @@ export async function sendAndConfirm(
   const signature = await connection.sendRawTransaction(signed, { preflightCommitment: "confirmed" });
   onSent?.(signature);
   const result = await connection.confirmTransaction({ signature, blockhash, lastValidBlockHeight }, "confirmed");
-  if (result.value.err) throw Object.assign(new Error("the approval transaction failed on-chain"), { signature });
+  if (result.value.err) throw Object.assign(new SiteError("approval_failed", "the approval transaction failed on-chain"), { signature });
   return signature;
 }
 
@@ -234,10 +235,10 @@ export interface SolanaProgramTerms {
 export async function readProgramTerms(connection: Connection, programId: string): Promise<SolanaProgramTerms> {
   const pda = PublicKey.findProgramAddressSync([new TextEncoder().encode("config")], new PublicKey(programId))[0];
   const account = await connection.getAccountInfo(pda);
-  if (!account || !account.owner.equals(new PublicKey(programId))) throw new Error("program config not found");
+  if (!account || !account.owner.equals(new PublicKey(programId))) throw new SiteError("unreadable_account", "program config not found");
   const data = new Uint8Array(account.data);
   if (data.length < 173 || !CONFIG_DISCRIMINATOR.every((b, i) => data[i] === b)) {
-    throw new Error("unexpected program config layout");
+    throw new SiteError("unreadable_account", "unexpected program config layout");
   }
   const view = new DataView(data.buffer, data.byteOffset, data.length);
   return {

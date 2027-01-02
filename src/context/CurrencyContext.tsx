@@ -9,6 +9,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useLang } from "@/context/LanguageContext";
+import { formatMoney, formatNumber } from "@/lib/i18n/format";
 import { BTC_USDT, USD_BRL, USD_EUR } from "@/lib/rates";
 
 export type Currency = "USDT" | "BTC" | "USD" | "BRL" | "EUR";
@@ -38,7 +40,7 @@ function rateFor(currency: Currency): number {
 
 // fixed decimal places per currency: USDT uses 2 (stablecoin convention) and
 // BTC uses 8 (satoshis), so small values are never truncated; fiat currencies
-// use Intl's default formatting (2 places).
+// use 2.
 function decimalsFor(currency: Currency): number {
   return currency === "BTC" ? 8 : 2;
 }
@@ -71,6 +73,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   // render. The saved preference is applied only AFTER mount, in a
   // client-only effect (below), so there is never a hydration mismatch.
   const [currency, setCurrencyState] = useState<Currency>("USDT");
+  const lang = useLang();
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -96,50 +99,15 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
     [currency],
   );
 
+  // The signs inside a number are the ones of the site's language, in any currency.
   const formatPlain = useCallback(
-    (valueInUsdt: number) => {
-      const converted = convert(valueInUsdt);
-      const decimals = decimalsFor(currency);
-      return converted.toLocaleString("en-US", {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-      });
-    },
-    [convert, currency],
+    (valueInUsdt: number) => formatNumber(convert(valueInUsdt), lang, decimalsFor(currency)),
+    [convert, currency, lang],
   );
 
   const format = useCallback(
-    (valueInUsdt: number) => {
-      const converted = convert(valueInUsdt);
-      switch (currency) {
-        case "USDT":
-          return `${converted.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })} USDT`;
-        case "BTC":
-          return `${converted.toLocaleString("en-US", {
-            minimumFractionDigits: 8,
-            maximumFractionDigits: 8,
-          })} BTC`;
-        case "USD":
-          return new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: "USD",
-          }).format(converted);
-        case "BRL":
-          return new Intl.NumberFormat("pt-BR", {
-            style: "currency",
-            currency: "BRL",
-          }).format(converted);
-        case "EUR":
-          return new Intl.NumberFormat("de-DE", {
-            style: "currency",
-            currency: "EUR",
-          }).format(converted);
-      }
-    },
-    [convert, currency],
+    (valueInUsdt: number) => formatMoney(convert(valueInUsdt), currency, lang, decimalsFor(currency)),
+    [convert, currency, lang],
   );
 
   const value = useMemo<CurrencyState>(

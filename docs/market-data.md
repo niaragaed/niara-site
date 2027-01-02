@@ -26,6 +26,14 @@ anything else that is not display. While it is on:
 If the widget is blocked, fails to load or gets no data within 15 seconds, the names stay.
 The space is the same in every case, so nothing moves.
 
+## The widget's language
+
+TradingView's script comes in one language, set by the code in its address. English is `w/en/`
+and Portuguese is `w/br/` (`tapeScript` in `src/lib/landing/tradingview.ts`). On January 2, 2027,
+the real widget was opened on the built site in both: in Portuguese its label, its decimal comma
+and its "mil" for thousands are Portuguese, and the symbols are the same. A document runs the
+script once, so changing the language on `/` loads the page again.
+
 ## Discovery, December 27, 2026
 
 Every symbol was opened in the real widget, in a normal Chrome window, and judged by eye.

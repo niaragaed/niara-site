@@ -1,7 +1,7 @@
 // Pure validators and masks (no external libraries) for the personal data
 // form on /profile. No function here persists any data; they are only string
 // transformations. No interface text lives here; that belongs in
-// src/lib/i18n/en.ts (see DOCUMENT_RULES for the country → mask/validate
+// src/lib/i18n (see DOCUMENT_RULES for the country → mask/validate
 // mapping, without labels).
 
 // ---------------------------------------------------------------------------
@@ -81,17 +81,6 @@ export function validaCEP(value: string): boolean {
 // ---------------------------------------------------------------------------
 
 export type DateFormat = "DMY" | "MDY" | "YMD";
-
-export function dateFormatPlaceholder(format: DateFormat): string {
-  switch (format) {
-    case "DMY":
-      return "DD/MM/YYYY";
-    case "MDY":
-      return "MM/DD/YYYY";
-    case "YMD":
-      return "YYYY-MM-DD";
-  }
-}
 
 export function maskData(value: string, format: DateFormat): string {
   const digits = value.replace(/\D/g, "").slice(0, 8);

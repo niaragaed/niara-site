@@ -45,6 +45,8 @@ import {
 } from "@/lib/indicators";
 import { useDict } from "@/context/LanguageContext";
 import type { Dictionary } from "@/lib/i18n/en";
+import { formatDecimal, formatNumber, formatUnits } from "@/lib/i18n/format";
+import { languageInfo, type Lang } from "@/lib/i18n/languages";
 import { engineErrorMessage } from "./OrderTicket";
 import { useTrade } from "./TradeContext";
 import { useMarketTrades } from "./useMarketTrades";
@@ -88,19 +90,19 @@ function toLineData(points: IndicatorPoint[]) {
   return points.map((p) => ({ time: p.time as UTCTimestamp, value: p.value }));
 }
 
-/** Exact price text with a fixed number of places (precision is chosen so it is exact). */
-function priceText(value: bigint, decimals: number, precision: number): string {
-  const text = formatUnitsExact(value, decimals, true);
-  const [whole, frac = ""] = text.split(".");
-  return precision > 0 ? `${whole}.${frac.padEnd(precision, "0")}` : whole;
-}
+/** How the axis writes a number: the chart's own formats only know the English signs. */
+const axisFormat = (lang: Lang, precision: number) => ({
+  type: "custom" as const,
+  minMove: 1 / 10 ** precision,
+  formatter: (value: number) => formatNumber(value, lang, precision),
+});
 
-function slotTime(time: number, seconds: number): string {
+function slotTime(time: number, seconds: number, lang: Lang): string {
   const opts: Intl.DateTimeFormatOptions =
     seconds >= 86400
       ? { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" }
       : { timeZone: "UTC", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
-  return `${new Date(time * 1000).toLocaleString("en-US", opts)} UTC`;
+  return `${new Date(time * 1000).toLocaleString(languageInfo(lang).locale, opts)} UTC`;
 }
 
 type ChartColors = {
@@ -128,8 +130,9 @@ function readColors(): ChartColors {
 }
 
 /** Adds the series of one indicator; panes are created for oscillators. */
-function addIndicator(chart: IChartApi, id: IndicatorId, data: IndicatorCandle[], colors: ChartColors, nextColor: () => string) {
-  const line = { lineWidth: 1 as const, priceLineVisible: false, lastValueVisible: false };
+function addIndicator(chart: IChartApi, id: IndicatorId, data: IndicatorCandle[], colors: ChartColors, nextColor: () => string, lang: Lang) {
+  const priceFormat = axisFormat(lang, 2);
+  const line = { lineWidth: 1 as const, priceLineVisible: false, lastValueVisible: false, priceFormat };
   const addBand = (bands: { upper: IndicatorPoint[]; middle: IndicatorPoint[]; lower: IndicatorPoint[] }) => {
     const color = nextColor();
     chart.addSeries(LineSeries, { ...line, color }, 0).setData(toLineData(bands.middle));
@@ -167,15 +170,15 @@ function addIndicator(chart: IChartApi, id: IndicatorId, data: IndicatorCandle[]
       return;
     case "rsi": {
       const pane = newPane();
-      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor() }, pane).setData(toLineData(calcRSI(data)));
+      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor(), priceFormat }, pane).setData(toLineData(calcRSI(data)));
       return;
     }
     case "macd": {
       const pane = newPane();
       const { macd, signal, histogram } = calcMACD(data);
-      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor() }, pane).setData(toLineData(macd));
-      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor() }, pane).setData(toLineData(signal));
-      chart.addSeries(HistogramSeries, { color: colors.muted, priceLineVisible: false, lastValueVisible: false }, pane).setData(
+      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor(), priceFormat }, pane).setData(toLineData(macd));
+      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor(), priceFormat }, pane).setData(toLineData(signal));
+      chart.addSeries(HistogramSeries, { color: colors.muted, priceLineVisible: false, lastValueVisible: false, priceFormat }, pane).setData(
         histogram.map((p) => ({
           time: p.time as UTCTimestamp,
           value: p.value,
@@ -187,18 +190,18 @@ function addIndicator(chart: IChartApi, id: IndicatorId, data: IndicatorCandle[]
     case "stochastic": {
       const pane = newPane();
       const { k, d } = calcStochastic(data);
-      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor() }, pane).setData(toLineData(k));
-      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor() }, pane).setData(toLineData(d));
+      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor(), priceFormat }, pane).setData(toLineData(k));
+      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor(), priceFormat }, pane).setData(toLineData(d));
       return;
     }
     case "atr": {
       const pane = newPane();
-      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor() }, pane).setData(toLineData(calcATR(data)));
+      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor(), priceFormat }, pane).setData(toLineData(calcATR(data)));
       return;
     }
     case "obv": {
       const pane = newPane();
-      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor() }, pane).setData(toLineData(calcOBV(data)));
+      chart.addSeries(LineSeries, { lineWidth: 1, color: nextColor(), priceFormat }, pane).setData(toLineData(calcOBV(data)));
       return;
     }
   }
@@ -217,20 +220,23 @@ function Legend({
   decimals: number;
   precision: number;
 }) {
-  const t = useDict().trade.priceChart;
-  const p = (v: bigint) => priceText(v, decimals, precision);
+  const { lang, trade } = useDict();
+  const t = trade.priceChart;
+  // The precision is chosen so the price is exact.
+  const p = (v: bigint) => formatUnits(v, decimals, lang, precision);
+  const lotCount = (lots: bigint) => formatDecimal(lots.toString(), lang);
   const tone = candle && candle.close < candle.open ? "text-negative" : "text-positive";
   return (
     <div className="pointer-events-none absolute left-2 top-1 z-10 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[11px] tabular-nums">
-      <span className="text-text-muted">{slotTime(time, seconds)}</span>
+      <span className="text-text-muted">{slotTime(time, seconds, lang)}</span>
       {candle ? (
         <>
           {(
             [
-              ["O", candle.open],
-              ["H", candle.high],
-              ["L", candle.low],
-              ["C", candle.close],
+              [t.ohlc.open, candle.open],
+              [t.ohlc.high, candle.high],
+              [t.ohlc.low, candle.low],
+              [t.ohlc.close, candle.close],
             ] as const
           ).map(([k, v]) => (
             <span key={k} className="text-text-muted">
@@ -238,10 +244,10 @@ function Legend({
             </span>
           ))}
           <span className="text-text-muted">
-            {t.volume} <span className="text-text-secondary">{candle.lots.toString()}</span> {t.lots}
+            {t.volume} <span className="text-text-secondary">{lotCount(candle.lots)}</span> {t.lots}
             {" ("}
-            <span className="text-positive">{candle.buyLots.toString()}</span>/
-            <span className="text-negative">{candle.sellLots.toString()}</span>
+            <span className="text-positive">{lotCount(candle.buyLots)}</span>/
+            <span className="text-negative">{lotCount(candle.sellLots)}</span>
             {")"}
           </span>
         </>
@@ -254,6 +260,7 @@ function Legend({
 
 export function PriceChart() {
   const dict = useDict();
+  const { lang } = dict;
   const t = dict.trade.priceChart;
   const labels = indicatorLabels(t);
   const { listing, terms } = useTrade();
@@ -298,12 +305,12 @@ export function PriceChart() {
     const colors = readColors();
     let paletteIndex = 0;
     const nextColor = () => colors.palette[paletteIndex++ % colors.palette.length];
-    const minMove = 1 / 10 ** precision;
     // Display only: exact bigint prices become numbers for the chart axis.
     const num = (x: bigint) => Number(formatUnitsExact(x, decimals));
 
     const chart = createChart(el, {
       autoSize: true,
+      localization: { locale: languageInfo(lang).locale },
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
         textColor: colors.muted,
@@ -328,7 +335,6 @@ export function PriceChart() {
       },
     });
 
-    const priceFormat = { type: "price" as const, precision, minMove };
     chart
       .addSeries(
         CandlestickSeries,
@@ -339,7 +345,7 @@ export function PriceChart() {
           borderDownColor: colors.negative,
           wickUpColor: colors.positive,
           wickDownColor: colors.negative,
-          priceFormat,
+          priceFormat: axisFormat(lang, precision),
         },
         0,
       )
@@ -353,7 +359,7 @@ export function PriceChart() {
 
     // Volume in its own pane, colored by the taker side with more lots in the interval.
     chart
-      .addSeries(HistogramSeries, { priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: false }, 1)
+      .addSeries(HistogramSeries, { priceFormat: axisFormat(lang, 0), priceLineVisible: false, lastValueVisible: false }, 1)
       .setData(
         slots.map((s) => {
           const time = s.time as UTCTimestamp;
@@ -381,7 +387,7 @@ export function PriceChart() {
       volume: Number(c.lots),
     }));
     for (const id of readyKey ? (readyKey.split(",") as IndicatorId[]) : []) {
-      addIndicator(chart, id, indicatorData, colors, nextColor);
+      addIndicator(chart, id, indicatorData, colors, nextColor, lang);
     }
 
     const onMove = (param: { time?: unknown }) => setHoverTime(typeof param.time === "number" ? param.time : null);
@@ -391,7 +397,7 @@ export function PriceChart() {
       chart.unsubscribeCrosshairMove(onMove);
       chart.remove();
     };
-  }, [slots, real, decimals, precision, readyKey, interval.seconds]);
+  }, [slots, real, decimals, precision, readyKey, interval.seconds, lang]);
 
   const filteredCatalog = INDICATOR_ORDER.filter((id) =>
     labels[id].toLowerCase().includes(search.trim().toLowerCase()),
@@ -423,7 +429,7 @@ export function PriceChart() {
                     timeframe === i.id ? "bg-bg-elevated text-text-primary" : "text-text-muted hover:text-text-secondary"
                   }`}
                 >
-                  {i.id}
+                  {t.timeframes[i.id]}
                 </button>
               ))}
             </div>

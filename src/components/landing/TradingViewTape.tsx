@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMotionPaused } from "@/components/landing/MotionToggle";
+import { useLang } from "@/context/LanguageContext";
+import type { Lang } from "@/lib/i18n/languages";
 import { afterPaint } from "@/lib/landing/after-paint";
 import { isMotionPaused } from "@/lib/landing/motion";
-import { TAPE_MARKETS, TAPE_SCRIPT, tapeSymbolUrl } from "@/lib/landing/tradingview";
+import { TAPE_MARKETS, tapeScript, tapeSymbolUrl } from "@/lib/landing/tradingview";
 
 /** A widget with no data after this long is taken out again. */
 const GIVE_UP_MS = 15_000;
@@ -21,12 +23,12 @@ const SETTINGS = {
 
 let script: Promise<void> | undefined;
 
-/** Adds TradingView's script, once per page. */
-function loadScript(): Promise<void> {
+/** Adds TradingView's script, once per document: a change of language on `/` loads a new one. */
+function loadScript(lang: Lang): Promise<void> {
   script ??= new Promise((resolve, reject) => {
     const tag = document.createElement("script");
     tag.type = "module";
-    tag.src = TAPE_SCRIPT;
+    tag.src = tapeScript(lang);
     tag.onload = () => resolve();
     tag.onerror = () => reject(new Error("TradingView's script did not load"));
     document.head.append(tag);
@@ -51,6 +53,7 @@ function loadedAsHome(): boolean {
  */
 export function TradingViewTape({ onReady }: { onReady: () => void }) {
   const host = useRef<HTMLDivElement>(null);
+  const lang = useLang();
   const [focused, setFocused] = useState(false);
   const paused = useMotionPaused();
   const still = paused || focused;
@@ -63,7 +66,7 @@ export function TradingViewTape({ onReady }: { onReady: () => void }) {
     let cancelled = false;
 
     const cancel = afterPaint(() => {
-      loadScript().then(
+      loadScript(lang).then(
         () => {
           if (cancelled) return;
           tape = document.createElement("tv-ticker-tape");
@@ -90,7 +93,7 @@ export function TradingViewTape({ onReady }: { onReady: () => void }) {
       clearTimeout(timer);
       tape?.remove();
     };
-  }, [onReady]);
+  }, [onReady, lang]);
 
   useEffect(() => {
     host.current?.firstElementChild?.toggleAttribute("disable-scroll", still);

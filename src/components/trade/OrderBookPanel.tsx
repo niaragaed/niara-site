@@ -2,8 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { fetchBook, type BookLevel } from "@/lib/exchange/market-data";
-import { formatUnitsExact } from "@/lib/exchange/units";
 import { useDict } from "@/context/LanguageContext";
+import { formatDecimal, formatTime, formatUnits, formatUsdt } from "@/lib/i18n/format";
 import { marketDataMessage } from "./ListingsPanel";
 import { useTrade } from "./TradeContext";
 
@@ -22,7 +22,8 @@ function Levels({
   lotSize: bigint;
   usdtDecimals: number;
 }) {
-  const t = useDict().trade.book;
+  const { lang, trade } = useDict();
+  const t = trade.book;
   if (levels.length === 0) {
     return <p className="px-3 py-2 text-xs text-text-muted">{t.emptySide}</p>;
   }
@@ -46,9 +47,9 @@ function Levels({
               }}
             />
             <span className={`relative text-left ${side === "buy" ? "text-positive" : "text-negative"}`}>
-              {formatUnitsExact(l.price, usdtDecimals, true)}
+              {formatUnits(l.price, usdtDecimals, lang, 2)}
             </span>
-            <span className="relative text-right text-text-secondary">{(l.quantity / lotSize).toString()}</span>
+            <span className="relative text-right text-text-secondary">{formatDecimal((l.quantity / lotSize).toString(), lang)}</span>
             <span className="relative w-10 text-right text-text-muted">{l.orders}</span>
           </li>
         );
@@ -84,7 +85,7 @@ export function OrderBookPanel() {
         </h2>
         {book.dataUpdatedAt > 0 && (
           <span className="text-[10px] text-text-muted">
-            {t.updatedAt(new Date(book.dataUpdatedAt).toLocaleTimeString("en-US"))}
+            {t.updatedAt(formatTime(book.dataUpdatedAt, dict.lang))}
           </span>
         )}
       </div>
@@ -106,7 +107,7 @@ export function OrderBookPanel() {
           <Levels levels={[...data.asks].reverse()} side="sell" lotSize={listing.lotSize} usdtDecimals={usdtDecimals} />
           <div className="my-1 flex items-center justify-between border-y border-border bg-bg-elevated px-3 py-1.5 font-mono text-xs tabular-nums text-text-muted">
             <span>{t.spread}</span>
-            <span>{spread === null ? "—" : `${formatUnitsExact(spread, usdtDecimals, true)} USDT`}</span>
+            <span>{spread === null ? "—" : formatUsdt(spread, usdtDecimals, dict.lang, terms?.usdt.symbol)}</span>
           </div>
           <h3 className="px-3 pt-1 text-[10px] uppercase tracking-wide text-positive">{t.bids}</h3>
           <Levels levels={data.bids} side="buy" lotSize={listing.lotSize} usdtDecimals={usdtDecimals} />

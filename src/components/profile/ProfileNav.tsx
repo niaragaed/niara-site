@@ -47,7 +47,7 @@ export async function ProfileNav() {
             key={section.id}
             href={`#${section.id}`}
             role="tab"
-            className="shrink-0 whitespace-nowrap border-b-2 border-transparent px-3 py-2 text-xs font-medium text-text-secondary transition-colors hover:border-accent-blue hover:text-text-primary"
+            className="shrink-0 whitespace-nowrap border-b-2 border-transparent px-2 py-2 text-xs sm:px-3 font-medium text-text-secondary transition-colors hover:border-accent-blue hover:text-text-primary"
           >
             {section.label}
           </a>

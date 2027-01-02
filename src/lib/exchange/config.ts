@@ -60,6 +60,9 @@ const RAW: Record<ChainId, RawChain> = {
   },
 };
 
+/** What is missing for a chain: a key of `trade.chainSelector.problems` in the dictionary. */
+export type ConfigProblem = "rpc" | "settlement" | "usdt" | "explorer" | "chain_id";
+
 export type ChainConfig =
   | {
       chain: ChainId;
@@ -73,7 +76,7 @@ export type ChainConfig =
       /** Template with `{tx}`. */
       explorerTx: string;
     }
-  | { chain: ChainId; ready: false; problems: string[] };
+  | { chain: ChainId; ready: false; problems: ConfigProblem[] };
 
 function validAddress(chain: ChainId, value: string): string | null {
   if (CHAINS[chain].kind === "solana") return isSolanaAddress(value) ? value : null;
@@ -83,18 +86,18 @@ function validAddress(chain: ChainId, value: string): string | null {
 function load(chain: ChainId): ChainConfig {
   const raw = RAW[chain];
   const info = CHAINS[chain];
-  const problems: string[] = [];
-  if (!raw.rpcUrl) problems.push("RPC URL not set");
+  const problems: ConfigProblem[] = [];
+  if (!raw.rpcUrl) problems.push("rpc");
   const settlement = raw.settlement ? validAddress(chain, raw.settlement) : null;
-  if (!settlement) problems.push("settlement program/contract not set or invalid");
+  if (!settlement) problems.push("settlement");
   const usdt = raw.usdt ? validAddress(chain, raw.usdt) : null;
-  if (!usdt) problems.push("USDT address not set or invalid");
-  if (!raw.explorerTx || !raw.explorerTx.includes("{tx}")) problems.push("explorer URL template ({tx}) not set");
+  if (!usdt) problems.push("usdt");
+  if (!raw.explorerTx || !raw.explorerTx.includes("{tx}")) problems.push("explorer");
   let evmChainId: number | null = null;
   if (info.kind === "evm") {
     evmChainId = raw.chainId ? Number(raw.chainId) : null;
     // The chain id is signed in the EIP-712 domain: it must be the engine's.
-    if (evmChainId !== info.evmChainId) problems.push(`chain id must be ${info.evmChainId}`);
+    if (evmChainId !== info.evmChainId) problems.push("chain_id");
   }
   if (problems.length > 0 || !raw.rpcUrl || !settlement || !usdt || !raw.explorerTx) {
     return { chain, ready: false, problems };

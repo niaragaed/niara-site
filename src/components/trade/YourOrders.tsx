@@ -13,13 +13,16 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, ExternalLink, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { explorerTxUrl } from "@/lib/exchange/config";
+import { CHAIN_LABEL, explorerTxUrl } from "@/lib/exchange/config";
 import { cancelOrder, fetchOrder, type MatchHistory, type StoredOrder, type WalletMatch } from "@/lib/exchange/engine-api";
 import { coversOrderFills, summarizeFills } from "@/lib/exchange/fills";
 import { isIcebergOrder } from "@/lib/exchange/iceberg";
-import { formatUnitsExact, unixNow } from "@/lib/exchange/units";
+import { unixNow } from "@/lib/exchange/units";
 import { useDict } from "@/context/LanguageContext";
 import type { Message } from "@/lib/i18n/en";
+import { formatDateTime, formatDecimal, formatUsdt } from "@/lib/i18n/format";
+import type { Lang } from "@/lib/i18n/languages";
+import { lookup } from "@/lib/i18n/lookup";
 import { registerRecordUrl } from "@/lib/site-links";
 import { engineErrorMessage } from "./OrderTicket";
 import { RegisterRecordLink } from "./RegisterRecordLink";
@@ -27,7 +30,7 @@ import { useTrade } from "./TradeContext";
 import { isUserRejection, useChainActions } from "./useChainActions";
 
 const LIVE = new Set(["open", "partially_filled"]);
-const lots = (qty: string, lotSize: string) => (BigInt(qty) / BigInt(lotSize)).toString();
+const lotsIn = (lang: Lang) => (qty: string, lotSize: string) => formatDecimal((BigInt(qty) / BigInt(lotSize)).toString(), lang);
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 function SettlementLine({ m }: { m: MatchHistory | WalletMatch }) {
@@ -42,7 +45,7 @@ function SettlementLine({ m }: { m: MatchHistory | WalletMatch }) {
     <span className="flex flex-wrap items-center gap-2">
       <span className={settled ? "text-positive" : m.status === "failed" ? "text-negative" : "flex items-center gap-1 text-accent-cyan"}>
         {!settled && m.status !== "failed" && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
-        {t.matchStatus[m.status] ?? m.status}
+        {lookup(t.matchStatus, m.status) ?? m.status}
         {m.settlement && m.settlement.attempts > 0 && !settled && ` · ${t.attempts(m.settlement.attempts)}`}
       </span>
       {url && tx && (
@@ -51,7 +54,7 @@ function SettlementLine({ m }: { m: MatchHistory | WalletMatch }) {
         </a>
       )}
       {record && <RegisterRecordLink href={record} />}
-      {m.status === "failed" && m.settlement?.error && <span className="text-text-muted">{m.settlement.error}</span>}
+      {m.status === "failed" && m.settlement?.error && <span className="text-text-muted">{t.settlementError(m.settlement.error)}</span>}
     </span>
   );
 }
@@ -59,6 +62,7 @@ function SettlementLine({ m }: { m: MatchHistory | WalletMatch }) {
 function OrderMatches({ orderId, usdtDecimals, ioc }: { orderId: string; usdtDecimals: number; ioc: boolean }) {
   const dict = useDict();
   const t = dict.trade.session;
+  const lots = lotsIn(dict.lang);
   const detail = useQuery({
     queryKey: ["exchange", "order", orderId],
     queryFn: () => fetchOrder(orderId),
@@ -73,8 +77,8 @@ function OrderMatches({ orderId, usdtDecimals, ioc }: { orderId: string; usdtDec
       {detail.data.matches.map((m) => (
         <li key={m.id} className="flex flex-col gap-1 rounded-md border border-border bg-bg-base p-2">
           <span className="font-mono tabular-nums text-text-secondary">
-            {t.matchQty(lots(m.quantity, m.lotSize), formatUnitsExact(BigInt(m.price), usdtDecimals, true))} ·{" "}
-            {new Date(m.matchedAt).toLocaleString("en-US")}
+            {t.matchQty(lots(m.quantity, m.lotSize), formatUsdt(BigInt(m.price), usdtDecimals, dict.lang))} ·{" "}
+            {formatDateTime(m.matchedAt, dict.lang)}
           </span>
           <SettlementLine m={m} />
         </li>
@@ -89,7 +93,8 @@ function OrderMatches({ orderId, usdtDecimals, ioc }: { orderId: string; usdtDec
  * Never computed from the signed limit (a cap for market orders).
  */
 function OrderFills({ order, usdtDecimals }: { order: StoredOrder; usdtDecimals: number }) {
-  const t = useDict().trade.session;
+  const { lang, trade } = useDict();
+  const t = trade.session;
   const { matches } = useTrade();
   const listed = matches?.filter((m) => m.orderId === order.id) ?? [];
   const hasFills = BigInt(order.filledQuantity) > BigInt(0);
@@ -104,7 +109,7 @@ function OrderFills({ order, usdtDecimals }: { order: StoredOrder; usdtDecimals:
   if (!fills) return detail.isFetching ? <p className="mt-1 text-[11px] text-text-muted">{t.fillsLoading}</p> : null;
   const s = summarizeFills(fills);
   if (!s) return null;
-  const fmt = (v: bigint) => formatUnitsExact(v, usdtDecimals, true);
+  const fmt = (v: bigint) => formatUsdt(v, usdtDecimals, lang);
   const total = t.fillTotal[order.side][s.settled ? "settled" : "pending"](fmt(s.total));
   return (
     <p className="mt-1 font-mono text-[11px] tabular-nums text-text-secondary" title={t.fillsTitle}>
@@ -116,6 +121,7 @@ function OrderFills({ order, usdtDecimals }: { order: StoredOrder; usdtDecimals:
 function OrderRow({ order }: { order: StoredOrder }) {
   const dict = useDict();
   const t = dict.trade.session;
+  const lots = lotsIn(dict.lang);
   const { config, terms, listings, refreshWallet } = useTrade();
   const actions = useChainActions(config);
   const [open, setOpen] = useState(false);
@@ -161,7 +167,7 @@ function OrderRow({ order }: { order: StoredOrder }) {
         {/* The signed limit (a price cap for market orders), not what was paid. */}
         <span className="font-mono tabular-nums text-text-secondary" title={t.limitTitle[order.side]}>
           {order.quantity !== null && `${lots(order.quantity, order.lotSize)} ${t.lots} · `}
-          {t.limit(formatUnitsExact(BigInt(order.limitPrice), usdtDecimals, true))}
+          {t.limit(formatUsdt(BigInt(order.limitPrice), usdtDecimals, dict.lang))}
           <span className="sr-only"> ({t.limitTitle[order.side]})</span>
         </span>
         <span className="flex items-center gap-1.5">
@@ -180,7 +186,7 @@ function OrderRow({ order }: { order: StoredOrder }) {
             </span>
           )}
           <span className="rounded-full border border-border px-2 py-0.5 text-text-primary">
-            {t.orderStatus[order.status] ?? order.status}
+            {lookup(t.orderStatus, order.status) ?? order.status}
           </span>
         </span>
       </div>
@@ -199,8 +205,8 @@ function OrderRow({ order }: { order: StoredOrder }) {
           ? t.filled(lots(order.filledQuantity, order.lotSize), lots(order.remaining, order.lotSize))
           : t.filledOnly(lots(order.filledQuantity, order.lotSize))}{" "}
         · {t.placed}{" "}
-        {new Date(order.createdAt).toLocaleString("en-US")} · {t.expires} {new Date(order.expiresAt * 1000).toLocaleString("en-US")}
-        {order.cancelReason && ` · ${t.cancelReason[order.cancelReason] ?? order.cancelReason}`}
+        {formatDateTime(order.createdAt, dict.lang)} · {t.expires} {formatDateTime(order.expiresAt * 1000, dict.lang)}
+        {order.cancelReason && ` · ${lookup(t.cancelReason, order.cancelReason) ?? order.cancelReason}`}
       </p>
       <OrderFills order={order} usdtDecimals={usdtDecimals} />
 
@@ -221,7 +227,9 @@ function OrderRow({ order }: { order: StoredOrder }) {
             {cancel.busy && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
             {cancel.busy ? t.cancelling : t.cancel}
           </button>
-          <p className="text-[11px] text-text-muted">{t.cancelNote}</p>
+          <p className="text-[11px] text-text-muted">
+            {t.cancelNote} {t.cancelMeaning(CHAIN_LABEL[config.chain])}
+          </p>
         </div>
       )}
       {cancel.error && <p className="mt-1 text-negative">{cancel.error(dict)}</p>}
@@ -232,6 +240,7 @@ function OrderRow({ order }: { order: StoredOrder }) {
 function SettlementRow({ m }: { m: WalletMatch }) {
   const dict = useDict();
   const t = dict.trade.session;
+  const lots = lotsIn(dict.lang);
   const { terms, listings } = useTrade();
   const usdtDecimals = terms?.usdt.decimals ?? 0;
   const symbol = listings?.find((l) => l.asset === m.asset)?.symbol ?? short(m.asset);
@@ -245,10 +254,10 @@ function SettlementRow({ m }: { m: WalletMatch }) {
           <span className="text-text-primary">{symbol}</span> <span className="text-text-muted">({t.role[m.role]})</span>
         </span>
         <span className="font-mono tabular-nums text-text-secondary">
-          {t.matchQty(lots(m.quantity, m.lotSize), formatUnitsExact(BigInt(m.price), usdtDecimals, true))}
+          {t.matchQty(lots(m.quantity, m.lotSize), formatUsdt(BigInt(m.price), usdtDecimals, dict.lang))}
         </span>
       </div>
-      <span className="text-[11px] text-text-muted">{new Date(m.matchedAt).toLocaleString("en-US")}</span>
+      <span className="text-[11px] text-text-muted">{formatDateTime(m.matchedAt, dict.lang)}</span>
       <SettlementLine m={m} />
     </li>
   );

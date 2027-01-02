@@ -126,7 +126,7 @@ export function NetworkWalletBar() {
             })}
           </div>
           {!config.ready && (
-            <p className="text-xs text-warning">{t.chainSelector.notConfiguredDetail(config.problems.join(", "))}</p>
+            <p className="text-xs text-warning">{t.chainSelector.notConfiguredDetail(config.problems.map((problem) => t.chainSelector.problems[problem]).join(", "))}</p>
           )}
           {CHAINS[chain].kind === "solana" && <p className="text-xs text-text-muted">{t.wallet.solanaNetworkNote}</p>}
         </div>

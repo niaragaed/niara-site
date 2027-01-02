@@ -6,12 +6,11 @@ import { AvatarUpload } from "./AvatarUpload";
 import { CountrySelect } from "./CountrySelect";
 import { Flag } from "@/components/ui/Flag";
 import { useInvestorProfile } from "@/context/InvestorProfileContext";
-import { INVESTOR_CATEGORY_LABELS } from "@/lib/investor-profile";
 import { useDict } from "@/context/LanguageContext";
 import type { Dictionary } from "@/lib/i18n/en";
 import { getCountryConfig, getCountryName } from "@/lib/countries";
+import { lookup } from "@/lib/i18n/lookup";
 import {
-  dateFormatPlaceholder,
   getDocumentRule,
   maskData,
   validaData,
@@ -54,8 +53,8 @@ const EMPTY_FORM: FormData = {
   estado: "",
 };
 
-const getDocumentText = (t: Copy, countryCode: string) => t.documents[countryCode] ?? t.genericDocument;
-const getPostalLabel = (t: Copy, countryCode: string) => t.postalLabels[countryCode] ?? t.postalLabelDefault;
+const getDocumentText = (t: Copy, countryCode: string) => (Object.hasOwn(t.documents, countryCode) ? t.documents[countryCode as keyof Copy["documents"]] : t.genericDocument);
+const getPostalLabel = (t: Copy, countryCode: string) => lookup(t.postalLabels, countryCode) ?? t.postalLabelDefault;
 const getRegionLabel = (t: Copy, countryCode: string) => (countryCode === "BR" ? t.regionLabelBR : t.regionLabelDefault);
 
 function validate(data: FormData): FormErrors {
@@ -170,7 +169,7 @@ export function PersonalDataSection() {
               <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-blue/40 bg-accent-blue/10 px-2.5 py-1 text-xs font-medium text-accent-blue">
                 <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
                 {copy.investorLabelPrefix}{" "}
-                {INVESTOR_CATEGORY_LABELS[investorResult.category]}
+                {dict.profile.investorProfile.categories[investorResult.category].label}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-negative/40 bg-negative/10 px-2.5 py-1 text-xs font-medium text-negative">
@@ -201,7 +200,7 @@ export function PersonalDataSection() {
                 {saved.pais ? (
                   <>
                     <Flag country={saved.pais.toLowerCase()} size="sm" />
-                    {getCountryName(saved.pais)}
+                    {getCountryName(saved.pais, dict.lang)}
                   </>
                 ) : (
                   copy.notInformed
@@ -280,7 +279,7 @@ export function PersonalDataSection() {
                 onChange={handleFieldChange("dataNascimento")}
                 error={errors.dataNascimento}
                 inputMode="numeric"
-                placeholder={dateFormatPlaceholder(countryConfig.dateFormat)}
+                placeholder={copy.dateFormats[countryConfig.dateFormat]}
               />
               <TextField
                 id="pd-email"

@@ -1,4 +1,4 @@
-// dados ilustrativos — substituir por leitura on-chain da carteira conectada
+// illustrative data: replace with an on-chain read of the connected wallet
 
 export type Holding = {
   symbol: string;
@@ -18,6 +18,7 @@ export const MOCK_HOLDINGS: Holding[] = [
 ];
 
 export type MonthlyEvolution = {
+  /** "2026-08"; formatMonth writes it in the language of the page. */
   month: string;
   investedUsdt: number;
   gainUsdt: number;
@@ -26,16 +27,16 @@ export type MonthlyEvolution = {
 // monthly series (last 12 months): invested amount and accumulated capital
 // gain, month by month. Amounts in USDT (the site's internal unit).
 export const MOCK_EVOLUTION: MonthlyEvolution[] = [
-  { month: "Aug 25", investedUsdt: 24600, gainUsdt: 450 },
-  { month: "Sep 25", investedUsdt: 26700, gainUsdt: 900 },
-  { month: "Oct 25", investedUsdt: 28800, gainUsdt: -300 },
-  { month: "Nov 25", investedUsdt: 30300, gainUsdt: 150 },
-  { month: "Dec 25", investedUsdt: 32400, gainUsdt: 1200 },
-  { month: "Jan 26", investedUsdt: 34500, gainUsdt: 1800 },
-  { month: "Feb 26", investedUsdt: 36900, gainUsdt: 1050 },
-  { month: "Mar 26", investedUsdt: 38700, gainUsdt: 2100 },
-  { month: "Apr 26", investedUsdt: 40200, gainUsdt: 2700 },
-  { month: "May 26", investedUsdt: 41700, gainUsdt: 2250 },
-  { month: "Jun 26", investedUsdt: 42900, gainUsdt: 3000 },
-  { month: "Jul 26", investedUsdt: 43944, gainUsdt: 3381 },
+  { month: "2025-08", investedUsdt: 24600, gainUsdt: 450 },
+  { month: "2025-09", investedUsdt: 26700, gainUsdt: 900 },
+  { month: "2025-10", investedUsdt: 28800, gainUsdt: -300 },
+  { month: "2025-11", investedUsdt: 30300, gainUsdt: 150 },
+  { month: "2025-12", investedUsdt: 32400, gainUsdt: 1200 },
+  { month: "2026-01", investedUsdt: 34500, gainUsdt: 1800 },
+  { month: "2026-02", investedUsdt: 36900, gainUsdt: 1050 },
+  { month: "2026-03", investedUsdt: 38700, gainUsdt: 2100 },
+  { month: "2026-04", investedUsdt: 40200, gainUsdt: 2700 },
+  { month: "2026-05", investedUsdt: 41700, gainUsdt: 2250 },
+  { month: "2026-06", investedUsdt: 42900, gainUsdt: 3000 },
+  { month: "2026-07", investedUsdt: 43944, gainUsdt: 3381 },
 ];

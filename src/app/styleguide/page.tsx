@@ -1,5 +1,6 @@
 import { NiaOrbAnimated } from "@/components/ui/NiaOrbAnimated";
 import { NiaOrbIcon } from "@/components/ui/NiaOrbIcon";
+import { formatNumber, formatPercent } from "@/lib/i18n/format";
 import { getDict } from "@/lib/i18n/server";
 
 type Swatch = {
@@ -109,9 +110,9 @@ export default async function StyleGuide() {
             {dict.styleguide.typographyBody}
           </p>
           <p className="font-mono text-2xl tabular-nums text-text-primary">
-            BTC/USD 67,240.15{" "}
-            <span className="text-positive">+2.34%</span>{" "}
-            <span className="text-negative">-1.08%</span>
+            BTC/USD {formatNumber(67240.15, dict.lang, 2)}{" "}
+            <span className="text-positive">+{formatPercent(2.34, dict.lang, 2)}</span>{" "}
+            <span className="text-negative">{formatPercent(-1.08, dict.lang, 2)}</span>
           </p>
         </div>
       </Section>

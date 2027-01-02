@@ -170,9 +170,16 @@ We adapt the **structure** of external references, never their look or copy.
   `exchange`, `assets`, `profile`, `docs`, `contact`, `pilot`, `common`, etc.); the landing's is in
   `landing.en.ts` and `landing.pt.ts`. A missing key does not compile. Change both languages together;
   don't hardcode interface strings in JSX.
-- Formatting (locale) is independent of language: BRL stays in pt-BR
-  (R$ 1.234,56) and USD in en-US ($1,234.56) through `CurrencyContext`;
-  changing the interface language doesn't change that. Dates use the en-US format.
+- Numbers, money and dates follow the language, whatever the currency: EN `US$ 1,234.50 USDT`, PT
+  `US$ 1.234,50 USDT` (`src/lib/i18n/format.ts`). Nowhere else call `toLocaleString`,
+  `toFixed` or `Intl` for a text on screen: the server's and the browser's can differ, which breaks hydration.
+- A typed amount never changes meaning with the language (`src/lib/i18n/amount.ts`). `1,000` and
+  `1.000` are refused in both, because each is a thousand in one language and one in the other; so is
+  the other language's form. Every field for an amount uses `useAmountText`, which rewrites the text
+  when the language changes, and `parseAmount`.
+- **What a wallet signs is never translated**: the order service rebuilds it byte by byte. Its meaning
+  goes beside it, outside the signed text. Errors are kept as codes and written by the dictionary;
+  a text that only exists in English (a service's detail) is announced as such in Portuguese.
 
 ## No AI attribution (hard rule)
 
@@ -254,7 +261,7 @@ src/
   converter (`/exchange`) and is no longer an internal unit. Conversion happens
   only at display time, through `CurrencyContext` (`format()`/`convert()`).
   Fixed rates live in `src/lib/rates.ts`, marked as simulated references. Fixed
-  formatting per currency: USDT with 2 decimals, BTC with 8 (satoshis).
+  decimals per currency: USDT with 2, BTC with 8 (satoshis); the signs follow the language.
   Our own home ticker has names and flags only. A number needs a licensed feed, a source and a
   timestamp (`MarketFeed` in `src/lib/landing/markets.ts`); never type one in.
 - **TradingView's widget** (`NEXT_PUBLIC_TRADINGVIEW_TICKER=on`, `src/lib/landing/tradingview.ts`)

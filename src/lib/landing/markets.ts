@@ -7,7 +7,8 @@
 //
 // With TradingView's widget on (tradingview.ts), its tape covers these names. They stay in the
 // page as its fallback and as the way to reach a market by keyboard.
-import { TAPE_MARKETS, tapeSlug } from "./tradingview";
+import type { Lang } from "../i18n/languages";
+import { TAPE_MARKETS, tapeName, tapeSlug } from "./tradingview";
 
 interface MarketBase {
   /** Used in `/trade?market=<slug>`. Part of a public URL: never rename one. */
@@ -44,12 +45,12 @@ export const MARKETS: readonly Market[] = [
 export const marketHref = (slug: string) => `/trade?market=${slug}`;
 
 /** The market of a `?market=` value, or null for anything that is not a known slug. */
-export function findMarket(param: string | string[] | undefined): MarketBase | null {
+export function findMarket(param: string | string[] | undefined, lang: Lang): MarketBase | null {
   const slug = Array.isArray(param) ? param[0] : param;
   const named = MARKETS.find((m) => m.slug === slug);
   if (named) return named;
   const onTape = TAPE_MARKETS.find((m) => tapeSlug(m.symbol) === slug);
-  return onTape ? { slug: tapeSlug(onTape.symbol), name: onTape.name } : null;
+  return onTape ? { slug: tapeSlug(onTape.symbol), name: tapeName(onTape, lang) } : null;
 }
 
 /** One quote of a licensed market data feed, already formatted for display. */
@@ -70,16 +71,18 @@ export const MARKET_FEED: MarketFeed = {};
 const ISO_WITH_ZONE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
 /**
- * "12/1/2026, 10:00:00 AM UTC". Written out instead of Intl: the server's and the browser's
+ * EN "12/1/2026, 10:00:00 AM UTC", PT "01/12/2026, 10:00:00 UTC". Written out instead of Intl: the server's and the browser's
  * Intl can put a different space before AM and PM, which breaks hydration, and Node reads all
  * its locale data from disk the first time it formats a date.
  */
-export function utcTime(iso: string): string {
+export function utcTime(iso: string, lang: Lang): string {
   const at = new Date(iso);
   const two = (n: number) => String(n).padStart(2, "0");
   const hours = at.getUTCHours();
+  const minutes = `${two(at.getUTCMinutes())}:${two(at.getUTCSeconds())}`;
+  if (lang === "pt") return `${two(at.getUTCDate())}/${two(at.getUTCMonth() + 1)}/${at.getUTCFullYear()}, ${two(hours)}:${minutes} UTC`;
   const day = `${at.getUTCMonth() + 1}/${at.getUTCDate()}/${at.getUTCFullYear()}`;
-  return `${day}, ${hours % 12 || 12}:${two(at.getUTCMinutes())}:${two(at.getUTCSeconds())} ${hours < 12 ? "AM" : "PM"} UTC`;
+  return `${day}, ${hours % 12 || 12}:${minutes} ${hours < 12 ? "AM" : "PM"} UTC`;
 }
 
 /** The quote if it may be shown: it needs a value, a source and a past timestamp. */

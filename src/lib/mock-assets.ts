@@ -1,3 +1,5 @@
+import type { Dictionary } from "./i18n/en";
+import { lookup } from "./i18n/lookup";
 import { BTC_USDT, ETH_USD } from "./rates";
 
 export type AssetClass = "Stocks" | "ETFs" | "Commodities" | "Crypto" | "Stablecoins";
@@ -5,7 +7,8 @@ export type Region = "BR" | "US" | "EU" | "Global";
 
 export type Asset = {
   symbol: string;
-  name: string;
+  // a proper name; the ones with a translation are in the dictionary (assetName)
+  name?: string;
   // lowercase ISO 3166-1 alpha-2 code for flag-icons; absent for assets
   // without a country (e.g. commodities, crypto), which use the fallback icon
   country?: string;
@@ -91,7 +94,6 @@ export const MOCK_ASSETS: Asset[] = [
   },
   {
     symbol: "SPY",
-    name: "S&P 500 ETF",
     country: "us",
     region: "US",
     assetClass: "ETFs",
@@ -101,7 +103,6 @@ export const MOCK_ASSETS: Asset[] = [
   },
   {
     symbol: "QQQ",
-    name: "Nasdaq 100 ETF",
     country: "us",
     region: "US",
     assetClass: "ETFs",
@@ -111,7 +112,6 @@ export const MOCK_ASSETS: Asset[] = [
   },
   {
     symbol: "GOLD",
-    name: "Tokenized gold",
     region: "Global",
     assetClass: "Commodities",
     priceUsdt: 3.12,
@@ -120,7 +120,6 @@ export const MOCK_ASSETS: Asset[] = [
   },
   {
     symbol: "SILVER",
-    name: "Tokenized silver",
     region: "Global",
     assetClass: "Commodities",
     priceUsdt: 0.2463,
@@ -164,3 +163,5 @@ export const MOCK_ASSETS: Asset[] = [
     volume24hUsdt: 45_600_000,
   },
 ];
+
+export const assetName = (asset: Asset, { assets }: Dictionary): string => asset.name ?? lookup(assets.names, asset.symbol) ?? asset.symbol;

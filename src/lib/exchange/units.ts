@@ -17,15 +17,14 @@ export function parseUnitsExact(text: string, decimals: number): bigint | null {
   return value;
 }
 
-/** 12500000n with 6 decimals → "12.5" (no trailing zeros; optional thousands separator). */
-export function formatUnitsExact(value: bigint, decimals: number, grouping = false): string {
+/** 12500000n with 6 decimals → "12.5" (no trailing zeros). For the screen: src/lib/i18n/format.ts. */
+export function formatUnitsExact(value: bigint, decimals: number): string {
   const negative = value < ZERO;
   const abs = negative ? -value : value;
   const base = TEN ** BigInt(decimals);
   const whole = (abs / base).toString();
   const frac = decimals > 0 ? (abs % base).toString().padStart(decimals, "0").replace(/0+$/, "") : "";
-  const wholeText = grouping ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") : whole;
-  return `${negative ? "-" : ""}${wholeText}${frac ? `.${frac}` : ""}`;
+  return `${negative ? "-" : ""}${whole}${frac ? `.${frac}` : ""}`;
 }
 
 /** Decimal integer string from the engine/Supabase → bigint (throws if invalid). */

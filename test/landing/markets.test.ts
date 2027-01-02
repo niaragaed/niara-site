@@ -25,10 +25,10 @@ describe("ticker markets", () => {
   });
 
   it("finds a known slug and ignores anything else", () => {
-    expect(findMarket("sp-500")?.name).toBe("S&P 500");
-    expect(findMarket(["dax", "sp-500"])?.name).toBe("DAX");
+    expect(findMarket("sp-500", "en")?.name).toBe("S&P 500");
+    expect(findMarket(["dax", "sp-500"], "en")?.name).toBe("DAX");
     for (const bad of [undefined, "", "nope", "SP-500", "constructor", "__proto__", "<script>", []]) {
-      expect(findMarket(bad)).toBeNull();
+      expect(findMarket(bad, "en")).toBeNull();
     }
   });
 });
@@ -58,11 +58,12 @@ describe("market feed slot", () => {
     expect(shown).toContain("CAC 40");
   });
 
-  it("writes a time in UTC, in the en-US order", () => {
-    expect(utcTime("2026-12-01T00:05:09Z")).toBe("12/1/2026, 12:05:09 AM UTC");
-    expect(utcTime("2026-12-31T21:30:00-03:00")).toBe("1/1/2027, 12:30:00 AM UTC");
-    expect(utcTime("2026-07-04T12:00:00Z")).toBe("7/4/2026, 12:00:00 PM UTC");
-    expect(utcTime("2026-07-04T23:59:59Z")).toBe("7/4/2026, 11:59:59 PM UTC");
+  it("writes a time in UTC, in the order of the language", () => {
+    expect(utcTime("2026-12-01T00:05:09Z", "en")).toBe("12/1/2026, 12:05:09 AM UTC");
+    expect(utcTime("2026-12-31T21:30:00-03:00", "en")).toBe("1/1/2027, 12:30:00 AM UTC");
+    expect(utcTime("2026-07-04T12:00:00Z", "en")).toBe("7/4/2026, 12:00:00 PM UTC");
+    expect(utcTime("2026-07-04T23:59:59Z", "en")).toBe("7/4/2026, 11:59:59 PM UTC");
+    expect(utcTime("2026-12-31T21:30:00-03:00", "pt")).toBe("01/01/2027, 00:30:00 UTC");
   });
 
   it("refuses a timestamp without a time zone or in the future", () => {

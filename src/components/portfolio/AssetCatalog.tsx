@@ -3,10 +3,11 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Coins, Search } from "lucide-react";
-import { MOCK_ASSETS, type Asset, type AssetClass, type Region } from "@/lib/mock-assets";
+import { MOCK_ASSETS, assetName, type Asset, type AssetClass, type Region } from "@/lib/mock-assets";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Flag } from "@/components/ui/Flag";
 import { useDict } from "@/context/LanguageContext";
+import { formatPercent } from "@/lib/i18n/format";
 
 const CLASS_FILTERS: AssetClass[] = ["Stocks", "ETFs", "Commodities", "Crypto", "Stablecoins"];
 const REGION_FILTERS: Region[] = ["BR", "US", "EU", "Global"];
@@ -29,12 +30,12 @@ export function AssetCatalog() {
     const q = query.trim().toLowerCase();
     return MOCK_ASSETS.filter((asset) => {
       const matchesQuery =
-        !q || asset.symbol.toLowerCase().includes(q) || asset.name.toLowerCase().includes(q);
+        !q || asset.symbol.toLowerCase().includes(q) || assetName(asset, dict).toLowerCase().includes(q);
       const matchesClass = classFilter === "All" || asset.assetClass === classFilter;
       const matchesRegion = regionFilter === "All" || asset.region === regionFilter;
       return matchesQuery && matchesClass && matchesRegion;
     });
-  }, [query, classFilter, regionFilter]);
+  }, [query, classFilter, regionFilter, dict]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -70,7 +71,7 @@ export function AssetCatalog() {
             <option value="All">{dict.assets.catalog.allClasses}</option>
             {CLASS_FILTERS.map((c) => (
               <option key={c} value={c}>
-                {c}
+                {dict.assets.classes[c]}
               </option>
             ))}
           </select>
@@ -86,7 +87,7 @@ export function AssetCatalog() {
             <option value="All">{dict.assets.catalog.allRegions}</option>
             {REGION_FILTERS.map((r) => (
               <option key={r} value={r}>
-                {r}
+                {dict.assets.regions[r]}
               </option>
             ))}
           </select>
@@ -135,11 +136,11 @@ export function AssetCatalog() {
                         <div className="flex items-center gap-2 font-sans">
                           <AssetFlag asset={asset} />
                           <span className="font-medium text-text-primary">{asset.symbol}</span>
-                          <span className="hidden text-text-muted sm:inline">{asset.name}</span>
+                          <span className="hidden text-text-muted sm:inline">{assetName(asset, dict)}</span>
                         </div>
                       </td>
                       <td className="px-4 py-2 font-sans text-text-secondary">
-                        {asset.assetClass}
+                        {dict.assets.classes[asset.assetClass]}
                       </td>
                       <td className="px-4 py-2 text-right text-text-primary">
                         {format(asset.priceUsdt)}
@@ -148,7 +149,7 @@ export function AssetCatalog() {
                         className={`px-4 py-2 text-right ${positive ? "text-positive" : "text-negative"}`}
                       >
                         {positive ? "+" : ""}
-                        {asset.change24h.toFixed(2)}%
+                        {formatPercent(asset.change24h, dict.lang, 2)}
                       </td>
                       <td className="px-4 py-2 text-right text-text-secondary">
                         {formatPlain(asset.volume24hUsdt)}

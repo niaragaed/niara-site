@@ -34,6 +34,7 @@ import {
 } from "@/lib/exchange/solana";
 import { checkSignedTransaction } from "@/lib/exchange/solana-tx-check";
 import { evmClient, readEvmCoverage } from "@/lib/exchange/evm";
+import { SiteError } from "@/lib/site-error";
 import { useSolanaWallet } from "@/components/web3/SolanaWalletProvider";
 import { base58 } from "@scure/base";
 
@@ -61,7 +62,7 @@ export function useChainActions(config: ChainConfig) {
   const kind = CHAINS[config.chain].kind;
 
   const ensureEvmChain = useCallback(async () => {
-    if (!config.ready || config.evmChainId === null) throw new Error("chain not configured");
+    if (!config.ready || config.evmChainId === null) throw new SiteError("not_configured", "chain not configured");
     if (getConnection(wagmiConfig).chainId !== config.evmChainId) {
       await switchChain(wagmiConfig, { chainId: config.evmChainId as EvmChainId });
     }
@@ -75,7 +76,7 @@ export function useChainActions(config: ChainConfig) {
         const sig = await sol.signMessage(message);
         // strict local verification (same rule as the engine) before sending
         if (!(await verifyAsync(sig, message, base58.decode(intent.wallet), { zip215: false }))) {
-          throw new Error("the wallet's signature does not verify");
+          throw new SiteError("bad_wallet_signature", "the wallet's signature does not verify");
         }
         return encodeSolanaSignature(sig);
       }
@@ -84,7 +85,7 @@ export function useChainActions(config: ChainConfig) {
       const raw = await signTypedData(wagmiConfig, { account: getAddress(intent.wallet), ...typed });
       const sig = normalizeEvmSignature(raw);
       if ((await recoverTypedDataAddress({ ...typed, signature: sig as Hex })) !== getAddress(intent.wallet)) {
-        throw new Error("the wallet's signature does not verify");
+        throw new SiteError("bad_wallet_signature", "the wallet's signature does not verify");
       }
       return sig;
     },
@@ -97,7 +98,7 @@ export function useChainActions(config: ChainConfig) {
         const message = solanaCancelMessage(cancel);
         const sig = await sol.signMessage(message);
         if (!(await verifyAsync(sig, message, base58.decode(cancel.wallet), { zip215: false }))) {
-          throw new Error("the wallet's signature does not verify");
+          throw new SiteError("bad_wallet_signature", "the wallet's signature does not verify");
         }
         return encodeSolanaSignature(sig);
       }
@@ -107,7 +108,7 @@ export function useChainActions(config: ChainConfig) {
         await signTypedData(wagmiConfig, { account: getAddress(cancel.wallet), ...typed }),
       );
       if ((await recoverTypedDataAddress({ ...typed, signature: sig as Hex })) !== getAddress(cancel.wallet)) {
-        throw new Error("the wallet's signature does not verify");
+        throw new SiteError("bad_wallet_signature", "the wallet's signature does not verify");
       }
       return sig;
     },
@@ -117,7 +118,7 @@ export function useChainActions(config: ChainConfig) {
   /** Current balance and approval of the account `settle` will debit. */
   const readCoverage = useCallback(
     async (wallet: string, token: string): Promise<Coverage> => {
-      if (!config.ready) throw new Error("chain not configured");
+      if (!config.ready) throw new SiteError("not_configured", "chain not configured");
       if (kind === "solana") {
         const conn = solanaConnection(config.rpcUrl);
         const mint = await readMint(conn, token);
@@ -144,7 +145,7 @@ export function useChainActions(config: ChainConfig) {
    */
   const approveExact = useCallback(
     async (wallet: string, token: string, amount: bigint, onSent?: (tx: string) => void): Promise<string> => {
-      if (!config.ready) throw new Error("chain not configured");
+      if (!config.ready) throw new SiteError("not_configured", "chain not configured");
       if (kind === "solana") {
         const conn = solanaConnection(config.rpcUrl);
         const mint = await readMint(conn, token);
@@ -182,7 +183,7 @@ export function useChainActions(config: ChainConfig) {
       });
       onSent?.(hash);
       const receipt = await waitForTransactionReceipt(wagmiConfig, { hash, chainId: config.evmChainId as EvmChainId });
-      if (receipt.status !== "success") throw Object.assign(new Error("the approval transaction reverted"), { tx: hash });
+      if (receipt.status !== "success") throw Object.assign(new SiteError("approval_failed", "the approval transaction reverted"), { tx: hash });
       return hash;
     },
     [config, kind, sol, ensureEvmChain],

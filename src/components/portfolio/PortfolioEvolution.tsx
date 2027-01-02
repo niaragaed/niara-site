@@ -14,6 +14,7 @@ import {
 import { MOCK_EVOLUTION } from "@/lib/mock-portfolio";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useDict } from "@/context/LanguageContext";
+import { formatMonth, formatNumber } from "@/lib/i18n/format";
 
 const PERIODS = { "3M": 3, "6M": 6, "12M": 12, max: MOCK_EVOLUTION.length };
 type Period = keyof typeof PERIODS;
@@ -63,7 +64,7 @@ export function PortfolioEvolution() {
   const { format } = useCurrency();
   const [period, setPeriod] = useState<Period>("12M");
 
-  const data = MOCK_EVOLUTION.slice(-PERIODS[period]);
+  const data = MOCK_EVOLUTION.slice(-PERIODS[period]).map((row) => ({ ...row, month: formatMonth(row.month, dict.lang) }));
 
   return (
     <div className="rounded-md border border-border bg-bg-surface p-4">
@@ -105,6 +106,7 @@ export function PortfolioEvolution() {
               tickLine={false}
               axisLine={false}
               width={48}
+              tickFormatter={(value: number) => formatNumber(value, dict.lang, 0)}
             />
             <Tooltip
               cursor={{ fill: "var(--color-bg-elevated)" }}

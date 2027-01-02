@@ -18,14 +18,15 @@ function MarketIcon({ market }: { market: Market }) {
 
 /** A licensed quote with its source and time. Renders nothing for an incomplete one. */
 function Quote({ feed, slug }: { feed: MarketFeed; slug: string }) {
-  const t = useDict().landing.ticker;
+  const { lang, landing } = useDict();
+  const t = landing.ticker;
   const quote = displayQuote(feed[slug]);
   if (!quote) return null;
   return (
     <span className="flex items-baseline gap-2">
       <span className="font-mono tabular-nums text-text-primary">{quote.value}</span>
       <span className="text-xs text-text-secondary">
-        {t.quoteNote(quote.source, utcTime(quote.asOf))}
+        {t.quoteNote(quote.source, utcTime(quote.asOf, lang))}
       </span>
     </span>
   );

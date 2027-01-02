@@ -2,6 +2,7 @@
 // balance/allowance for NiaraSettlement and the on-chain fee. The approve and the
 // EIP-712 signature go through the wallet (wagmi) — see components/trade.
 import { createPublicClient, getAddress, http, type Address, type PublicClient } from "viem";
+import { SiteError } from "@/lib/site-error";
 import { erc20Abi } from "@/lib/web3/abis/erc20";
 
 /** Fragment of the NiaraSettlement ABI (niara-exchange-engine/src/evm/abi). */
@@ -30,7 +31,7 @@ export function evmClient(rpcUrl: string, chainId: number): PublicClient {
 /** Rejects an RPC whose chain id is not the expected one (the engine does the same). */
 export async function assertEvmChain(client: PublicClient, chainId: number): Promise<void> {
   const actual = await client.getChainId();
-  if (actual !== chainId) throw new Error(`the configured RPC is chain ${actual}, expected ${chainId}`);
+  if (actual !== chainId) throw new SiteError("wrong_rpc", `the configured RPC is chain ${actual}, expected ${chainId}`);
 }
 
 export interface EvmTokenInfo {

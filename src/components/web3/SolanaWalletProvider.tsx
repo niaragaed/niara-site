@@ -31,6 +31,7 @@ import {
   type SolanaSignMessageFeature,
   type SolanaSignTransactionFeature,
 } from "@solana/wallet-standard-features";
+import { SiteError } from "@/lib/site-error";
 import { WalletNoAccountError } from "@/lib/web3/wallet-errors";
 
 const DEVNET = "solana:devnet";
@@ -126,12 +127,12 @@ export function SolanaWalletProvider({ children }: { children: ReactNode }) {
 
   const signMessage = useCallback(
     async (message: Uint8Array) => {
-      if (!wallet || !account) throw new Error("wallet not connected");
+      if (!wallet || !account) throw new SiteError("wallet_not_connected", "wallet not connected");
       const [out] = await wallet.features[SolanaSignMessage].signMessage({ account, message });
       // The wallet must have signed exactly our bytes.
       const signed = out.signedMessage;
       if (signed.length !== message.length || !signed.every((b, i) => b === message[i])) {
-        throw new Error("the wallet signed a different message");
+        throw new SiteError("different_message", "the wallet signed a different message");
       }
       return out.signature;
     },
@@ -140,11 +141,11 @@ export function SolanaWalletProvider({ children }: { children: ReactNode }) {
 
   const signTransaction = useCallback(
     async (transaction: Uint8Array) => {
-      if (!wallet || !account) throw new Error("wallet not connected");
+      if (!wallet || !account) throw new SiteError("wallet_not_connected", "wallet not connected");
       // The approval is a v0 (versioned) transaction: the wallet must say it signs them.
       const feature = wallet.features[SolanaSignTransaction];
       if (!feature.supportedTransactionVersions.includes(0)) {
-        throw new Error(`${wallet.name} does not sign versioned (v0) Solana transactions`);
+        throw new SiteError("no_versioned_transactions", `${wallet.name} does not sign versioned (v0) Solana transactions`);
       }
       const [out] = await feature.signTransaction({
         account,

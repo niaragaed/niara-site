@@ -6,6 +6,8 @@
 import { cookieStorage, createConfig, createStorage, http, type CreateConnectorFn } from "wagmi";
 import { baseSepolia, hyperliquidEvmTestnet, robinhoodTestnet, sepolia, tempoModerato } from "wagmi/chains";
 import { walletConnect } from "wagmi/connectors";
+import { dictionaryOf } from "@/lib/i18n/dictionaries";
+import { DEFAULT_LANG, langFromCookies } from "@/lib/i18n/languages";
 
 const rpc = (url: string | undefined) => (url && url.trim() !== "" ? url.trim() : undefined);
 
@@ -27,7 +29,10 @@ function lazyWalletConnect(projectId: string): CreateConnectorFn {
     qrModalOptions: { themeMode: "dark" },
     metadata: {
       name: "Niara (testnet)",
-      description: "Niara testnet exchange. Test tokens only, no real value.",
+      // Read when WalletConnect starts, so it is in the language of the page then.
+      get description() {
+        return dictionaryOf(typeof document === "undefined" ? DEFAULT_LANG : langFromCookies(document.cookie)).testnet.siteInWallet;
+      },
       url: typeof window !== "undefined" ? window.location.origin : "https://niaraglobal.com",
       icons: [],
     },

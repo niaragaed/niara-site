@@ -2,17 +2,17 @@
 
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Coins } from "lucide-react";
-import { MOCK_ASSETS } from "@/lib/mock-assets";
+import { MOCK_ASSETS, assetName, type Asset } from "@/lib/mock-assets";
 import { MOCK_HOLDINGS } from "@/lib/mock-portfolio";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Flag } from "@/components/ui/Flag";
 import { useDict } from "@/context/LanguageContext";
 import type { Dictionary } from "@/lib/i18n/en";
+import { formatDecimal, formatPercent } from "@/lib/i18n/format";
 
 type Row = {
   symbol: string;
-  name: string;
-  country?: string;
+  asset: Asset;
   qty: number;
   avgPrice: number;
   currentPrice: number;
@@ -44,8 +44,7 @@ function buildRows(): Row[] {
     const plPct = investedValue > 0 ? (pl / investedValue) * 100 : 0;
     rows.push({
       symbol: asset.symbol,
-      name: asset.name,
-      country: asset.country,
+      asset,
       qty: holding.qty,
       avgPrice: holding.avgPriceUsdt,
       currentPrice: asset.priceUsdt,
@@ -150,16 +149,16 @@ export function HoldingsTable() {
                   >
                     <td className="px-4 py-2">
                       <div className="flex items-center gap-2 font-sans">
-                        {row.country ? (
-                          <Flag country={row.country} size="sm" />
+                        {row.asset.country ? (
+                          <Flag country={row.asset.country} size="sm" />
                         ) : (
                           <Coins className="h-4 w-4 text-text-muted" aria-hidden="true" />
                         )}
                         <span className="font-medium text-text-primary">{row.symbol}</span>
-                        <span className="hidden text-text-muted sm:inline">{row.name}</span>
+                        <span className="hidden text-text-muted sm:inline">{assetName(row.asset, dict)}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-2 text-right text-text-secondary">{row.qty}</td>
+                    <td className="px-4 py-2 text-right text-text-secondary">{formatDecimal(String(row.qty), dict.lang)}</td>
                     <td className="px-4 py-2 text-right text-text-secondary">
                       {formatPlain(row.avgPrice)}
                     </td>
@@ -170,14 +169,14 @@ export function HoldingsTable() {
                       {format(row.totalValue)}
                     </td>
                     <td className="px-4 py-2 text-right text-text-secondary">
-                      {row.pctOfPortfolio.toFixed(1)}%
+                      {formatPercent(row.pctOfPortfolio, dict.lang, 1)}
                     </td>
                     <td
                       className={`px-4 py-2 text-right ${positive ? "text-positive" : "text-negative"}`}
                     >
                       {positive ? "+" : ""}
                       {format(row.pl)} ({positive ? "+" : ""}
-                      {row.plPct.toFixed(2)}%)
+                      {formatPercent(row.plPct, dict.lang, 2)})
                     </td>
                   </tr>
                 );
