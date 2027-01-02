@@ -7,7 +7,7 @@ import { sepolia } from "wagmi/chains";
 import { formatUnits } from "viem";
 import { erc20Abi } from "@/lib/web3/abis/erc20";
 import { ERC20_TOKENS } from "@/lib/web3/tokens";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 type Row = {
   key: string;
@@ -18,6 +18,7 @@ type Row = {
 };
 
 export function TokenBalances() {
+  const dict = useDict();
   const connection = useConnection();
   const { mutate: switchChain, isPending: isSwitching } = useSwitchChain();
 
@@ -89,9 +90,9 @@ export function TokenBalances() {
 
   const header = (
     <div className="flex flex-wrap items-center gap-2">
-      <h2 className="font-display text-lg text-text-primary">{en.web3.balances.title}</h2>
+      <h2 className="font-display text-lg text-text-primary">{dict.web3.balances.title}</h2>
       <span className="rounded-full border border-accent-cyan/40 bg-accent-cyan/10 px-2 py-0.5 text-xs text-accent-cyan">
-        {en.web3.balances.badge}
+        {dict.web3.balances.badge}
       </span>
     </div>
   );
@@ -99,15 +100,15 @@ export function TokenBalances() {
   return (
     <section className="rounded-lg border border-border bg-bg-surface p-4 sm:p-6">
       {header}
-      <p className="mt-2 text-xs text-text-muted">{en.web3.balances.testnetNote}</p>
+      <p className="mt-2 text-xs text-text-muted">{dict.web3.balances.testnetNote}</p>
 
       {!connection.isConnected ? (
-        <p className="mt-4 text-sm text-text-secondary">{en.web3.balances.notConnected}</p>
+        <p className="mt-4 text-sm text-text-secondary">{dict.web3.balances.notConnected}</p>
       ) : !isOnSepolia ? (
         <div className="mt-4 flex flex-col gap-3">
           <div className="flex items-center gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{en.web3.balances.wrongNetworkText}</span>
+            <span>{dict.web3.balances.wrongNetworkText}</span>
           </div>
           <button
             type="button"
@@ -116,7 +117,7 @@ export function TokenBalances() {
             className="flex w-fit items-center gap-2 rounded-md border border-border bg-bg-elevated px-3 py-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSwitching && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            <span>{isSwitching ? en.pilot.switching : en.pilot.switchNetwork}</span>
+            <span>{isSwitching ? dict.pilot.switching : dict.pilot.switchNetwork}</span>
           </button>
         </div>
       ) : (
@@ -133,7 +134,7 @@ export function TokenBalances() {
                   className="flex items-center gap-1.5 text-xs text-negative hover:underline"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  {en.web3.balances.retry}
+                  {dict.web3.balances.retry}
                 </button>
               ) : (
                 <span className="font-mono tabular-nums text-text-primary">{row.formatted}</span>

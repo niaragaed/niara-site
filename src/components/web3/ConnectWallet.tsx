@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { AlertTriangle, Loader2, LogOut } from "lucide-react";
 import { useConnection, useDisconnect } from "wagmi";
 import { sepolia } from "wagmi/chains";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 import type { WalletFamily } from "@/lib/web3/wallet-directory";
 import { ConnectWalletButton, WalletDialog } from "./WalletDialog";
 import { WalletErrorNotice } from "./WalletErrorNotice";
@@ -17,6 +17,7 @@ function truncateAddress(address: string) {
 }
 
 function Status({ onConnect }: { onConnect: () => void }) {
+  const dict = useDict();
   const connection = useConnection();
   const { mutate: disconnect } = useDisconnect();
   const { switchTo, pending: isSwitching, error: switchError } = useGuardedSwitchChain();
@@ -37,19 +38,19 @@ function Status({ onConnect }: { onConnect: () => void }) {
             ) : (
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
             )}
-            <span>{isSwitching ? en.pilot.switching : en.pilot.switchNetwork}</span>
+            <span>{isSwitching ? dict.pilot.switching : dict.pilot.switchNetwork}</span>
           </button>
           <button
             type="button"
             onClick={() => disconnect()}
-            aria-label={en.pilot.disconnect}
-            title={en.pilot.disconnect}
+            aria-label={dict.pilot.disconnect}
+            title={dict.pilot.disconnect}
             className="rounded-md border border-border bg-bg-surface p-1.5 text-text-secondary transition-colors hover:text-text-primary"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        {switchError && <WalletErrorNotice heading={en.wallets.switchErrorHeading} error={switchError} className="max-w-md" />}
+        {switchError && <WalletErrorNotice heading={dict.wallets.switchErrorHeading} error={switchError} className="max-w-md" />}
       </div>
     );
   }
@@ -65,8 +66,8 @@ function Status({ onConnect }: { onConnect: () => void }) {
         <button
           type="button"
           onClick={() => disconnect()}
-          aria-label={en.pilot.disconnect}
-          title={en.pilot.disconnect}
+          aria-label={dict.pilot.disconnect}
+          title={dict.pilot.disconnect}
           className="rounded-md border border-border bg-bg-surface p-1.5 text-text-secondary transition-colors hover:text-text-primary"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />

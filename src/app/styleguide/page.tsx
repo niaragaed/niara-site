@@ -1,6 +1,6 @@
 import { NiaOrbAnimated } from "@/components/ui/NiaOrbAnimated";
 import { NiaOrbIcon } from "@/components/ui/NiaOrbIcon";
-import { en } from "@/lib/i18n/en";
+import { getDict } from "@/lib/i18n/server";
 
 type Swatch = {
   label: string;
@@ -66,28 +66,29 @@ function Section({
   );
 }
 
-export default function StyleGuide() {
+export default async function StyleGuide() {
+  const dict = await getDict();
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-16 px-6 py-16">
       <header className="flex flex-col gap-2 border-b border-border pb-8">
-        <h1 className="text-3xl font-semibold">{en.styleguide.title}</h1>
-        <p className="text-text-muted">{en.styleguide.subtitle}</p>
+        <h1 className="text-3xl font-semibold">{dict.styleguide.title}</h1>
+        <p className="text-text-muted">{dict.styleguide.subtitle}</p>
       </header>
 
-      <Section title={en.styleguide.surfaces}>
+      <Section title={dict.styleguide.surfaces}>
         <SwatchGrid swatches={surfaceSwatches} />
       </Section>
 
-      <Section title={en.styleguide.text}>
+      <Section title={dict.styleguide.text}>
         <SwatchGrid swatches={textSwatches} />
       </Section>
 
-      <Section title={en.styleguide.accent}>
+      <Section title={dict.styleguide.accent}>
         <SwatchGrid swatches={accentSwatches} />
         <div className="flex flex-col gap-2">
           <div className="h-16 w-full rounded-lg bg-gradient-primary sm:w-1/2" />
           <div>
-            <p className="text-sm text-text-primary">{en.styleguide.primaryGradient}</p>
+            <p className="text-sm text-text-primary">{dict.styleguide.primaryGradient}</p>
             <p className="font-mono text-xs text-text-muted">
               linear-gradient(135deg, #2E6BFF, #7B3FE4)
             </p>
@@ -95,17 +96,17 @@ export default function StyleGuide() {
         </div>
       </Section>
 
-      <Section title={en.styleguide.semantic}>
+      <Section title={dict.styleguide.semantic}>
         <SwatchGrid swatches={semanticSwatches} />
       </Section>
 
-      <Section title={en.styleguide.typography}>
+      <Section title={dict.styleguide.typography}>
         <div className="flex flex-col gap-6">
           <h1 className="font-display text-5xl font-bold tracking-[0.2em] text-text-primary">
             NIARA
           </h1>
           <p className="max-w-2xl font-sans text-base text-text-secondary">
-            {en.styleguide.typographyBody}
+            {dict.styleguide.typographyBody}
           </p>
           <p className="font-mono text-2xl tabular-nums text-text-primary">
             BTC/USD 67,240.15{" "}
@@ -115,45 +116,45 @@ export default function StyleGuide() {
         </div>
       </Section>
 
-      <Section title={en.styleguide.buttonsLinks}>
+      <Section title={dict.styleguide.buttonsLinks}>
         <div className="flex flex-wrap items-center gap-4">
           <button className="rounded-md bg-gradient-primary px-5 py-2.5 font-sans text-sm font-medium text-text-primary">
-            {en.styleguide.primaryButton}
+            {dict.styleguide.primaryButton}
           </button>
           <button className="rounded-md border border-border px-5 py-2.5 font-sans text-sm font-medium text-text-primary">
-            {en.styleguide.secondaryButton}
+            {dict.styleguide.secondaryButton}
           </button>
           <a
             href="#"
             className="font-sans text-sm font-medium text-accent-cyan underline underline-offset-4"
           >
-            {en.styleguide.featuredLink}
+            {dict.styleguide.featuredLink}
           </a>
         </div>
       </Section>
 
-      <Section title={en.styleguide.cards}>
+      <Section title={dict.styleguide.cards}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-lg border border-border bg-bg-surface p-6">
             <p className="font-display text-lg text-text-primary">
-              {en.styleguide.surfaceCardTitle}
+              {dict.styleguide.surfaceCardTitle}
             </p>
             <p className="mt-2 text-sm text-text-secondary">
-              {en.styleguide.surfaceCardText}
+              {dict.styleguide.surfaceCardText}
             </p>
           </div>
           <div className="rounded-lg border border-border bg-bg-elevated p-6">
             <p className="font-display text-lg text-text-primary">
-              {en.styleguide.elevatedCardTitle}
+              {dict.styleguide.elevatedCardTitle}
             </p>
             <p className="mt-2 text-sm text-text-secondary">
-              {en.styleguide.elevatedCardText}
+              {dict.styleguide.elevatedCardText}
             </p>
           </div>
         </div>
       </Section>
 
-      <Section title={en.styleguide.niaOrb}>
+      <Section title={dict.styleguide.niaOrb}>
         {/* Two of each on purpose: their ids and animations must not mix. */}
         <div className="flex flex-wrap items-end gap-6">
           <NiaOrbIcon className="h-6 w-6" />
@@ -161,7 +162,7 @@ export default function StyleGuide() {
           <NiaOrbAnimated className="h-32 w-32" />
           <NiaOrbAnimated className="h-48 w-48" />
         </div>
-        <p className="mt-4 text-sm text-text-secondary">{en.styleguide.niaOrbText}</p>
+        <p className="mt-4 text-sm text-text-secondary">{dict.styleguide.niaOrbText}</p>
       </Section>
     </div>
   );

@@ -2,15 +2,14 @@
 
 import { useSyncExternalStore } from "react";
 import { Pause, Play } from "lucide-react";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 import { isMotionPaused, onMotionChange, setMotionPaused } from "@/lib/landing/motion";
-
-const t = en.landing.motion;
 
 export const useMotionPaused = () => useSyncExternalStore(onMotionChange, isMotionPaused, () => false);
 
 /** Pauses and resumes the ticker and the globe. Hidden with reduced motion: nothing moves then. */
 export function MotionToggle({ className = "" }: { className?: string }) {
+  const t = useDict().landing.motion;
   const paused = useMotionPaused();
   const Icon = paused ? Play : Pause;
   const label = paused ? t.play : t.pause;

@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { NAV_ITEMS, type NavChild, type NavItem } from "./nav-items";
-import { en } from "@/lib/i18n/en";
+import { navItems, type NavChild, type NavItem } from "./nav-items";
+import { getDict } from "@/lib/i18n/server";
 
-export function Footer() {
+export async function Footer() {
+  const dict = await getDict();
   return (
     <footer className="border-t border-border bg-bg-base">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-12 sm:flex-row sm:items-start sm:justify-between">
@@ -20,11 +21,11 @@ export function Footer() {
           </span>
         </div>
 
-        <nav aria-label={en.nav.footerAriaLabel}>
+        <nav aria-label={dict.nav.footerAriaLabel}>
           <ul className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-8">
             {/* items with a submenu (About) become plain links here: no
                 dropdown in the footer, just the direct children */}
-            {NAV_ITEMS.flatMap((item): (NavChild | NavItem)[] => item.children ?? [item]).map((link) => (
+            {navItems(dict).flatMap((item): (NavChild | NavItem)[] => item.children ?? [item]).map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
@@ -41,8 +42,8 @@ export function Footer() {
       {/* Room for the floating Nia-ORB under the last line, where the page has no free margin. */}
       <div className="border-t border-border px-6 pb-(--orb-room) pt-6 min-[82rem]:pb-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 text-xs text-text-secondary sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-2xl">{en.common.disclaimer}</p>
-          <p className="whitespace-nowrap">{en.common.copyright}</p>
+          <p className="max-w-2xl">{dict.common.disclaimer}</p>
+          <p className="whitespace-nowrap">{dict.common.copyright}</p>
         </div>
       </div>
     </footer>

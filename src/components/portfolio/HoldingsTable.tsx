@@ -6,7 +6,8 @@ import { MOCK_ASSETS } from "@/lib/mock-assets";
 import { MOCK_HOLDINGS } from "@/lib/mock-portfolio";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Flag } from "@/components/ui/Flag";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
+import type { Dictionary } from "@/lib/i18n/en";
 
 type Row = {
   symbol: string;
@@ -62,17 +63,18 @@ function buildRows(): Row[] {
   }));
 }
 
-const COLUMNS: { key: SortKey; label: string; align?: "right" }[] = [
-  { key: "symbol", label: en.assets.holdings.asset },
-  { key: "qty", label: en.assets.holdings.quantity, align: "right" },
-  { key: "avgPrice", label: en.assets.holdings.avgPrice, align: "right" },
-  { key: "currentPrice", label: en.assets.holdings.currentPrice, align: "right" },
-  { key: "totalValue", label: en.assets.holdings.totalValue, align: "right" },
-  { key: "pctOfPortfolio", label: en.assets.holdings.pctOfPortfolio, align: "right" },
-  { key: "pl", label: en.assets.holdings.pl, align: "right" },
+const columnsOf = ({ holdings }: Dictionary["assets"]): { key: SortKey; label: string; align?: "right" }[] => [
+  { key: "symbol", label: holdings.asset },
+  { key: "qty", label: holdings.quantity, align: "right" },
+  { key: "avgPrice", label: holdings.avgPrice, align: "right" },
+  { key: "currentPrice", label: holdings.currentPrice, align: "right" },
+  { key: "totalValue", label: holdings.totalValue, align: "right" },
+  { key: "pctOfPortfolio", label: holdings.pctOfPortfolio, align: "right" },
+  { key: "pl", label: holdings.pl, align: "right" },
 ];
 
 export function HoldingsTable() {
+  const dict = useDict();
   const { format, formatPlain } = useCurrency();
   const [sortKey, setSortKey] = useState<SortKey>("totalValue");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
@@ -101,19 +103,19 @@ export function HoldingsTable() {
   return (
     <div className="rounded-md border border-border bg-bg-surface">
       <div className="border-b border-border px-4 py-3">
-        <h2 className="text-sm font-semibold text-text-primary">{en.assets.holdings.title}</h2>
+        <h2 className="text-sm font-semibold text-text-primary">{dict.assets.holdings.title}</h2>
       </div>
 
       {sortedRows.length === 0 ? (
         <p className="p-6 text-center text-sm text-text-muted">
-          {en.assets.holdings.empty}
+          {dict.assets.holdings.empty}
         </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-border text-left text-[10px] uppercase tracking-wide text-text-muted">
-                {COLUMNS.map((col) => (
+                {columnsOf(dict.assets).map((col) => (
                   <th
                     key={col.key}
                     scope="col"

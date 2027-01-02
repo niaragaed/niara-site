@@ -19,7 +19,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, Loader2, QrCode, Smartphone, Wallet, X } from "lucide-react";
 import { useConnect, useConnection, useConnectors, useSwitchChain } from "wagmi";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 import type { EvmChainId } from "@/lib/web3/config";
 import { WALLET_DIRECTORY, type WalletFamily } from "@/lib/web3/wallet-directory";
 import { groupWalletBrands, type WalletBrand } from "@/lib/web3/wallet-brands";
@@ -29,7 +29,7 @@ import {
   WALLETCONNECT_TIMEOUT_MS,
   describeWalletError,
   withTimeout,
-  type WalletErrorMessage,
+  type WalletErrorContext,
 } from "@/lib/web3/wallet-errors";
 import { useSolanaWallet } from "./SolanaWalletProvider";
 import { WalletErrorNotice } from "./WalletErrorNotice";
@@ -41,7 +41,6 @@ type Brand = WalletBrand<EvmConnector, SolWallet>;
 type Pending = { key: string; stage: "connect" | "switch" };
 
 const FAMILIES: WalletFamily[] = ["evm", "solana"];
-const familyLabel = (f: WalletFamily) => en.wallets.family[f];
 
 /**
  * Every wallet icon: the same size, inside the same rounded container. `icons` are
@@ -92,12 +91,13 @@ const tagClass = "inline-flex h-6 w-full items-center justify-center rounded-ful
 
 /** Fixed EVM / Solana slots, so tags line up across rows whatever a brand supports. */
 function FamilySlots({ has, renderSlot }: { has: WalletFamily[]; renderSlot?: (f: WalletFamily) => ReactNode }) {
+  const { family } = useDict().wallets;
   return (
     <div className="grid w-[104px] shrink-0 grid-cols-2 gap-1">
       {FAMILIES.map((f) =>
         has.includes(f) ? (
           <span key={f} className="flex">
-            {renderSlot ? renderSlot(f) : <span className={tagClass}>{familyLabel(f)}</span>}
+            {renderSlot ? renderSlot(f) : <span className={tagClass}>{family[f]}</span>}
           </span>
         ) : (
           <span key={f} aria-hidden="true" />
@@ -131,21 +131,21 @@ function BrandRow({
   busy: boolean;
   onConnect: (family: WalletFamily) => void;
 }) {
-  const t = en.wallets;
+  const t = useDict().wallets;
   const sublineId = useId();
   const has = FAMILIES.filter((f) => brand[f] !== null);
   const usable = has.filter((f) => families.includes(f));
   const canTarget = usable.includes(target);
   const dual = usable.length === 2;
   const here = pending?.key === brand.key;
-  const missingDetail = t.missingFamilyDetail(brand.name, familyLabel(target), network);
+  const missingDetail = t.missingFamilyDetail(brand.name, t.family[target], network);
   const subline = here
     ? pending?.stage === "switch"
       ? t.switchingTo(network)
       : t.waiting(brand.name)
     : canTarget
       ? (hint ?? t.connectsOn(network))
-      : t.missingFamily(familyLabel(target));
+      : t.missingFamily(t.family[target]);
 
   return (
     <li className={`${rowClass} ${canTarget ? "" : "opacity-60"}`} title={canTarget ? undefined : missingDetail}>
@@ -177,14 +177,14 @@ function BrandRow({
                     type="button"
                     disabled={busy}
                     onClick={() => onConnect(f)}
-                    aria-label={t.connectFamily(brand.name, familyLabel(f))}
+                    aria-label={t.connectFamily(brand.name, t.family[f])}
                     className={`pointer-events-auto h-6 w-full rounded-md border text-[10px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-blue disabled:cursor-not-allowed disabled:opacity-60 ${
                       f === target
                         ? "border-accent-blue/60 bg-accent-blue/15 text-text-primary hover:bg-accent-blue/25"
                         : "border-border text-text-secondary hover:text-text-primary"
                     }`}
                   >
-                    {familyLabel(f)}
+                    {t.family[f]}
                   </button>
                 )
               : undefined
@@ -214,7 +214,8 @@ export function WalletDialog({
   /** EVM network to switch to after connecting (when `target` is EVM). */
   evmChainId?: EvmChainId;
 }) {
-  const t = en.wallets;
+  const dict = useDict();
+  const t = dict.wallets;
   const ref = useRef<HTMLDialogElement>(null);
   const connectors = useConnectors();
   const connection = useConnection();
@@ -223,8 +224,9 @@ export function WalletDialog({
   const sol = useSolanaWallet();
 
   const [pending, setPending] = useState<Pending | null>(null);
-  const [error, setError] = useState<{ heading: string; message: WalletErrorMessage } | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<{ cause: unknown; context: WalletErrorContext } | null>(null);
+  // A wallet of the other family connected.
+  const [notice, setNotice] = useState<{ family: WalletFamily; wallet: string } | null>(null);
   // While the WalletConnect QR modal is up, our modal steps aside (both would be in
   // the top layer); it comes back with the result if the connection fails.
   const [suspended, setSuspended] = useState(false);
@@ -293,7 +295,7 @@ export function WalletDialog({
 
   const finish = (family: WalletFamily, wallet: string) => {
     if (family === target) close();
-    else setNotice(t.connectedOther(wallet, familyLabel(family), network));
+    else setNotice({ family, wallet });
   };
 
   async function connectEvm(key: string, wallet: string, connector: EvmConnector, timeoutMs: number) {
@@ -317,10 +319,7 @@ export function WalletDialog({
       }
       finish("evm", wallet);
     } catch (e) {
-      setError({
-        heading: phase === "switch" ? t.switchErrorHeading : t.errorHeading,
-        message: describeWalletError(e, { wallet, brand: key, phase, network }),
-      });
+      setError({ cause: e, context: { wallet, brand: key, phase, network } });
     } finally {
       setPending(null);
     }
@@ -334,7 +333,7 @@ export function WalletDialog({
       await withTimeout(sol.connect(w.name), CONNECT_TIMEOUT_MS);
       finish("solana", wallet);
     } catch (e) {
-      setError({ heading: t.errorHeading, message: describeWalletError(e, { wallet, brand: key, phase: "connect", network }) });
+      setError({ cause: e, context: { wallet, brand: key, phase: "connect", network } });
     } finally {
       setPending(null);
     }
@@ -390,10 +389,15 @@ export function WalletDialog({
           </button>
         </div>
 
-        {error && <WalletErrorNotice heading={error.heading} error={error.message} />}
+        {error && (
+          <WalletErrorNotice
+            heading={error.context.phase === "switch" ? t.switchErrorHeading : t.errorHeading}
+            error={describeWalletError(error.cause, error.context, dict)}
+          />
+        )}
         {notice && (
           <p role="status" className="rounded-md border border-border bg-bg-elevated px-3 py-2 text-xs text-text-secondary">
-            {notice}
+            {t.connectedOther(notice.wallet, t.family[notice.family], network)}
           </p>
         )}
 
@@ -516,6 +520,7 @@ export function WalletDialog({
 
 /** The button that opens the dialog. */
 export function ConnectWalletButton({ onClick, busy = false }: { onClick: () => void; busy?: boolean }) {
+  const dict = useDict();
   return (
     <button
       type="button"
@@ -524,7 +529,7 @@ export function ConnectWalletButton({ onClick, busy = false }: { onClick: () => 
       className="flex items-center gap-2 rounded-md border border-border bg-bg-surface px-3 py-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-blue disabled:cursor-not-allowed disabled:opacity-60"
     >
       {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Wallet className="h-4 w-4" aria-hidden="true" />}
-      {busy ? en.wallets.connecting : en.wallets.connect}
+      {busy ? dict.wallets.connecting : dict.wallets.connect}
     </button>
   );
 }

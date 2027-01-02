@@ -6,11 +6,9 @@ import { Bitcoin, Coins } from "lucide-react";
 import { MotionToggle, useMotionPaused } from "@/components/landing/MotionToggle";
 import { TradingViewTape } from "@/components/landing/TradingViewTape";
 import { Flag } from "@/components/ui/Flag";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 import { MARKETS, MARKET_FEED, displayQuote, marketHref, utcTime, type Market, type MarketFeed } from "@/lib/landing/markets";
 import { TRADINGVIEW_TICKER } from "@/lib/landing/tradingview";
-
-const t = en.landing.ticker;
 
 function MarketIcon({ market }: { market: Market }) {
   if (market.flag) return <Flag country={market.flag} />;
@@ -20,6 +18,7 @@ function MarketIcon({ market }: { market: Market }) {
 
 /** A licensed quote with its source and time. Renders nothing for an incomplete one. */
 function Quote({ feed, slug }: { feed: MarketFeed; slug: string }) {
+  const t = useDict().landing.ticker;
   const quote = displayQuote(feed[slug]);
   if (!quote) return null;
   return (
@@ -60,6 +59,7 @@ function Cards({ feed, copy = false }: { feed: MarketFeed; copy?: boolean }) {
  * all (it scrolls by hand instead).
  */
 function Names({ feed, still, className = "" }: { feed: MarketFeed; still: boolean; className?: string }) {
+  const t = useDict().landing.ticker;
   return (
     <nav
       aria-label={t.ariaLabel}
@@ -95,6 +95,7 @@ function Names({ feed, still, className = "" }: { feed: MarketFeed; still: boole
  * of them has the focus.
  */
 export function IndexTicker({ feed = MARKET_FEED, tape = TRADINGVIEW_TICKER }: { feed?: MarketFeed; tape?: boolean }) {
+  const t = useDict().landing.ticker;
   const paused = useMotionPaused();
   const [ready, setReady] = useState(false);
   const onReady = useCallback(() => setReady(true), []);

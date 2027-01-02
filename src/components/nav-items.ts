@@ -1,5 +1,5 @@
 import { BookOpen, Mail, type LucideIcon } from "lucide-react";
-import { en } from "@/lib/i18n/en";
+import type { Dictionary } from "@/lib/i18n/en";
 
 export type NavChild = {
   label: string;
@@ -16,29 +16,29 @@ export type NavItem = {
   children?: NavChild[];
 };
 
-export const NAV_ITEMS: NavItem[] = [
-  { label: en.nav.trade, href: "/trade" },
+export const navItems = ({ nav }: Dictionary): NavItem[] => [
+  { label: nav.trade, href: "/trade" },
   // Planned, not available: /futures says so.
-  { label: en.nav.futures, href: "/futures" },
-  { label: en.nav.exchange, href: "/exchange" },
-  { label: en.nav.assets, href: "/assets" },
-  { label: en.nav.profile, href: "/profile" },
+  { label: nav.futures, href: "/futures" },
+  { label: nav.exchange, href: "/exchange" },
+  { label: nav.assets, href: "/assets" },
+  { label: nav.profile, href: "/profile" },
   // Cashback is a selling point for issuing companies; it will get its own
   // issuer-facing page, outside the main nav.
   {
-    label: en.nav.about,
+    label: nav.about,
     href: "#",
     children: [
       {
-        label: en.nav.docsLabel,
+        label: nav.docsLabel,
         href: "/docs",
-        description: en.nav.docsDescription,
+        description: nav.docsDescription,
         icon: BookOpen,
       },
       {
-        label: en.nav.contactLabel,
+        label: nav.contactLabel,
         href: "/contact",
-        description: en.nav.contactDescription,
+        description: nav.contactDescription,
         icon: Mail,
       },
     ],

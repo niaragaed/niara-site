@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 export function FaqAccordion() {
+  const dict = useDict();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <div className="divide-y divide-border rounded-lg border border-border bg-bg-surface">
-      {en.docs.faqItems.map((item, index) => {
+      {dict.docs.faqItems.map((item, index) => {
         const isOpen = openIndex === index;
         const buttonId = `faq-button-${index}`;
         const panelId = `faq-panel-${index}`;

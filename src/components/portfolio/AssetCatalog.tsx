@@ -6,7 +6,7 @@ import { Coins, Search } from "lucide-react";
 import { MOCK_ASSETS, type Asset, type AssetClass, type Region } from "@/lib/mock-assets";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Flag } from "@/components/ui/Flag";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 const CLASS_FILTERS: AssetClass[] = ["Stocks", "ETFs", "Commodities", "Crypto", "Stablecoins"];
 const REGION_FILTERS: Region[] = ["BR", "US", "EU", "Global"];
@@ -19,6 +19,7 @@ function AssetFlag({ asset }: { asset: Asset }) {
 }
 
 export function AssetCatalog() {
+  const dict = useDict();
   const { format, formatPlain } = useCurrency();
   const [query, setQuery] = useState("");
   const [classFilter, setClassFilter] = useState<AssetClass | "All">("All");
@@ -44,21 +45,21 @@ export function AssetCatalog() {
             aria-hidden="true"
           />
           <label htmlFor="catalog-search" className="sr-only">
-            {en.assets.catalog.searchLabel}
+            {dict.assets.catalog.searchLabel}
           </label>
           <input
             id="catalog-search"
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={en.assets.catalog.searchPlaceholder}
+            placeholder={dict.assets.catalog.searchPlaceholder}
             className="w-full rounded-md border border-border bg-bg-base py-2 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-accent-blue"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor="catalog-class" className="sr-only">
-            {en.assets.catalog.classFilterLabel}
+            {dict.assets.catalog.classFilterLabel}
           </label>
           <select
             id="catalog-class"
@@ -66,7 +67,7 @@ export function AssetCatalog() {
             onChange={(event) => setClassFilter(event.target.value as AssetClass | "All")}
             className="rounded-md border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-blue"
           >
-            <option value="All">{en.assets.catalog.allClasses}</option>
+            <option value="All">{dict.assets.catalog.allClasses}</option>
             {CLASS_FILTERS.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -74,7 +75,7 @@ export function AssetCatalog() {
             ))}
           </select>
           <label htmlFor="catalog-region" className="sr-only">
-            {en.assets.catalog.regionFilterLabel}
+            {dict.assets.catalog.regionFilterLabel}
           </label>
           <select
             id="catalog-region"
@@ -82,7 +83,7 @@ export function AssetCatalog() {
             onChange={(event) => setRegionFilter(event.target.value as Region | "All")}
             className="rounded-md border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-blue"
           >
-            <option value="All">{en.assets.catalog.allRegions}</option>
+            <option value="All">{dict.assets.catalog.allRegions}</option>
             {REGION_FILTERS.map((r) => (
               <option key={r} value={r}>
                 {r}
@@ -95,7 +96,7 @@ export function AssetCatalog() {
       <div className="rounded-md border border-border bg-bg-surface">
         {filtered.length === 0 ? (
           <p className="p-6 text-center text-sm text-text-muted">
-            {en.assets.catalog.empty}
+            {dict.assets.catalog.empty}
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -103,22 +104,22 @@ export function AssetCatalog() {
               <thead>
                 <tr className="border-b border-border text-left text-[10px] uppercase tracking-wide text-text-muted">
                   <th scope="col" className="px-4 py-2 font-normal">
-                    {en.assets.catalog.asset}
+                    {dict.assets.catalog.asset}
                   </th>
                   <th scope="col" className="px-4 py-2 font-normal">
-                    {en.assets.catalog.assetClass}
+                    {dict.assets.catalog.assetClass}
                   </th>
                   <th scope="col" className="px-4 py-2 text-right font-normal">
-                    {en.assets.catalog.price}
+                    {dict.assets.catalog.price}
                   </th>
                   <th scope="col" className="px-4 py-2 text-right font-normal">
-                    {en.assets.catalog.change24h}
+                    {dict.assets.catalog.change24h}
                   </th>
                   <th scope="col" className="px-4 py-2 text-right font-normal">
-                    {en.assets.catalog.volume24h}
+                    {dict.assets.catalog.volume24h}
                   </th>
                   <th scope="col" className="px-4 py-2 font-normal">
-                    <span className="sr-only">{en.assets.catalog.actions}</span>
+                    <span className="sr-only">{dict.assets.catalog.actions}</span>
                   </th>
                 </tr>
               </thead>
@@ -157,7 +158,7 @@ export function AssetCatalog() {
                           href={`/trade?asset=${asset.symbol}`}
                           className="rounded border border-border px-2 py-1 font-sans text-[11px] text-text-secondary transition-colors hover:border-accent-blue/40 hover:text-text-primary"
                         >
-                          {en.assets.catalog.trade}
+                          {dict.assets.catalog.trade}
                         </Link>
                       </td>
                     </tr>

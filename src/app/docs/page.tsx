@@ -1,53 +1,55 @@
 import type { Metadata } from "next";
 import { DocsNav } from "@/components/about/DocsNav";
 import { FaqAccordion } from "@/components/about/FaqAccordion";
-import { en } from "@/lib/i18n/en";
+import type { Dictionary } from "@/lib/i18n/en";
+import { getDict } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: en.docs.metaTitle,
-  description: en.docs.metaDescription,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = (await getDict()).docs;
+  return { title: t.metaTitle, description: t.metaDescription };
+}
 
-const SECTIONS = [
-  { id: "what-is", label: en.docs.sections.whatIs },
-  { id: "tokenization", label: en.docs.sections.tokenization },
-  { id: "cashback", label: en.docs.sections.cashback },
-  { id: "revenue", label: en.docs.sections.revenue },
-  { id: "technology", label: en.docs.sections.technology },
-  { id: "faq", label: en.docs.sections.faq },
+const sectionsOf = ({ docs }: Dictionary) => [
+  { id: "what-is", label: docs.sections.whatIs },
+  { id: "tokenization", label: docs.sections.tokenization },
+  { id: "cashback", label: docs.sections.cashback },
+  { id: "revenue", label: docs.sections.revenue },
+  { id: "technology", label: docs.sections.technology },
+  { id: "faq", label: docs.sections.faq },
 ];
 
-export default function DocsPage() {
+export default async function DocsPage() {
+  const dict = await getDict();
   return (
     <div className="bg-bg-base">
       <div className="border-b border-border px-6 py-16 text-center">
         <h1 className="font-display text-3xl text-text-primary sm:text-4xl">
-          {en.docs.heading}
+          {dict.docs.heading}
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-sm text-text-secondary sm:text-base">
-          {en.docs.subheading}
+          {dict.docs.subheading}
         </p>
       </div>
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-12 lg:flex-row lg:items-start">
-        <DocsNav sections={SECTIONS} />
+        <DocsNav sections={sectionsOf(dict)} />
 
         <div className="min-w-0 flex-1 space-y-16">
           <section id="what-is" className="scroll-mt-24">
             <h2 className="font-display text-xl text-text-primary sm:text-2xl">
-              {en.docs.sections.whatIs}
+              {dict.docs.sections.whatIs}
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-text-secondary sm:text-base">
-              {en.docs.whatIs}
+              {dict.docs.whatIs}
             </p>
           </section>
 
           <section id="tokenization" className="scroll-mt-24">
             <h2 className="font-display text-xl text-text-primary sm:text-2xl">
-              {en.docs.sections.tokenization}
+              {dict.docs.sections.tokenization}
             </h2>
             <ol className="mt-4 flex max-w-2xl flex-col gap-3">
-              {en.docs.tokenizationSteps.map((step, index) => (
+              {dict.docs.tokenizationSteps.map((step, index) => (
                 <li key={step.title} className="flex gap-3 text-sm sm:text-base">
                   <span className="font-mono text-text-muted">
                     {String(index + 1).padStart(2, "0")}
@@ -65,19 +67,19 @@ export default function DocsPage() {
 
           <section id="cashback" className="scroll-mt-24">
             <h2 className="font-display text-xl text-text-primary sm:text-2xl">
-              {en.docs.sections.cashback}
+              {dict.docs.sections.cashback}
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-text-secondary sm:text-base">
-              {en.docs.cashback}
+              {dict.docs.cashback}
             </p>
           </section>
 
           <section id="revenue" className="scroll-mt-24">
             <h2 className="font-display text-xl text-text-primary sm:text-2xl">
-              {en.docs.sections.revenue}
+              {dict.docs.sections.revenue}
             </h2>
             <ul className="mt-4 max-w-2xl space-y-2 text-sm text-text-secondary sm:text-base">
-              {en.docs.revenueItems.map((item) => (
+              {dict.docs.revenueItems.map((item) => (
                 <li key={item.title}>
                   <span className="font-medium text-text-primary">{item.title}</span>{" "}
                   — {item.text}
@@ -88,23 +90,23 @@ export default function DocsPage() {
 
           <section id="technology" className="scroll-mt-24">
             <h2 className="font-display text-xl text-text-primary sm:text-2xl">
-              {en.docs.sections.technology}
+              {dict.docs.sections.technology}
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-text-secondary sm:text-base">
-              {en.docs.technology}
+              {dict.docs.technology}
             </p>
             <p className="mt-3 max-w-2xl rounded-md border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-text-secondary">
               <span className="font-medium text-warning">
-                {en.docs.technologyNoteLabel}
+                {dict.docs.technologyNoteLabel}
               </span>{" "}
-              {en.docs.technologyNote}
+              {dict.docs.technologyNote}
             </p>
             {/* TODO: link the contract addresses on each network's explorer */}
           </section>
 
           <section id="faq" className="scroll-mt-24">
             <h2 className="font-display text-xl text-text-primary sm:text-2xl">
-              {en.docs.faqTitle}
+              {dict.docs.faqTitle}
             </h2>
             <div className="mt-6 max-w-2xl">
               <FaqAccordion />
@@ -114,7 +116,7 @@ export default function DocsPage() {
       </div>
 
       <div className="border-t border-border px-6 py-6">
-        <p className="mx-auto max-w-6xl text-xs text-text-muted">{en.common.disclaimer}</p>
+        <p className="mx-auto max-w-6xl text-xs text-text-muted">{dict.common.disclaimer}</p>
       </div>
     </div>
   );

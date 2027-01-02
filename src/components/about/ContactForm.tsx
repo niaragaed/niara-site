@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { en } from "@/lib/i18n/en";
-
-const INTEREST_OPTIONS = en.contact.form.interestOptions;
+import { useDict } from "@/context/LanguageContext";
 
 const CONTACT_EMAIL = "niaragaed@gmail.com";
 
@@ -11,16 +9,19 @@ function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
+/** The dictionary key of each message, so it follows the language of the page. */
 type FormErrors = {
-  name?: string;
-  email?: string;
-  message?: string;
+  name?: "nameError";
+  email?: "emailError" | "emailInvalid";
+  message?: "messageError";
 };
 
 export function ContactForm() {
+  const dict = useDict();
+  const interestOptions = dict.contact.form.interestOptions;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [interest, setInterest] = useState<string>(INTEREST_OPTIONS[0]);
+  const [interest, setInterest] = useState(0);
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
 
@@ -28,10 +29,10 @@ export function ContactForm() {
     event.preventDefault();
 
     const nextErrors: FormErrors = {};
-    if (!name.trim()) nextErrors.name = en.contact.form.nameError;
-    if (!email.trim()) nextErrors.email = en.contact.form.emailError;
-    else if (!isValidEmail(email)) nextErrors.email = en.contact.form.emailInvalid;
-    if (!message.trim()) nextErrors.message = en.contact.form.messageError;
+    if (!name.trim()) nextErrors.name = "nameError";
+    if (!email.trim()) nextErrors.email = "emailError";
+    else if (!isValidEmail(email)) nextErrors.email = "emailInvalid";
+    if (!message.trim()) nextErrors.message = "messageError";
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -39,9 +40,9 @@ export function ContactForm() {
     // TODO: integrate with a backend/email service (e.g. Resend, Formspree).
     // For now nothing is actually sent: we open the visitor's email client
     // pre-filled, so the form doesn't pretend to send the message itself.
-    const subject = encodeURIComponent(en.contact.form.subjectPrefix(interest, name));
+    const subject = encodeURIComponent(dict.contact.form.subjectPrefix(interestOptions[interest], name));
     const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nType of inquiry: ${interest}\n\nMessage:\n${message}`,
+      `Name: ${name}\nEmail: ${email}\nType of inquiry: ${interestOptions[interest]}\n\nMessage:\n${message}`,
     );
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   }
@@ -54,7 +55,7 @@ export function ContactForm() {
     >
       <div>
         <label htmlFor="contact-name" className="mb-1 block text-xs text-text-muted">
-          {en.contact.form.nameLabel}
+          {dict.contact.form.nameLabel}
         </label>
         <input
           id="contact-name"
@@ -63,12 +64,12 @@ export function ContactForm() {
           onChange={(event) => setName(event.target.value)}
           className="w-full rounded-md border border-border bg-bg-base px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-blue"
         />
-        {errors.name && <p className="mt-1 text-xs text-negative">{errors.name}</p>}
+        {errors.name && <p className="mt-1 text-xs text-negative">{dict.contact.form[errors.name]}</p>}
       </div>
 
       <div>
         <label htmlFor="contact-email" className="mb-1 block text-xs text-text-muted">
-          {en.contact.form.emailLabel}
+          {dict.contact.form.emailLabel}
         </label>
         <input
           id="contact-email"
@@ -77,21 +78,21 @@ export function ContactForm() {
           onChange={(event) => setEmail(event.target.value)}
           className="w-full rounded-md border border-border bg-bg-base px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-blue"
         />
-        {errors.email && <p className="mt-1 text-xs text-negative">{errors.email}</p>}
+        {errors.email && <p className="mt-1 text-xs text-negative">{dict.contact.form[errors.email]}</p>}
       </div>
 
       <div>
         <label htmlFor="contact-interest" className="mb-1 block text-xs text-text-muted">
-          {en.contact.form.interestLabel}
+          {dict.contact.form.interestLabel}
         </label>
         <select
           id="contact-interest"
           value={interest}
-          onChange={(event) => setInterest(event.target.value)}
+          onChange={(event) => setInterest(Number(event.target.value))}
           className="w-full rounded-md border border-border bg-bg-base px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-blue"
         >
-          {INTEREST_OPTIONS.map((option) => (
-            <option key={option} value={option}>
+          {interestOptions.map((option, index) => (
+            <option key={option} value={index}>
               {option}
             </option>
           ))}
@@ -100,7 +101,7 @@ export function ContactForm() {
 
       <div>
         <label htmlFor="contact-message" className="mb-1 block text-xs text-text-muted">
-          {en.contact.form.messageLabel}
+          {dict.contact.form.messageLabel}
         </label>
         <textarea
           id="contact-message"
@@ -109,18 +110,18 @@ export function ContactForm() {
           onChange={(event) => setMessage(event.target.value)}
           className="w-full rounded-md border border-border bg-bg-base px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-blue"
         />
-        {errors.message && <p className="mt-1 text-xs text-negative">{errors.message}</p>}
+        {errors.message && <p className="mt-1 text-xs text-negative">{dict.contact.form[errors.message]}</p>}
       </div>
 
       <p className="text-[11px] text-text-muted">
-        {en.contact.form.disclaimer(CONTACT_EMAIL)}
+        {dict.contact.form.disclaimer(CONTACT_EMAIL)}
       </p>
 
       <button
         type="submit"
         className="rounded-md bg-gradient-primary px-4 py-2 text-sm font-semibold text-text-primary"
       >
-        {en.contact.form.submit}
+        {dict.contact.form.submit}
       </button>
     </form>
   );

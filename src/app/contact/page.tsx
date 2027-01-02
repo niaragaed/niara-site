@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
 import { Mail } from "lucide-react";
 import { ContactForm } from "@/components/about/ContactForm";
-import { en } from "@/lib/i18n/en";
+import { getDict } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: en.contact.metaTitle,
-  description: en.contact.metaDescription,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = (await getDict()).contact;
+  return { title: t.metaTitle, description: t.metaDescription };
+}
 
 const CONTACT_EMAIL = "niaragaed@gmail.com";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const dict = await getDict();
   return (
     <div className="bg-bg-base px-6 py-16">
       <div className="mx-auto w-full max-w-4xl">
         <h1 className="font-display text-3xl text-text-primary sm:text-4xl">
-          {en.contact.heading}
+          {dict.contact.heading}
         </h1>
         <p className="mt-3 max-w-xl text-sm text-text-secondary sm:text-base">
-          {en.contact.subheading}
+          {dict.contact.subheading}
         </p>
 
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
@@ -27,7 +28,7 @@ export default function ContactPage() {
           <div className="flex flex-col gap-6">
             <div className="rounded-lg border border-border bg-bg-surface p-6">
               <h2 className="text-sm font-semibold text-text-primary">
-                {en.contact.directTitle}
+                {dict.contact.directTitle}
               </h2>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}

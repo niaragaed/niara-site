@@ -1,5 +1,5 @@
 import { convertCurrency, type ExchangeCurrency } from "@/lib/rates";
-import { en } from "@/lib/i18n/en";
+import { getDict } from "@/lib/i18n/server";
 
 type Pair = { base: ExchangeCurrency; quote: ExchangeCurrency };
 
@@ -33,15 +33,16 @@ function formatRate(value: number): string {
   });
 }
 
-export function RateGrid() {
+export async function RateGrid() {
+  const dict = await getDict();
   return (
     <div className="rounded-lg border border-border bg-bg-surface">
       <div className="border-b border-border px-4 py-3">
         <h2 className="text-sm font-semibold text-text-primary">
-          {en.exchange.rateGrid.title}
+          {dict.exchange.rateGrid.title}
         </h2>
         <p className="mt-0.5 text-[11px] text-text-muted">
-          {en.exchange.rateGrid.subtitle}
+          {dict.exchange.rateGrid.subtitle}
         </p>
       </div>
 

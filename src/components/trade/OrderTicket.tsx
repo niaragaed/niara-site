@@ -43,7 +43,8 @@ import {
   type TimeInForce,
 } from "@/lib/exchange/intents";
 import { formatUnitsExact, parseUnitsExact, unixNow } from "@/lib/exchange/units";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
+import type { Dictionary, Message } from "@/lib/i18n/en";
 import { useTrade } from "./TradeContext";
 import { isUserRejection, useChainActions } from "./useChainActions";
 
@@ -80,13 +81,13 @@ type Phase =
       filledLots: string;
       cancelledLots: string;
     }
-  | { step: "error"; message: string; approvalTx: string | null };
+  | { step: "error"; message: Message; approvalTx: string | null };
 
-export function engineErrorMessage(e: unknown): string {
-  const t = en.trade.errors;
+export function engineErrorMessage(e: unknown, { trade }: Dictionary): string {
+  const t = trade.errors;
   if (e instanceof EngineError) {
     if (e.code === "unreachable") return t.unreachable(ENGINE_URL ?? "—");
-    if (e.code === "not_configured") return en.trade.ticket.engineNotConfigured;
+    if (e.code === "not_configured") return trade.ticket.engineNotConfigured;
     const known = t.codes[e.code];
     return known ? `${known}${e.detail ? ` (${e.detail})` : ""}` : `${e.code}${e.detail ? `: ${e.detail}` : ""}`;
   }
@@ -97,8 +98,8 @@ export function engineErrorMessage(e: unknown): string {
 }
 
 /** Why ordering is disabled on this chain, in the order that matters most. */
-export function blockerMessage(blockers: readonly string[]): string | null {
-  const t = en.trade.ticket.blocked;
+export function blockerMessage(blockers: readonly string[], { trade }: Dictionary): string | null {
+  const t = trade.ticket.blocked;
   for (const b of ["engine_not_configured", "engine_unreachable", "orders_not_accepted", "settlement_disabled", "config_mismatch", "paused"]) {
     if (blockers.includes(b)) return t[b] ?? null;
   }
@@ -106,7 +107,8 @@ export function blockerMessage(blockers: readonly string[]): string | null {
 }
 
 export function OrderTicket() {
-  const t = en.trade.ticket;
+  const dict = useDict();
+  const t = dict.trade.ticket;
   const trade = useTrade();
   const {
     chain,
@@ -135,7 +137,8 @@ export function OrderTicket() {
   const [visibleText, setVisibleText] = useState("");
   const [expirySecs, setExpirySecs] = useState(86400);
   const [phase, setPhase] = useState<Phase>({ step: "form" });
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<Message | null>(null);
+  const fail = (message: Message) => setFormError(() => message);
   // Resolves the pause before the approval opens the wallet (true = continue).
   const explainResolve = useRef<((proceed: boolean) => void) | null>(null);
   useEffect(() => () => explainResolve.current?.(false), []);
@@ -184,14 +187,14 @@ export function OrderTicket() {
     isIceberg && parsed?.lots && parsed.price && chainInfo
       ? checkVisibleLots({ visibleLots, lots: parsed.lots, limitPrice: parsed.price, minOrderNotional: chainInfo.minOrderNotional })
       : null;
-  const visibleMessage = (problem: NonNullable<typeof visibleProblem>) =>
+  const visibleMessage = (problem: NonNullable<typeof visibleProblem>, { iceberg }: Dictionary["trade"]["ticket"]) =>
     problem === "invalid"
-      ? t.iceberg.invalidVisible
+      ? iceberg.invalidVisible
       : problem === "not_below"
-        ? t.iceberg.visibleNotBelow
-        : t.iceberg.visibleBelowMin(formatUnitsExact(chainInfo?.minOrderNotional ?? BigInt(0), usdtDecimals ?? 0, true));
+        ? iceberg.visibleNotBelow
+        : iceberg.visibleBelowMin(formatUnitsExact(chainInfo?.minOrderNotional ?? BigInt(0), usdtDecimals ?? 0, true));
   // Shown once the user has typed a visible quantity (an empty field is not an error yet).
-  const visibleHint = visibleProblem && visibleText.trim() !== "" ? visibleMessage(visibleProblem) : null;
+  const visibleHint = visibleProblem && visibleText.trim() !== "" ? visibleMessage(visibleProblem, t) : null;
 
   // What `settle` can debit for THIS order (spec §3.5): the seller's asset, the
   // buyer's maximum payment in USDT.
@@ -221,7 +224,7 @@ export function OrderTicket() {
     phase.step === "approve" ||
     phase.step === "confirming" ||
     phase.step === "submit";
-  const blocked = blockerMessage(blockers);
+  const blocked = blockerMessage(blockers, dict);
 
   const canOrder =
     config.ready &&
@@ -238,13 +241,13 @@ export function OrderTicket() {
   async function place() {
     setFormError(null);
     if (!canOrder || !listing || !wallet || !config.ready || !chainInfo || usdtDecimals === undefined) return;
-    if (!parsed?.lots) return setFormError(t.invalidLots);
-    if (isMarket && slippageBps === null) return setFormError(t.market.invalidSlippage);
-    if (isMarket && marketUnavailable) return setFormError(t.market.emptySide(side));
+    if (!parsed?.lots) return fail((d) => d.trade.ticket.invalidLots);
+    if (isMarket && slippageBps === null) return fail((d) => d.trade.ticket.market.invalidSlippage);
+    if (isMarket && marketUnavailable) return fail((d) => d.trade.ticket.market.emptySide(side));
     if (!parsed.price || parsed.price <= BigInt(0) || !parsed.quantity || !parsed.notional) {
-      return setFormError(t.invalidPrice(usdtDecimals));
+      return fail((d) => d.trade.ticket.invalidPrice(usdtDecimals));
     }
-    if (parsed.notional < chainInfo.minOrderNotional) return setFormError(t.belowMin);
+    if (parsed.notional < chainInfo.minOrderNotional) return fail((d) => d.trade.ticket.belowMin);
     if (isIceberg) {
       const problem = checkVisibleLots({
         visibleLots,
@@ -252,7 +255,7 @@ export function OrderTicket() {
         limitPrice: parsed.price,
         minOrderNotional: chainInfo.minOrderNotional,
       });
-      if (problem) return setFormError(visibleMessage(problem));
+      if (problem) return fail((d) => visibleMessage(problem, d.trade.ticket));
     }
 
     // Market: re-read the book and require the cap shown to be the cap signed.
@@ -261,12 +264,12 @@ export function OrderTicket() {
       try {
         const b = (await book.refetch({ throwOnError: true })).data;
         const best = (side === "buy" ? b?.asks : b?.bids)?.[0]?.price ?? null;
-        if (best === null) return setFormError(t.market.emptySide(side));
+        if (best === null) return fail((d) => d.trade.ticket.market.emptySide(side));
         fresh = marketOrderLimitPrice(side, best, slippageBps as number);
       } catch {
-        return setFormError(t.market.bookError);
+        return fail((d) => d.trade.ticket.market.bookError);
       }
-      if (fresh !== parsed.price) return setFormError(t.market.capMoved(formatUnitsExact(fresh, usdtDecimals, true)));
+      if (fresh !== parsed.price) return fail((d) => d.trade.ticket.market.capMoved(formatUnitsExact(fresh, usdtDecimals, true)));
     }
     const timeInForce: TimeInForce = isMarket ? "IOC" : "GTC";
 
@@ -291,7 +294,7 @@ export function OrderTicket() {
         expiresAt: unixNow() + (isMarket ? Math.min(MARKET_VALIDITY_SECS, maxValidity) : expirySecs),
       });
     } catch (e) {
-      return setFormError(e instanceof IntentError && e.code === "amount_overflow" ? t.overflow : engineErrorMessage(e));
+      return fail((d) => (e instanceof IntentError && e.code === "amount_overflow" ? d.trade.ticket.overflow : engineErrorMessage(e, d)));
     }
     const needNow = need!;
 
@@ -301,7 +304,7 @@ export function OrderTicket() {
     let cov;
     try {
       const all = await fetchAllPages((before) => fetchWalletOrders(chain, wallet, before, 100), 20);
-      if (!all.complete) return setFormError(t.tooManyOrders);
+      if (!all.complete) return fail((d) => d.trade.ticket.tooManyOrders);
       const req = requiredApproval({
         chain,
         token: needNow.token,
@@ -311,13 +314,13 @@ export function OrderTicket() {
         now: unixNow(),
       });
       // An open iceberg whose hidden remainder is unknown here: any total would under-cover it.
-      if (req.unknownCount > 0) return setFormError(t.icebergTotalUnknown);
+      if (req.unknownCount > 0) return fail((d) => d.trade.ticket.icebergTotalUnknown);
       total = req.total;
       cov = await actions.readCoverage(wallet, needNow.token);
     } catch (e) {
-      return setFormError(e instanceof EngineError ? engineErrorMessage(e) : en.trade.errors.chainRead);
+      return fail((d) => (e instanceof EngineError ? engineErrorMessage(e, d) : d.trade.errors.chainRead));
     }
-    if (cov.balance < needNow.amount) return setFormError(t.insufficientBalance);
+    if (cov.balance < needNow.amount) return fail((d) => d.trade.ticket.insufficientBalance);
 
     let approvalTx: string | null = null;
     try {
@@ -340,7 +343,7 @@ export function OrderTicket() {
         });
         explainResolve.current = null;
         if (!proceed) {
-          setPhase({ step: "error", message: t.approvalCancelled, approvalTx: null });
+          setPhase({ step: "error", message: (d) => d.trade.ticket.approvalCancelled, approvalTx: null });
           return;
         }
         setPhase({ step: "approve" });
@@ -378,7 +381,7 @@ export function OrderTicket() {
       void refreshWallet();
     } catch (e) {
       const tx = approvalTx ?? ((e as { tx?: string })?.tx ?? (e as { signature?: string })?.signature ?? null);
-      setPhase({ step: "error", message: isUserRejection(e) ? t.rejected : engineErrorMessage(e), approvalTx: tx });
+      setPhase({ step: "error", message: (d) => (isUserRejection(e) ? d.trade.ticket.rejected : engineErrorMessage(e, d)), approvalTx: tx });
     }
   }
 
@@ -456,7 +459,7 @@ export function OrderTicket() {
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t.accepted}
           </span>
           <span className="text-xs text-text-secondary">
-            {t.acceptedStatus(en.trade.session.orderStatus[phase.status] ?? phase.status, phase.matches)}
+            {t.acceptedStatus(dict.trade.session.orderStatus[phase.status] ?? phase.status, phase.matches)}
           </span>
           {phase.iceberg && (
             <span className="text-xs text-text-secondary">{t.iceberg.accepted(phase.iceberg.visibleLots, phase.iceberg.totalLots)}</span>
@@ -477,14 +480,14 @@ export function OrderTicket() {
           <span className="flex items-center gap-2">
             <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" /> {t.failed}
           </span>
-          <span className="text-xs text-text-secondary">{phase.message}</span>
+          <span className="text-xs text-text-secondary">{phase.message(dict)}</span>
           {approvalLink(phase.approvalTx)}
           <button
             type="button"
             onClick={() => setPhase({ step: "form" })}
             className="w-fit text-xs text-accent-blue underline underline-offset-2"
           >
-            {en.web3.approve.tryAgain}
+            {dict.web3.approve.tryAgain}
           </button>
         </div>
       ) : (
@@ -700,7 +703,7 @@ export function OrderTicket() {
                   )}
                 </>
               ) : coverage.error ? (
-                <p className="mt-1 text-negative">{en.trade.errors.chainRead}</p>
+                <p className="mt-1 text-negative">{dict.trade.errors.chainRead}</p>
               ) : !ordersComplete ? (
                 <p className="mt-1 text-negative">{t.tooManyOrders}</p>
               ) : (
@@ -752,7 +755,7 @@ export function OrderTicket() {
             </p>
           )}
           {"approvalTx" in phase && approvalLink(phase.approvalTx)}
-          {formError && <p className="mt-3 text-xs text-negative">{formError}</p>}
+          {formError && <p className="mt-3 text-xs text-negative">{formError(dict)}</p>}
           {blocked && <p className="mt-3 text-xs text-warning">{blocked}</p>}
           {!wallet && config.ready && <p className="mt-3 text-xs text-text-muted">{t.connectFirst}</p>}
 
@@ -787,7 +790,7 @@ function IcebergFields({
   /** Why the visible quantity cannot be signed, once typed. */
   hint: string | null;
 }) {
-  const t = en.trade.ticket.iceberg;
+  const t = useDict().trade.ticket.iceberg;
   return (
     <div className="rounded-md border border-border bg-bg-elevated p-3">
       <label htmlFor="ticket-iceberg" className="flex cursor-pointer items-start gap-2 text-xs">
@@ -858,7 +861,7 @@ function MarketFields({
   depthLots: string | null;
   unavailable: boolean;
 }) {
-  const t = en.trade.ticket.market;
+  const t = useDict().trade.ticket.market;
   return (
     <>
       <div>

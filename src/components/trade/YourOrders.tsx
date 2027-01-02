@@ -18,7 +18,8 @@ import { cancelOrder, fetchOrder, type MatchHistory, type StoredOrder, type Wall
 import { coversOrderFills, summarizeFills } from "@/lib/exchange/fills";
 import { isIcebergOrder } from "@/lib/exchange/iceberg";
 import { formatUnitsExact, unixNow } from "@/lib/exchange/units";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
+import type { Message } from "@/lib/i18n/en";
 import { registerRecordUrl } from "@/lib/site-links";
 import { engineErrorMessage } from "./OrderTicket";
 import { RegisterRecordLink } from "./RegisterRecordLink";
@@ -30,7 +31,7 @@ const lots = (qty: string, lotSize: string) => (BigInt(qty) / BigInt(lotSize)).t
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 function SettlementLine({ m }: { m: MatchHistory | WalletMatch }) {
-  const t = en.trade.session;
+  const t = useDict().trade.session;
   const { config } = useTrade();
   const tx = m.settlement?.txHash ?? null;
   const settled = m.status === "settled" && tx;
@@ -56,14 +57,15 @@ function SettlementLine({ m }: { m: MatchHistory | WalletMatch }) {
 }
 
 function OrderMatches({ orderId, usdtDecimals, ioc }: { orderId: string; usdtDecimals: number; ioc: boolean }) {
-  const t = en.trade.session;
+  const dict = useDict();
+  const t = dict.trade.session;
   const detail = useQuery({
     queryKey: ["exchange", "order", orderId],
     queryFn: () => fetchOrder(orderId),
     refetchInterval: (q) =>
       q.state.data?.matches.some((m) => m.status === "pending" || m.status === "settling") ? 5_000 : false,
   });
-  if (detail.error) return <p className="text-negative">{engineErrorMessage(detail.error)}</p>;
+  if (detail.error) return <p className="text-negative">{engineErrorMessage(detail.error, dict)}</p>;
   if (!detail.data) return <p className="text-text-muted">{t.loading}</p>;
   if (detail.data.matches.length === 0) return <p className="text-text-muted">{ioc ? t.noMatchesIoc : t.noMatches}</p>;
   return (
@@ -87,7 +89,7 @@ function OrderMatches({ orderId, usdtDecimals, ioc }: { orderId: string; usdtDec
  * Never computed from the signed limit (a cap for market orders).
  */
 function OrderFills({ order, usdtDecimals }: { order: StoredOrder; usdtDecimals: number }) {
-  const t = en.trade.session;
+  const t = useDict().trade.session;
   const { matches } = useTrade();
   const listed = matches?.filter((m) => m.orderId === order.id) ?? [];
   const hasFills = BigInt(order.filledQuantity) > BigInt(0);
@@ -112,11 +114,12 @@ function OrderFills({ order, usdtDecimals }: { order: StoredOrder; usdtDecimals:
 }
 
 function OrderRow({ order }: { order: StoredOrder }) {
-  const t = en.trade.session;
+  const dict = useDict();
+  const t = dict.trade.session;
   const { config, terms, listings, refreshWallet } = useTrade();
   const actions = useChainActions(config);
   const [open, setOpen] = useState(false);
-  const [cancel, setCancel] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
+  const [cancel, setCancel] = useState<{ busy: boolean; error: Message | null }>({ busy: false, error: null });
   const [now] = useState(() => unixNow());
   const usdtDecimals = terms?.usdt.decimals ?? 0;
   const symbol = listings?.find((l) => l.asset === order.asset)?.symbol ?? short(order.asset);
@@ -136,7 +139,7 @@ function OrderRow({ order }: { order: StoredOrder }) {
       setCancel({ busy: false, error: null });
       await refreshWallet();
     } catch (e) {
-      setCancel({ busy: false, error: isUserRejection(e) ? en.trade.ticket.rejected : engineErrorMessage(e) });
+      setCancel({ busy: false, error: (d) => (isUserRejection(e) ? d.trade.ticket.rejected : engineErrorMessage(e, d)) });
     }
   }
 
@@ -151,7 +154,7 @@ function OrderRow({ order }: { order: StoredOrder }) {
         >
           {open ? <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}
           <span className={`font-semibold ${order.side === "buy" ? "text-positive" : "text-negative"}`}>
-            {order.side === "buy" ? en.trade.ticket.buy : en.trade.ticket.sell}
+            {order.side === "buy" ? dict.trade.ticket.buy : dict.trade.ticket.sell}
           </span>
           <span className="ml-1 text-text-primary">{symbol}</span>
         </button>
@@ -221,13 +224,14 @@ function OrderRow({ order }: { order: StoredOrder }) {
           <p className="text-[11px] text-text-muted">{t.cancelNote}</p>
         </div>
       )}
-      {cancel.error && <p className="mt-1 text-negative">{cancel.error}</p>}
+      {cancel.error && <p className="mt-1 text-negative">{cancel.error(dict)}</p>}
     </li>
   );
 }
 
 function SettlementRow({ m }: { m: WalletMatch }) {
-  const t = en.trade.session;
+  const dict = useDict();
+  const t = dict.trade.session;
   const { terms, listings } = useTrade();
   const usdtDecimals = terms?.usdt.decimals ?? 0;
   const symbol = listings?.find((l) => l.asset === m.asset)?.symbol ?? short(m.asset);
@@ -236,7 +240,7 @@ function SettlementRow({ m }: { m: WalletMatch }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span>
           <span className={`font-semibold ${m.side === "buy" ? "text-positive" : "text-negative"}`}>
-            {m.side === "buy" ? en.trade.ticket.buy : en.trade.ticket.sell}
+            {m.side === "buy" ? dict.trade.ticket.buy : dict.trade.ticket.sell}
           </span>{" "}
           <span className="text-text-primary">{symbol}</span> <span className="text-text-muted">({t.role[m.role]})</span>
         </span>
@@ -251,7 +255,8 @@ function SettlementRow({ m }: { m: WalletMatch }) {
 }
 
 export function YourOrders() {
-  const t = en.trade.session;
+  const dict = useDict();
+  const t = dict.trade.session;
   const { wallet, orders, ordersError, ordersComplete, matches, matchesError } = useTrade();
   const [tab, setTab] = useState<"orders" | "settlements">("orders");
 
@@ -284,7 +289,7 @@ export function YourOrders() {
           <p className="text-xs text-text-muted">{t.connect}</p>
         ) : tab === "orders" ? (
           ordersError ? (
-            <p className="text-xs text-negative">{engineErrorMessage(ordersError)}</p>
+            <p className="text-xs text-negative">{engineErrorMessage(ordersError, dict)}</p>
           ) : !orders ? (
             <p className="text-xs text-text-muted">{t.loading}</p>
           ) : orders.length === 0 ? (
@@ -300,7 +305,7 @@ export function YourOrders() {
             </>
           )
         ) : matchesError ? (
-          <p className="text-xs text-negative">{engineErrorMessage(matchesError)}</p>
+          <p className="text-xs text-negative">{engineErrorMessage(matchesError, dict)}</p>
         ) : !matches ? (
           <p className="text-xs text-text-muted">{t.loading}</p>
         ) : matches.length === 0 ? (

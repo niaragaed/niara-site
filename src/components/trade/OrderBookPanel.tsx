@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchBook, type BookLevel } from "@/lib/exchange/market-data";
 import { formatUnitsExact } from "@/lib/exchange/units";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 import { marketDataMessage } from "./ListingsPanel";
 import { useTrade } from "./TradeContext";
 
@@ -22,7 +22,7 @@ function Levels({
   lotSize: bigint;
   usdtDecimals: number;
 }) {
-  const t = en.trade.book;
+  const t = useDict().trade.book;
   if (levels.length === 0) {
     return <p className="px-3 py-2 text-xs text-text-muted">{t.emptySide}</p>;
   }
@@ -58,7 +58,8 @@ function Levels({
 }
 
 export function OrderBookPanel() {
-  const t = en.trade.book;
+  const dict = useDict();
+  const t = dict.trade.book;
   const { chain, listing, terms } = useTrade();
 
   const book = useQuery({
@@ -90,7 +91,7 @@ export function OrderBookPanel() {
       <p className="px-3 pt-2 text-[11px] text-text-muted">{t.source}</p>
 
       {!listing ? null : book.error ? (
-        <p className="px-3 py-4 text-xs text-negative">{marketDataMessage(book.error)}</p>
+        <p className="px-3 py-4 text-xs text-negative">{marketDataMessage(book.error, dict)}</p>
       ) : !data || usdtDecimals === undefined ? (
         <p className="px-3 py-4 text-xs text-text-muted">{t.loading}</p>
       ) : (

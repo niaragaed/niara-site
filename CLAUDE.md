@@ -105,7 +105,7 @@ regulatory risk.
 
 - **Never** persist CPF, date of birth or address in `localStorage`. That data
   lives only in React state.
-- Allowed to persist: currency preference, theme, investor profile result
+- Allowed to persist: currency preference, interface language (the `niara_ui_lang` cookie), theme, investor profile result
   (category), and the totals of this browser's iceberg orders (order id → quantity,
   order data only: `src/lib/exchange/iceberg.ts`; the engine's public reads hide them).
 - Never commit `.env`, API keys or private keys. The repository is **public**.
@@ -158,21 +158,21 @@ We adapt the **structure** of external references, never their look or copy.
 - **English is the standard for everything in this repo:** identifiers,
   comments, docs, commit messages and PR descriptions. This applies to all
   Niara repositories.
-- The site's interface language is **English** (`<html lang="en">` in the root
-  layout). All interface copy is centralized in `src/lib/i18n/en.ts` (a typed
-  dictionary by area: `nav`, `home`, `trade`, `exchange`, `assets`, `profile`,
-  `docs`, `contact`, `pilot`, `common`, etc.). Components import `{ en }` from
-  that file; don't hardcode interface strings in JSX. Structured mock data (e.g.
-  `mock-assets.ts`, `investor-profile.ts`) is also in English but lives in its
-  own `lib/` files, not in the dictionary.
-- The landing page (`/`) is the first bilingual copy: `landing.en.ts` and `landing.pt.ts`
-  share the type in `landing.types.ts`, so a key can't be missing in one of them. The site
-  renders the English one, as `en.landing`. Change both together.
+- The interface is in **English and Portuguese**. English is the default and always what a first visit
+  gets: never read `Accept-Language` or `navigator.language`. The EN / PT switch writes the cookie
+  `niara_ui_lang` (`src/lib/i18n/languages.ts`, the only list of languages); anything but a known
+  language in it counts as English. The name `niara_lang` belongs to Niara Wallet: never use it here.
+- The server renders the chosen language, with the right `<html lang>`. Copy comes from
+  `useDict()` in client components and `await getDict()` in server ones; never import `en` or `pt`
+  in a component, never read copy at module level, and never keep a translated text in state (keep
+  the key, or a `Message`), or it stays in the old language after a switch.
+- All copy is in `src/lib/i18n/en.ts` and `pt.ts` (a typed dictionary by area: `nav`, `home`, `trade`,
+  `exchange`, `assets`, `profile`, `docs`, `contact`, `pilot`, `common`, etc.); the landing's is in
+  `landing.en.ts` and `landing.pt.ts`. A missing key does not compile. Change both languages together;
+  don't hardcode interface strings in JSX.
 - Formatting (locale) is independent of language: BRL stays in pt-BR
   (R$ 1.234,56) and USD in en-US ($1,234.56) through `CurrencyContext`;
   changing the interface language doesn't change that. Dates use the en-US format.
-- TODO: add `src/lib/i18n/pt.ts` and a language switcher when there is demand
-  for a bilingual site.
 
 ## No AI attribution (hard rule)
 
@@ -234,7 +234,7 @@ src/
     web3/              wallets (wagmi, Solana Wallet Standard), testnet banner
     ui/                shared (e.g. Flag.tsx)
   lib/
-    i18n/              copy dictionary (en.ts) and the landing's (landing.*.ts)
+    i18n/              languages and cookie, copy dictionaries (en.ts, pt.ts) and the landing's (landing.*.ts)
     landing/           ticker markets and feed slot, AI entries
     globe/             country dots (generated) and the country → level input
     web3/              wagmi config, ABIs, token list
@@ -329,8 +329,7 @@ Git identity for this repository: `Niara <niaragaed@gmail.com>` (local, not `--g
 
 ## Known open items
 
-- Internationalization: the site is in English (default language). `pt.ts` and
-  a language switcher wait for bilingual demand (see "Language").
+- The full language selector (more languages than EN and PT) comes later.
 - `/profile`: done (personal data, investor profile/suitability and wallet). It
   won't get security or preferences sections.
 - Landing: no market feed is licensed (the ticker's only numbers are TradingView's widget, which needs their written agreement before mainnet), no AI entry has a URL, and

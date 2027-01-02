@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarClock } from "lucide-react";
-import { en } from "@/lib/i18n/en";
+import { getDict } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: en.futures.metaTitle,
-  description: en.futures.metaDescription,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = (await getDict()).futures;
+  return { title: t.metaTitle, description: t.metaDescription };
+}
 
 // Futures do not exist on Niara. This page says so plainly: no trading UI, no
 // prices, no charts, nothing that could look live.
-export default function FuturesPage() {
-  const t = en.futures;
+export default async function FuturesPage() {
+  const t = (await getDict()).futures;
   return (
     <div className="bg-bg-base">
       <div className="mx-auto flex max-w-2xl flex-col items-start gap-6 px-6 py-20">

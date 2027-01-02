@@ -1,6 +1,5 @@
 // Copy of the landing page (/). The English and Portuguese dictionaries share this
-// type, so neither can miss a key. The site renders English (`en.landing`); there is no
-// language switch yet.
+// type, so neither can miss a key. Each is the `landing` of its language's dictionary.
 
 /** One product: a heading, a short explanation, up to three facts and the text of its link. */
 export interface LandingSection {

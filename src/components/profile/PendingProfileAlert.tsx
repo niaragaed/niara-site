@@ -2,9 +2,10 @@
 
 import { AlertTriangle } from "lucide-react";
 import { useInvestorProfile } from "@/context/InvestorProfileContext";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 export function PendingProfileAlert() {
+  const dict = useDict();
   const { result, hydrated } = useInvestorProfile();
   if (!hydrated || result) return null;
 
@@ -14,15 +15,15 @@ export function PendingProfileAlert() {
         <div className="flex items-center gap-2 text-sm text-text-primary">
           <AlertTriangle className="h-4 w-4 shrink-0 text-negative" aria-hidden="true" />
           <span>
-            <span className="font-semibold">{en.profile.pendingAlert.title}</span>{" "}
-            {en.profile.pendingAlert.suffix}
+            <span className="font-semibold">{dict.profile.pendingAlert.title}</span>{" "}
+            {dict.profile.pendingAlert.suffix}
           </span>
         </div>
         <a
           href="#investor-profile"
           className="shrink-0 rounded-md border border-negative/40 px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-negative/20"
         >
-          {en.profile.pendingAlert.cta}
+          {dict.profile.pendingAlert.cta}
         </a>
       </div>
     </div>

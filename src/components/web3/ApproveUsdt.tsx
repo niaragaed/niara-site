@@ -14,7 +14,7 @@ import { formatUnits, InsufficientFundsError, parseUnits, UserRejectedRequestErr
 import type { Address } from "viem";
 import { erc20Abi } from "@/lib/web3/abis/erc20";
 import { ERC20_TOKENS } from "@/lib/web3/tokens";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 // Addresses confirmed with the user for Step 2 of the pilot. They don't
 // appear in any other doc in the repo; they are specific to this approve flow.
@@ -24,6 +24,9 @@ const MOCK_USDT_ADDRESS =
   (() => {
     throw new Error("MockUSDT not found in ERC20_TOKENS");
   })();
+
+/** Keys of `web3.approve`, so the message follows the language of the page. */
+type ErrorKey = "loadingTokenData" | "errorEmpty" | "errorInvalid" | "errorTooManyDecimals" | "errorZero" | "errorExceedsBalance";
 
 type Phase =
   | "form"
@@ -67,7 +70,8 @@ function isInsufficientFunds(error: unknown) {
 }
 
 export function ApproveUsdt() {
-  const t = en.web3.approve;
+  const dict = useDict();
+  const t = dict.web3.approve;
   const connection = useConnection();
   const { mutate: switchChain, isPending: isSwitching } = useSwitchChain();
 
@@ -76,7 +80,7 @@ export function ApproveUsdt() {
   const address = connection.address;
 
   const [amountInput, setAmountInput] = useState("");
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<ErrorKey | null>(null);
 
   const decimalsRead = useReadContract({
     address: MOCK_USDT_ADDRESS,
@@ -132,17 +136,17 @@ export function ApproveUsdt() {
     setFormError(null);
 
     if (!tokenDataReady || decimals === undefined || balance === undefined) {
-      setFormError(t.loadingTokenData);
+      setFormError("loadingTokenData");
       return;
     }
 
     const trimmed = amountInput.trim();
     if (trimmed === "") {
-      setFormError(t.errorEmpty);
+      setFormError("errorEmpty");
       return;
     }
     if (!/^\d+(\.\d+)?$/.test(trimmed)) {
-      setFormError(t.errorInvalid);
+      setFormError("errorInvalid");
       return;
     }
 
@@ -150,16 +154,16 @@ export function ApproveUsdt() {
     try {
       parsedAmount = parseUnits(trimmed, decimals);
     } catch {
-      setFormError(t.errorTooManyDecimals);
+      setFormError("errorTooManyDecimals");
       return;
     }
 
     if (parsedAmount <= BigInt(0)) {
-      setFormError(t.errorZero);
+      setFormError("errorZero");
       return;
     }
     if (parsedAmount > balance) {
-      setFormError(t.errorExceedsBalance);
+      setFormError("errorExceedsBalance");
       return;
     }
 
@@ -226,7 +230,7 @@ export function ApproveUsdt() {
             className="flex w-fit items-center gap-2 rounded-md border border-border bg-bg-elevated px-3 py-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSwitching && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            <span>{isSwitching ? en.pilot.switching : en.pilot.switchNetwork}</span>
+            <span>{isSwitching ? dict.pilot.switching : dict.pilot.switchNetwork}</span>
           </button>
         </div>
       ) : (
@@ -279,7 +283,7 @@ export function ApproveUsdt() {
                   disabled={isSigning || !tokenDataReady}
                   className="w-full rounded-md border border-border bg-bg-elevated px-3 py-1.5 font-mono text-sm tabular-nums text-text-primary placeholder:text-text-muted focus:border-accent-blue focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                 />
-                {formError && <p className="mt-1 text-xs text-negative">{formError}</p>}
+                {formError && <p className="mt-1 text-xs text-negative">{t[formError]}</p>}
                 {!tokenDataReady && !formError && (
                   <p className="mt-1 text-xs text-text-muted">{t.loadingTokenData}</p>
                 )}

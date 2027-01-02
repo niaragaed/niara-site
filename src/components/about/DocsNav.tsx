@@ -1,14 +1,15 @@
-import { en } from "@/lib/i18n/en";
+import { getDict } from "@/lib/i18n/server";
 
 type DocsSection = {
   id: string;
   label: string;
 };
 
-export function DocsNav({ sections }: { sections: DocsSection[] }) {
+export async function DocsNav({ sections }: { sections: DocsSection[] }) {
+  const dict = await getDict();
   return (
     <nav
-      aria-label={en.docs.navAriaLabel}
+      aria-label={dict.docs.navAriaLabel}
       className="hidden shrink-0 lg:sticky lg:top-24 lg:block lg:w-56"
     >
       <ul className="flex flex-col gap-1">

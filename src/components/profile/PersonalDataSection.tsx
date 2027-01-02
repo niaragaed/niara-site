@@ -7,7 +7,8 @@ import { CountrySelect } from "./CountrySelect";
 import { Flag } from "@/components/ui/Flag";
 import { useInvestorProfile } from "@/context/InvestorProfileContext";
 import { INVESTOR_CATEGORY_LABELS } from "@/lib/investor-profile";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
+import type { Dictionary } from "@/lib/i18n/en";
 import { getCountryConfig, getCountryName } from "@/lib/countries";
 import {
   dateFormatPlaceholder,
@@ -33,7 +34,9 @@ type FormData = {
   estado: string;
 };
 
-type FormErrors = Partial<Record<keyof FormData, string>>;
+type Copy = Dictionary["profile"]["personalData"];
+/** The message of each wrong field, in whatever language the page is when it is shown. */
+type FormErrors = Partial<Record<keyof FormData, (t: Copy) => string>>;
 
 const EMPTY_FORM: FormData = {
   pais: "",
@@ -51,48 +54,36 @@ const EMPTY_FORM: FormData = {
   estado: "",
 };
 
-function getDocumentText(countryCode: string): { label: string; placeholder: string } {
-  return en.profile.personalData.documents[countryCode] ?? en.profile.personalData.genericDocument;
-}
-
-function getPostalLabel(countryCode: string): string {
-  return en.profile.personalData.postalLabels[countryCode] ?? en.profile.personalData.postalLabelDefault;
-}
-
-function getRegionLabel(countryCode: string): string {
-  return countryCode === "BR"
-    ? en.profile.personalData.regionLabelBR
-    : en.profile.personalData.regionLabelDefault;
-}
+const getDocumentText = (t: Copy, countryCode: string) => t.documents[countryCode] ?? t.genericDocument;
+const getPostalLabel = (t: Copy, countryCode: string) => t.postalLabels[countryCode] ?? t.postalLabelDefault;
+const getRegionLabel = (t: Copy, countryCode: string) => (countryCode === "BR" ? t.regionLabelBR : t.regionLabelDefault);
 
 function validate(data: FormData): FormErrors {
   const errors: FormErrors = {};
-  const t = en.profile.personalData.errors;
   const config = getCountryConfig(data.pais);
   const documentRule = getDocumentRule(data.pais);
 
-  if (!data.pais) errors.pais = t.country;
-  if (!data.nomeCompleto.trim()) errors.nomeCompleto = t.fullName;
-  if (!documentRule.valida(data.documento)) errors.documento = t.document(getDocumentText(data.pais).label);
-  if (!validaData(data.dataNascimento, config.dateFormat)) errors.dataNascimento = t.dob;
-  if (!validaEmail(data.email)) errors.email = t.email;
-  if (!config.phone.valida(data.telefone)) errors.telefone = t.phone;
+  if (!data.pais) errors.pais = (t) => t.errors.country;
+  if (!data.nomeCompleto.trim()) errors.nomeCompleto = (t) => t.errors.fullName;
+  if (!documentRule.valida(data.documento)) errors.documento = (t) => t.errors.document(getDocumentText(t, data.pais).label);
+  if (!validaData(data.dataNascimento, config.dateFormat)) errors.dataNascimento = (t) => t.errors.dob;
+  if (!validaEmail(data.email)) errors.email = (t) => t.errors.email;
+  if (!config.phone.valida(data.telefone)) errors.telefone = (t) => t.errors.phone;
   if (config.postalValida && !config.postalValida(data.cep)) {
-    errors.cep = t.postalCode(getPostalLabel(data.pais));
+    errors.cep = (t) => t.errors.postalCode(getPostalLabel(t, data.pais));
   }
-  if (!data.logradouro.trim()) errors.logradouro = t.street;
-  if (!data.numero.trim()) errors.numero = t.number;
-  if (!data.bairro.trim()) errors.bairro = t.neighborhood;
-  if (!data.cidade.trim()) errors.cidade = t.city;
-  if (!data.estado.trim()) errors.estado = t.region(getRegionLabel(data.pais));
+  if (!data.logradouro.trim()) errors.logradouro = (t) => t.errors.street;
+  if (!data.numero.trim()) errors.numero = (t) => t.errors.number;
+  if (!data.bairro.trim()) errors.bairro = (t) => t.errors.neighborhood;
+  if (!data.cidade.trim()) errors.cidade = (t) => t.errors.city;
+  if (!data.estado.trim()) errors.estado = (t) => t.errors.region(getRegionLabel(t, data.pais));
   return errors;
 }
 
-function display(value: string): string {
-  return value.trim() || en.profile.personalData.notInformed;
-}
-
 export function PersonalDataSection() {
+  const dict = useDict();
+  const copy = dict.profile.personalData;
+  const display = (value: string) => value.trim() || copy.notInformed;
   // CPF (or each country's equivalent), date of birth and address are
   // sensitive data (LGPD) and, since the site has no backend yet, they live
   // only in this component state: never in localStorage, cookies or any other
@@ -104,18 +95,22 @@ export function PersonalDataSection() {
   const [saved, setSaved] = useState<FormData>(EMPTY_FORM);
   const [draft, setDraft] = useState<FormData>(EMPTY_FORM);
   const [mode, setMode] = useState<"view" | "edit">("edit");
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [fieldErrors, setErrors] = useState<FormErrors>({});
   const [justSaved, setJustSaved] = useState(false);
   const { result: investorResult, hydrated: investorHydrated } = useInvestorProfile();
 
   const countryConfig = getCountryConfig(draft.pais);
   const documentRule = getDocumentRule(draft.pais);
-  const documentText = getDocumentText(draft.pais);
-  const postalLabel = getPostalLabel(draft.pais);
-  const regionLabel = getRegionLabel(draft.pais);
+  const documentText = getDocumentText(copy, draft.pais);
+  const postalLabel = getPostalLabel(copy, draft.pais);
+  const regionLabel = getRegionLabel(copy, draft.pais);
 
-  const savedDocumentText = getDocumentText(saved.pais);
-  const savedPostalLabel = getPostalLabel(saved.pais);
+  const errors = Object.fromEntries(
+    Object.entries(fieldErrors).map(([field, message]) => [field, message?.(copy)]),
+  ) as Partial<Record<keyof FormData, string>>;
+
+  const savedDocumentText = getDocumentText(copy, saved.pais);
+  const savedPostalLabel = getPostalLabel(copy, saved.pais);
 
   function startEdit() {
     setDraft(saved);
@@ -163,29 +158,29 @@ export function PersonalDataSection() {
     <section id="personal-data" aria-labelledby="personal-data-heading" className="scroll-mt-24">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="personal-data-heading" className="font-display text-xl text-text-primary">
-          {en.profile.nav.personalData}
+          {dict.profile.nav.personalData}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">
             <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-            {en.profile.personalData.notVerified}
+            {copy.notVerified}
           </span>
           {investorHydrated &&
             (investorResult ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-blue/40 bg-accent-blue/10 px-2.5 py-1 text-xs font-medium text-accent-blue">
                 <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-                {en.profile.personalData.investorLabelPrefix}{" "}
+                {copy.investorLabelPrefix}{" "}
                 {INVESTOR_CATEGORY_LABELS[investorResult.category]}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-negative/40 bg-negative/10 px-2.5 py-1 text-xs font-medium text-negative">
                 <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                {en.profile.personalData.investorPending}
+                {copy.investorPending}
               </span>
             ))}
         </div>
       </div>
-      <p className="mt-1 text-xs text-text-secondary">{en.profile.personalData.kycNote}</p>
+      <p className="mt-1 text-xs text-text-secondary">{copy.kycNote}</p>
 
       <div className="mt-6 rounded-lg border border-border bg-bg-surface p-6">
         <AvatarUpload />
@@ -195,13 +190,13 @@ export function PersonalDataSection() {
         <div className="mt-6 rounded-lg border border-border bg-bg-surface p-6">
           {justSaved && (
             <p className="mb-5 rounded-md border border-positive/30 bg-positive/10 px-3 py-2 text-xs text-positive">
-              {en.profile.personalData.savedConfirmation}
+              {copy.savedConfirmation}
             </p>
           )}
 
           <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-text-muted">{en.profile.personalData.country}</dt>
+              <dt className="text-xs text-text-muted">{copy.country}</dt>
               <dd className="mt-0.5 flex items-center gap-2 text-sm text-text-primary">
                 {saved.pais ? (
                   <>
@@ -209,33 +204,33 @@ export function PersonalDataSection() {
                     {getCountryName(saved.pais)}
                   </>
                 ) : (
-                  en.profile.personalData.notInformed
+                  copy.notInformed
                 )}
               </dd>
             </div>
-            <ReadField label={en.profile.personalData.fullName} value={display(saved.nomeCompleto)} />
+            <ReadField label={copy.fullName} value={display(saved.nomeCompleto)} />
             <ReadField label={savedDocumentText.label} value={display(saved.documento)} mono />
-            <ReadField label={en.profile.personalData.dob} value={display(saved.dataNascimento)} mono />
-            <ReadField label={en.profile.personalData.email} value={display(saved.email)} />
-            <ReadField label={en.profile.personalData.phone} value={display(saved.telefone)} mono />
+            <ReadField label={copy.dob} value={display(saved.dataNascimento)} mono />
+            <ReadField label={copy.email} value={display(saved.email)} />
+            <ReadField label={copy.phone} value={display(saved.telefone)} mono />
           </div>
 
           <div className="mt-6 border-t border-border pt-5">
             <h3 className="text-xs font-medium uppercase tracking-wide text-text-muted">
-              {en.profile.personalData.addressSection}
+              {copy.addressSection}
             </h3>
             <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
               <ReadField label={savedPostalLabel} value={display(saved.cep)} mono />
-              <ReadField label={en.profile.personalData.street} value={display(saved.logradouro)} />
-              <ReadField label={en.profile.personalData.number} value={display(saved.numero)} />
-              <ReadField label={en.profile.personalData.complement} value={display(saved.complemento)} />
-              <ReadField label={en.profile.personalData.neighborhood} value={display(saved.bairro)} />
+              <ReadField label={copy.street} value={display(saved.logradouro)} />
+              <ReadField label={copy.number} value={display(saved.numero)} />
+              <ReadField label={copy.complement} value={display(saved.complemento)} />
+              <ReadField label={copy.neighborhood} value={display(saved.bairro)} />
               <ReadField
-                label={en.profile.personalData.cityState}
+                label={copy.cityState}
                 value={
                   saved.cidade.trim() || saved.estado.trim()
                     ? `${display(saved.cidade)} / ${saved.estado || "—"}`
-                    : en.profile.personalData.notInformed
+                    : copy.notInformed
                 }
               />
             </div>
@@ -247,7 +242,7 @@ export function PersonalDataSection() {
             className="mt-6 inline-flex items-center gap-1.5 rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary hover:border-accent-blue"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            {en.profile.personalData.edit}
+            {copy.edit}
           </button>
         </div>
       ) : (
@@ -258,13 +253,13 @@ export function PersonalDataSection() {
         >
           <fieldset className="flex flex-col gap-4">
             <legend className="text-xs font-medium uppercase tracking-wide text-text-muted">
-              {en.profile.personalData.personalSection}
+              {copy.personalSection}
             </legend>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <CountrySelect value={draft.pais} onChange={handleCountryChange} error={errors.pais} />
               <TextField
                 id="pd-nome"
-                label={en.profile.personalData.fullName}
+                label={copy.fullName}
                 value={draft.nomeCompleto}
                 onChange={handleFieldChange("nomeCompleto")}
                 error={errors.nomeCompleto}
@@ -280,7 +275,7 @@ export function PersonalDataSection() {
               />
               <TextField
                 id="pd-nascimento"
-                label={en.profile.personalData.dob}
+                label={copy.dob}
                 value={draft.dataNascimento}
                 onChange={handleFieldChange("dataNascimento")}
                 error={errors.dataNascimento}
@@ -289,7 +284,7 @@ export function PersonalDataSection() {
               />
               <TextField
                 id="pd-email"
-                label={en.profile.personalData.email}
+                label={copy.email}
                 type="email"
                 value={draft.email}
                 onChange={handleFieldChange("email")}
@@ -298,7 +293,7 @@ export function PersonalDataSection() {
               />
               <TextField
                 id="pd-telefone"
-                label={en.profile.personalData.phone}
+                label={copy.phone}
                 value={draft.telefone}
                 onChange={handleFieldChange("telefone")}
                 error={errors.telefone}
@@ -311,7 +306,7 @@ export function PersonalDataSection() {
 
           <fieldset className="flex flex-col gap-4">
             <legend className="text-xs font-medium uppercase tracking-wide text-text-muted">
-              {en.profile.personalData.addressSection}
+              {copy.addressSection}
             </legend>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField
@@ -323,7 +318,7 @@ export function PersonalDataSection() {
               />
               <TextField
                 id="pd-logradouro"
-                label={en.profile.personalData.street}
+                label={copy.street}
                 value={draft.logradouro}
                 onChange={handleFieldChange("logradouro")}
                 error={errors.logradouro}
@@ -331,27 +326,27 @@ export function PersonalDataSection() {
               />
               <TextField
                 id="pd-numero"
-                label={en.profile.personalData.number}
+                label={copy.number}
                 value={draft.numero}
                 onChange={handleFieldChange("numero")}
                 error={errors.numero}
               />
               <TextField
                 id="pd-complemento"
-                label={en.profile.personalData.complement}
+                label={copy.complement}
                 value={draft.complemento}
                 onChange={handleFieldChange("complemento")}
               />
               <TextField
                 id="pd-bairro"
-                label={en.profile.personalData.neighborhood}
+                label={copy.neighborhood}
                 value={draft.bairro}
                 onChange={handleFieldChange("bairro")}
                 error={errors.bairro}
               />
               <TextField
                 id="pd-cidade"
-                label={en.profile.personalData.city}
+                label={copy.city}
                 value={draft.cidade}
                 onChange={handleFieldChange("cidade")}
                 error={errors.cidade}
@@ -372,7 +367,7 @@ export function PersonalDataSection() {
                       errors.estado ? "border-negative" : "border-border"
                     }`}
                   >
-                    <option value="">{en.profile.personalData.selectState}</option>
+                    <option value="">{copy.selectState}</option>
                     {countryConfig.states.map((uf) => (
                       <option key={uf} value={uf}>
                         {uf}
@@ -398,21 +393,21 @@ export function PersonalDataSection() {
             </div>
           </fieldset>
 
-          <p className="text-[11px] text-text-muted">{en.profile.personalData.saveHint}</p>
+          <p className="text-[11px] text-text-muted">{copy.saveHint}</p>
 
           <div className="flex gap-2">
             <button
               type="submit"
               className="rounded-md bg-gradient-primary px-4 py-2 text-sm font-semibold text-text-primary"
             >
-              {en.profile.personalData.save}
+              {copy.save}
             </button>
             <button
               type="button"
               onClick={cancelEdit}
               className="rounded-md border border-border px-4 py-2 text-sm font-medium text-text-secondary hover:text-text-primary"
             >
-              {en.profile.personalData.cancel}
+              {copy.cancel}
             </button>
           </div>
         </form>

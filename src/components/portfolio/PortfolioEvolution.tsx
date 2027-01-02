@@ -13,16 +13,10 @@ import {
 } from "recharts";
 import { MOCK_EVOLUTION } from "@/lib/mock-portfolio";
 import { useCurrency } from "@/context/CurrencyContext";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
-const PERIODS = [
-  { label: "3M", months: 3 },
-  { label: "6M", months: 6 },
-  { label: "12M", months: 12 },
-  { label: en.assets.evolution.max, months: MOCK_EVOLUTION.length },
-] as const;
-
-type PeriodLabel = (typeof PERIODS)[number]["label"];
+const PERIODS = { "3M": 3, "6M": 6, "12M": 12, max: MOCK_EVOLUTION.length };
+type Period = keyof typeof PERIODS;
 
 // local type (instead of Recharts' generic): avoids a variance conflict
 // between the `content` inferred by <Tooltip> and an explicit
@@ -65,32 +59,32 @@ function CustomTooltip({ active, payload, label, format }: ChartTooltipProps) {
 }
 
 export function PortfolioEvolution() {
+  const dict = useDict();
   const { format } = useCurrency();
-  const [period, setPeriod] = useState<PeriodLabel>("12M");
+  const [period, setPeriod] = useState<Period>("12M");
 
-  const months = PERIODS.find((p) => p.label === period)?.months ?? 12;
-  const data = MOCK_EVOLUTION.slice(-months);
+  const data = MOCK_EVOLUTION.slice(-PERIODS[period]);
 
   return (
     <div className="rounded-md border border-border bg-bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-text-primary">
-          {en.assets.evolution.title}
+          {dict.assets.evolution.title}
         </h2>
-        <div role="group" aria-label={en.assets.evolution.periodAriaLabel} className="flex items-center gap-1">
-          {PERIODS.map((p) => (
+        <div role="group" aria-label={dict.assets.evolution.periodAriaLabel} className="flex items-center gap-1">
+          {(Object.keys(PERIODS) as Period[]).map((p) => (
             <button
-              key={p.label}
+              key={p}
               type="button"
-              aria-pressed={period === p.label}
-              onClick={() => setPeriod(p.label)}
+              aria-pressed={period === p}
+              onClick={() => setPeriod(p)}
               className={`rounded px-2 py-1 text-xs font-medium transition-colors ${
-                period === p.label
+                period === p
                   ? "bg-bg-elevated text-text-primary"
                   : "text-text-muted hover:text-text-secondary"
               }`}
             >
-              {p.label}
+              {p === "max" ? dict.assets.evolution.max : p}
             </button>
           ))}
         </div>
@@ -121,13 +115,13 @@ export function PortfolioEvolution() {
             />
             <Bar
               dataKey="investedUsdt"
-              name={en.assets.evolution.investedValue}
+              name={dict.assets.evolution.investedValue}
               stackId="a"
               fill="var(--color-accent-blue)"
             />
             <Bar
               dataKey="gainUsdt"
-              name={en.assets.evolution.capitalGain}
+              name={dict.assets.evolution.capitalGain}
               stackId="a"
               fill="var(--color-positive)"
               radius={[3, 3, 0, 0]}
@@ -137,7 +131,7 @@ export function PortfolioEvolution() {
       </div>
 
       <p className="mt-2 text-[11px] text-text-muted">
-        {en.assets.evolution.description(data.length)}
+        {dict.assets.evolution.description(data.length)}
       </p>
     </div>
   );

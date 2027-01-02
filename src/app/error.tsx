@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { en } from "@/lib/i18n/en";
-
-const t = en.common.error;
+import { useDict } from "@/context/LanguageContext";
 
 /** Shown inside the root layout, so the header, the footer and Nia-ORB stay. */
 export default function PageError({ error, retry }: { error: unknown; retry: () => void }) {
+  const t = useDict().common.error;
   useEffect(() => {
     console.error(error);
   }, [error]);

@@ -1,12 +1,12 @@
-// Central dictionary for all interface copy. English is the default (and,
-// for now, only) language — components import `en` directly, no routing or
-// locale switching involved.
-// TODO: add pt.ts and a language switcher when there is demand for bilingual support.
-// The landing page is the exception: its copy is in landing.en.ts and landing.pt.ts.
+// The interface copy in English, the default language. Its shape is the type of every
+// dictionary (`Dictionary`): pt.ts does not compile with a key missing. Components never
+// import it: they read the visitor's language with `useDict()` (client) or `getDict()`
+// (server). The landing's copy is in landing.en.ts and landing.pt.ts.
 
 import { landingEn } from "./landing.en";
+import type { Lang } from "./languages";
 
-export const en = {
+const copy = {
   common: {
     demoLabel: "Demonstration",
     createAccount: "Create account",
@@ -34,6 +34,7 @@ export const en = {
   },
 
   nav: {
+    language: "Language",
     trade: "Trade",
     exchange: "Exchange",
     assets: "Assets",
@@ -965,4 +966,19 @@ export const en = {
   },
 } as const;
 
-export type Dictionary = typeof en;
+/** The same keys and the same parameters, with any text in them. */
+type Translated<T> = T extends string
+  ? string
+  : T extends (...args: infer A) => infer R
+    ? (...args: A) => Translated<R>
+    : T extends object
+      ? { readonly [K in keyof T]: Translated<T[K]> }
+      : T;
+
+/** `lang` says which language the copy is in, so numbers and dates can follow it. */
+export type Dictionary = Translated<typeof copy> & { readonly lang: Lang };
+
+export const en: Dictionary = { ...copy, lang: "en" };
+
+/** A text kept in state: it is written when it is shown, in the language of the page then. */
+export type Message = (dict: Dictionary) => string;

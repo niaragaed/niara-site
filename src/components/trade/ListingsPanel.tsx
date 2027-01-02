@@ -4,19 +4,21 @@ import { ExternalLink } from "lucide-react";
 import { formatUnitsExact } from "@/lib/exchange/units";
 import { MarketDataError } from "@/lib/exchange/market-data";
 import { engineErrorMessage } from "./OrderTicket";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
+import type { Dictionary } from "@/lib/i18n/en";
 import { useTrade } from "./TradeContext";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
-export function marketDataMessage(error: unknown): string {
-  if (error instanceof MarketDataError && error.kind === "not_configured") return en.trade.errors.marketNotConfigured;
-  return en.trade.errors.marketData;
+export function marketDataMessage(error: unknown, { trade }: Dictionary): string {
+  if (error instanceof MarketDataError && error.kind === "not_configured") return trade.errors.marketNotConfigured;
+  return trade.errors.marketData;
 }
 
 /** Approved Equity markets of the order service (`GET /v1/markets`) and the chosen asset's header. */
 export function ListingsPanel() {
-  const t = en.trade.listings;
+  const dict = useDict();
+  const t = dict.trade.listings;
   const { listings, marketsError, marketsLoading, listing, selectListing, config } = useTrade();
 
   return (
@@ -28,7 +30,7 @@ export function ListingsPanel() {
       </div>
 
       {marketsError ? (
-        <p className="px-3 py-4 text-xs text-negative">{engineErrorMessage(marketsError)}</p>
+        <p className="px-3 py-4 text-xs text-negative">{engineErrorMessage(marketsError, dict)}</p>
       ) : marketsLoading ? (
         <p className="px-3 py-4 text-xs text-text-muted">{t.loading}</p>
       ) : !listings || listings.length === 0 ? (

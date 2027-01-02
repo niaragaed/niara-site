@@ -8,15 +8,16 @@
 import { FlaskConical } from "lucide-react";
 import { useConnection } from "wagmi";
 import { evmNetworkName } from "@/lib/web3/config";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 function short(address: string) {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
 export function TestnetBanner({ network, wallet }: { network?: string; wallet?: string | null }) {
+  const dict = useDict();
   const connection = useConnection();
-  const t = en.testnet;
+  const t = dict.testnet;
 
   let networkText = network;
   let walletText = wallet;

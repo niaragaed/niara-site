@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, ExternalLink, Menu, X } from "lucide-react";
-import { NAV_ITEMS } from "./nav-items";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { navItems } from "./nav-items";
 import { NavDropdown } from "./NavDropdown";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 import { CREATE_ACCOUNT_URL, EXTERNAL_PRODUCTS } from "@/lib/site-links";
 
 export function Header() {
+  const dict = useDict();
+  const items = navItems(dict);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileAccordionOpen, setMobileAccordionOpen] = useState<string | null>(null);
@@ -51,9 +54,9 @@ export function Header() {
           </span>
         </Link>
 
-        <nav aria-label={en.nav.mainAriaLabel} className="hidden nav:block">
-          <ul className="flex items-center gap-8">
-            {NAV_ITEMS.map((item) =>
+        <nav aria-label={dict.nav.mainAriaLabel} className={`hidden nav:block ${CREATE_ACCOUNT_URL ? "" : "ml-auto mr-8"}`}>
+          <ul className="flex items-center gap-6 min-[72rem]:gap-8">
+            {items.map((item) =>
               item.children ? (
                 <li key={item.label}>
                   <NavDropdown item={item} />
@@ -77,49 +80,53 @@ export function Header() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text-primary"
                 >
-                  {en.nav[p.key]}
+                  {dict.nav[p.key]}
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  <span className="sr-only">{en.nav.externalHint}</span>
+                  <span className="sr-only">{dict.nav.externalHint}</span>
                 </a>
               </li>
             ))}
           </ul>
         </nav>
 
-        {CREATE_ACCOUNT_URL && (
-          <a
-            href={CREATE_ACCOUNT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden rounded-md bg-gradient-primary px-4 py-2 text-sm font-medium text-text-primary nav:inline-block"
-          >
-            {en.common.createAccount}
-            <span className="sr-only"> {en.nav.externalHint}</span>
-          </a>
-        )}
+        <div className="flex items-center gap-4">
+          <LanguageSwitch />
 
-        <button
-          type="button"
-          aria-label={mobileOpen ? en.nav.closeMenu : en.nav.openMenu}
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((open) => !open)}
-          className="text-text-primary nav:hidden"
-        >
-          {mobileOpen ? (
-            <X className="h-6 w-6" />
-          ) : (
-            <Menu className="h-6 w-6" />
+          {CREATE_ACCOUNT_URL && (
+            <a
+              href={CREATE_ACCOUNT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden rounded-md bg-gradient-primary px-4 py-2 text-sm font-medium text-text-primary nav:inline-block"
+            >
+              {dict.common.createAccount}
+              <span className="sr-only"> {dict.nav.externalHint}</span>
+            </a>
           )}
-        </button>
+
+          <button
+            type="button"
+            aria-label={mobileOpen ? dict.nav.closeMenu : dict.nav.openMenu}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((open) => !open)}
+            className="text-text-primary nav:hidden"
+          >
+            {mobileOpen ? (
+              <X className="h-6 w-6" />
+            ) : (
+              <Menu className="h-6 w-6" />
+            )}
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
         <nav
-          aria-label={en.nav.mobileAriaLabel}
+          aria-label={dict.nav.mobileAriaLabel}
           className="border-t border-border bg-bg-surface px-6 py-4 nav:hidden"
         >
           <ul className="flex flex-col gap-4">
-            {NAV_ITEMS.map((item) => {
+            {items.map((item) => {
               if (!item.children) {
                 return (
                   <li key={item.label}>
@@ -186,7 +193,7 @@ export function Header() {
             })}
             {EXTERNAL_PRODUCTS.length > 0 && (
               <li className="border-t border-border pt-4">
-                <span className="mb-3 block text-xs uppercase tracking-wide text-text-muted">{en.nav.otherProducts}</span>
+                <span className="mb-3 block text-xs uppercase tracking-wide text-text-muted">{dict.nav.otherProducts}</span>
                 <ul className="flex flex-col gap-3">
                   {EXTERNAL_PRODUCTS.map((p) => (
                     <li key={p.key}>
@@ -197,9 +204,9 @@ export function Header() {
                         onClick={closeMobileMenu}
                         className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-text-primary"
                       >
-                        {en.nav[p.key]}
+                        {dict.nav[p.key]}
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                        <span className="sr-only">{en.nav.externalHint}</span>
+                        <span className="sr-only">{dict.nav.externalHint}</span>
                       </a>
                     </li>
                   ))}
@@ -215,11 +222,15 @@ export function Header() {
                   onClick={closeMobileMenu}
                   className="inline-block rounded-md bg-gradient-primary px-4 py-2 text-sm font-medium text-text-primary"
                 >
-                  {en.common.createAccount}
-                  <span className="sr-only"> {en.nav.externalHint}</span>
+                  {dict.common.createAccount}
+                  <span className="sr-only"> {dict.nav.externalHint}</span>
                 </a>
               </li>
             )}
+            <li className="flex items-center justify-between border-t border-border pt-4">
+              <span className="text-xs uppercase tracking-wide text-text-muted">{dict.nav.language}</span>
+              <LanguageSwitch />
+            </li>
           </ul>
         </nav>
       )}

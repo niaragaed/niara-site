@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { COUNTRIES } from "@/lib/countries";
 import { Flag } from "@/components/ui/Flag";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 export function CountrySelect({
   value,
@@ -15,6 +15,7 @@ export function CountrySelect({
   onChange: (code: string) => void;
   error?: string;
 }) {
+  const dict = useDict();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -37,7 +38,7 @@ export function CountrySelect({
   return (
     <div className="relative">
       <label htmlFor="pd-country-trigger" className="mb-1 block text-xs text-text-muted">
-        {en.profile.personalData.country}
+        {dict.profile.personalData.country}
       </label>
       <button
         id="pd-country-trigger"
@@ -57,7 +58,7 @@ export function CountrySelect({
           </>
         ) : (
           <span className="flex-1 truncate text-text-muted">
-            {en.profile.personalData.selectCountry}
+            {dict.profile.personalData.selectCountry}
           </span>
         )}
         <ChevronDown
@@ -87,7 +88,7 @@ export function CountrySelect({
                 aria-hidden="true"
               />
               <label htmlFor="pd-country-search" className="sr-only">
-                {en.profile.personalData.searchCountryPlaceholder}
+                {dict.profile.personalData.searchCountryPlaceholder}
               </label>
               <input
                 id="pd-country-search"
@@ -95,18 +96,18 @@ export function CountrySelect({
                 autoFocus
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder={en.profile.personalData.searchCountryPlaceholder}
+                placeholder={dict.profile.personalData.searchCountryPlaceholder}
                 className="w-full rounded border border-border bg-bg-base py-1.5 pl-7 pr-2 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-accent-blue"
               />
             </div>
             <ul
               role="listbox"
-              aria-label={en.profile.personalData.country}
+              aria-label={dict.profile.personalData.country}
               className="max-h-64 overflow-y-auto py-1 [scrollbar-color:var(--color-border)_transparent] [scrollbar-width:thin]"
             >
               {filtered.length === 0 ? (
                 <li className="px-3 py-2 text-xs text-text-muted">
-                  {en.profile.personalData.noCountriesFound}
+                  {dict.profile.personalData.noCountriesFound}
                 </li>
               ) : (
                 filtered.map((country) => (

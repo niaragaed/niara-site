@@ -3,7 +3,7 @@
 import { MOCK_ASSETS } from "@/lib/mock-assets";
 import { MOCK_HOLDINGS, MOCK_EVOLUTION } from "@/lib/mock-portfolio";
 import { useCurrency } from "@/context/CurrencyContext";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 function computeTotals() {
   const priceBySymbol = new Map(MOCK_ASSETS.map((asset) => [asset.symbol, asset.priceUsdt]));
@@ -26,6 +26,7 @@ function computePeriodReturnPct() {
 }
 
 export function PortfolioSummary() {
+  const dict = useDict();
   const { format } = useCurrency();
   const { totalValue, investedValue } = computeTotals();
   const pl = totalValue - investedValue;
@@ -41,27 +42,27 @@ export function PortfolioSummary() {
     positive: boolean | null;
   }[] = [
     {
-      label: en.assets.summary.totalEquity,
+      label: dict.assets.summary.totalEquity,
       value: format(totalValue),
       sub: `${plPositive ? "+" : ""}${plPct.toFixed(2)}%`,
       positive: plPositive,
     },
     {
-      label: en.assets.summary.investedValue,
+      label: dict.assets.summary.investedValue,
       value: format(investedValue),
       sub: null,
       positive: null,
     },
     {
-      label: en.assets.summary.totalPl,
+      label: dict.assets.summary.totalPl,
       value: `${plPositive ? "+" : ""}${format(pl)}`,
       sub: `${plPositive ? "+" : ""}${plPct.toFixed(2)}%`,
       positive: plPositive,
     },
     {
-      label: en.assets.summary.periodReturn,
+      label: dict.assets.summary.periodReturn,
       value: `${periodPositive ? "+" : ""}${periodReturnPct.toFixed(2)}%`,
-      sub: en.assets.summary.last12Months,
+      sub: dict.assets.summary.last12Months,
       positive: periodPositive,
     },
   ];
@@ -76,7 +77,7 @@ export function PortfolioSummary() {
           <p className="text-[10px] uppercase tracking-wide text-text-muted">
             {card.label}
           </p>
-          <p className="text-[9px] text-text-muted">{en.assets.summary.simulatedHint}</p>
+          <p className="text-[9px] text-text-muted">{dict.assets.summary.simulatedHint}</p>
           <p className="mt-1 font-mono text-lg tabular-nums text-text-primary">
             {card.value}
           </p>

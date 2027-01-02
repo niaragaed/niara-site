@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DICTIONARIES } from "@/lib/i18n/dictionaries";
+import { en } from "@/lib/i18n/en";
 import { brandFamilies, brandKey, groupWalletBrands } from "@/lib/web3/wallet-brands";
 import {
   WalletNoAccountError,
@@ -120,15 +122,17 @@ describe("wallet error messages", () => {
     ];
     for (const phase of ["connect", "switch"] as const) {
       for (const e of errors) {
-        const m = describeWalletError(e, { ...ctx, phase });
-        expect(m.reason.length).toBeGreaterThan(0);
-        expect(m.action.length).toBeGreaterThan(0);
+        for (const dict of Object.values(DICTIONARIES)) {
+          const m = describeWalletError(e, { ...ctx, phase }, dict);
+          expect(m.reason.length).toBeGreaterThan(0);
+          expect(m.action.length).toBeGreaterThan(0);
+        }
       }
     }
   });
 
   it("a Phantom switch that never answers points to Testnet Mode", () => {
-    const m = describeWalletError(new WalletTimeoutError(30_000), { ...ctx, phase: "switch" });
+    const m = describeWalletError(new WalletTimeoutError(30_000), { ...ctx, phase: "switch" }, en);
     expect(m.kind).toBe("timeout");
     expect(m.reason).toContain("30 seconds");
     expect(m.reason).toContain("Robinhood Chain Testnet");
@@ -136,14 +140,14 @@ describe("wallet error messages", () => {
   });
 
   it("other wallets get generic network advice", () => {
-    const m = describeWalletError(rpc(4902, "Unrecognized chain"), { ...ctx, wallet: "Rabby", brand: "rabby", phase: "switch" });
+    const m = describeWalletError(rpc(4902, "Unrecognized chain"), { ...ctx, wallet: "Rabby", brand: "rabby", phase: "switch" }, en);
     expect(m.kind).toBe("unsupportedChain");
     expect(m.action).not.toContain("Testnet Mode");
     expect(m.action).toContain("Robinhood Chain Testnet");
   });
 
   it("includes the wallet's own message for unknown failures", () => {
-    const m = describeWalletError(new Error("Something odd happened"), { ...ctx, phase: "connect" });
+    const m = describeWalletError(new Error("Something odd happened"), { ...ctx, phase: "connect" }, en);
     expect(m.reason).toContain("Something odd happened");
   });
 });

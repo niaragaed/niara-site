@@ -12,7 +12,7 @@
 // wagmi rethrows a failed `wallet_addEthereumChain` as a UserRejectedRequestError
 // wrapping the wallet's error, so the classifier looks at the innermost code.
 
-import { en } from "@/lib/i18n/en";
+import type { Dictionary } from "@/lib/i18n/en";
 
 export const CONNECT_TIMEOUT_MS = 30_000;
 export const SWITCH_TIMEOUT_MS = 30_000;
@@ -132,8 +132,8 @@ function detailOf(error: unknown): string | null {
   return first.length > 140 ? `${first.slice(0, 139)}…` : first;
 }
 
-export function describeWalletError(error: unknown, ctx: WalletErrorContext): WalletErrorMessage {
-  const t = en.wallets.errors;
+export function describeWalletError(error: unknown, ctx: WalletErrorContext, { wallets }: Dictionary): WalletErrorMessage {
+  const t = wallets.errors;
   const kind = classifyWalletError(error, ctx.phase);
   const { wallet, network } = ctx;
   const switching = ctx.phase === "switch";

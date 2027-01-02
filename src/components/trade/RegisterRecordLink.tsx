@@ -2,10 +2,10 @@
 // (`registerRecordUrl` in lib/site-links.ts). Callers render it only for a confirmed
 // settlement and only when the Register URL is configured.
 
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 export function RegisterRecordLink({ href }: { href: string }) {
-  const t = en.trade.registerRecord;
+  const t = useDict().trade.registerRecord;
   return (
     <a
       href={href}

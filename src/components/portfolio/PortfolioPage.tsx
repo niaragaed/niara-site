@@ -7,28 +7,29 @@ import { AllocationDonut } from "./AllocationDonut";
 import { HoldingsTable } from "./HoldingsTable";
 import { AssetCatalog } from "./AssetCatalog";
 import { TokenBalances } from "@/components/web3/TokenBalances";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 type Tab = "portfolio" | "available";
 
 export function PortfolioPage() {
+  const dict = useDict();
   const [tab, setTab] = useState<Tab>("portfolio");
 
   return (
     <div className="flex min-h-[70vh] flex-col bg-bg-base">
       <div className="border-b border-warning/30 bg-warning/10 px-4 py-2 text-center text-xs text-text-secondary sm:text-sm">
-        <span className="font-semibold text-warning">{en.common.demoLabel}</span> —{" "}
-        {en.assets.demoBanner}
+        <span className="font-semibold text-warning">{dict.common.demoLabel}</span> —{" "}
+        {dict.assets.demoBanner}
       </div>
 
       <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <h1 className="font-display text-2xl text-text-primary sm:text-3xl">
-          {en.assets.heading}
+          {dict.assets.heading}
         </h1>
 
         <div
           role="tablist"
-          aria-label={en.assets.sectionsAriaLabel}
+          aria-label={dict.assets.sectionsAriaLabel}
           className="mt-6 flex items-center gap-1 border-b border-border"
         >
           <button
@@ -42,7 +43,7 @@ export function PortfolioPage() {
                 : "border-transparent text-text-muted hover:text-text-secondary"
             }`}
           >
-            {en.assets.myPortfolioTab}
+            {dict.assets.myPortfolioTab}
           </button>
           <button
             type="button"
@@ -55,7 +56,7 @@ export function PortfolioPage() {
                 : "border-transparent text-text-muted hover:text-text-secondary"
             }`}
           >
-            {en.assets.availableAssetsTab}
+            {dict.assets.availableAssetsTab}
           </button>
         </div>
 

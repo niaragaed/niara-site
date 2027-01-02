@@ -1,26 +1,29 @@
-import { en } from "@/lib/i18n/en";
+import type { Dictionary } from "@/lib/i18n/en";
+import { getDict } from "@/lib/i18n/server";
 
 type ProfileSection = {
   id: string;
   label: string;
 };
 
-const SECTIONS: ProfileSection[] = [
-  { id: "personal-data", label: en.profile.nav.personalData },
-  { id: "investor-profile", label: en.profile.nav.investorProfile },
-  { id: "wallet", label: en.profile.nav.wallet },
+const sectionsOf = ({ nav }: Dictionary["profile"]): ProfileSection[] => [
+  { id: "personal-data", label: nav.personalData },
+  { id: "investor-profile", label: nav.investorProfile },
+  { id: "wallet", label: nav.wallet },
 ];
 
-export function ProfileNav() {
+export async function ProfileNav() {
+  const dict = await getDict();
+  const sections = sectionsOf(dict.profile);
   return (
     <>
       {/* Desktop: sidebar sticky */}
       <nav
-        aria-label={en.profile.sectionsAriaLabel}
+        aria-label={dict.profile.sectionsAriaLabel}
         className="hidden shrink-0 lg:sticky lg:top-24 lg:block lg:w-56"
       >
         <ul className="flex flex-col gap-1">
-          {SECTIONS.map((section) => (
+          {sections.map((section) => (
             <li key={section.id}>
               <a
                 href={`#${section.id}`}
@@ -36,10 +39,10 @@ export function ProfileNav() {
       {/* Mobile: horizontally scrollable tabs */}
       <div
         role="tablist"
-        aria-label={en.profile.sectionsAriaLabel}
+        aria-label={dict.profile.sectionsAriaLabel}
         className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 pb-px lg:hidden"
       >
-        {SECTIONS.map((section) => (
+        {sections.map((section) => (
           <a
             key={section.id}
             href={`#${section.id}`}

@@ -9,7 +9,7 @@ import { CHAIN_LABEL } from "@/lib/exchange/config";
 import { TestnetBanner } from "@/components/web3/TestnetBanner";
 import { evmNetworkName } from "@/lib/web3/config";
 import { useConnection } from "wagmi";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 import { NetworkWalletBar } from "./NetworkWalletBar";
 import { ListingsPanel } from "./ListingsPanel";
 import { OrderBookPanel } from "./OrderBookPanel";
@@ -20,13 +20,14 @@ import { YourOrders } from "./YourOrders";
 import { TradeProvider, useTrade } from "./TradeContext";
 
 function Banner() {
+  const dict = useDict();
   const { chain, wallet } = useTrade();
   const evm = useConnection();
   let network = CHAIN_LABEL[chain];
   // EVM: also shows the network the wallet is on, if it differs.
   if (CHAINS[chain].kind === "evm" && evm.isConnected && evm.chainId !== CHAINS[chain].evmChainId) {
-    const actual = evm.chainId === undefined ? null : (evmNetworkName(evm.chainId) ?? en.testnet.unknownNetwork(evm.chainId));
-    if (actual) network = `${network} — ${en.testnet.walletOn(actual)}`;
+    const actual = evm.chainId === undefined ? null : (evmNetworkName(evm.chainId) ?? dict.testnet.unknownNetwork(evm.chainId));
+    if (actual) network = `${network} — ${dict.testnet.walletOn(actual)}`;
   }
   return <TestnetBanner network={network} wallet={wallet} />;
 }
@@ -58,6 +59,7 @@ function Layout() {
 
 /** `unlistedMarket`: a market the visitor asked for that Niara does not list. */
 export function ExchangeTerminal({ initialAsset, unlistedMarket }: { initialAsset?: string; unlistedMarket?: string }) {
+  const dict = useDict();
   return (
     <TradeProvider initialAsset={initialAsset}>
       <div className="flex min-h-[70vh] flex-col bg-bg-base">
@@ -65,13 +67,13 @@ export function ExchangeTerminal({ initialAsset, unlistedMarket }: { initialAsse
         {unlistedMarket && (
           <div role="note" className="border-b border-border bg-bg-elevated px-4 py-3 sm:px-6">
             <div className="mx-auto w-full max-w-[1600px]">
-              <p className="font-semibold text-text-primary">{en.trade.marketNotListed(unlistedMarket)}</p>
-              <p className="mt-0.5 text-sm text-text-secondary">{en.trade.marketNotListedDetail(unlistedMarket)}</p>
+              <p className="font-semibold text-text-primary">{dict.trade.marketNotListed(unlistedMarket)}</p>
+              <p className="mt-0.5 text-sm text-text-secondary">{dict.trade.marketNotListedDetail(unlistedMarket)}</p>
             </div>
           </div>
         )}
         <NetworkWalletBar />
-        <p className="mx-auto w-full max-w-[1600px] px-4 pt-3 text-xs text-text-muted sm:px-6">{en.trade.flowNote}</p>
+        <p className="mx-auto w-full max-w-[1600px] px-4 pt-3 text-xs text-text-muted sm:px-6">{dict.trade.flowNote}</p>
         <Layout />
       </div>
     </TradeProvider>

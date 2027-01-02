@@ -8,7 +8,7 @@
 import { ExternalLink } from "lucide-react";
 import { explorerTxUrl } from "@/lib/exchange/config";
 import { formatUnitsExact } from "@/lib/exchange/units";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 import { registerRecordUrl } from "@/lib/site-links";
 import { engineErrorMessage } from "./OrderTicket";
 import { RegisterRecordLink } from "./RegisterRecordLink";
@@ -18,7 +18,8 @@ import { useMarketTrades } from "./useMarketTrades";
 const RECENT_ROWS = 20;
 
 export function TradeHistory() {
-  const t = en.trade.chart;
+  const dict = useDict();
+  const t = dict.trade.chart;
   const { listing, terms, config } = useTrade();
   const trades = useMarketTrades();
   const items = trades.data?.items ?? [];
@@ -33,7 +34,7 @@ export function TradeHistory() {
       </div>
 
       {!listing ? null : trades.error ? (
-        <p className="px-3 py-4 text-xs text-negative">{engineErrorMessage(trades.error)}</p>
+        <p className="px-3 py-4 text-xs text-negative">{engineErrorMessage(trades.error, dict)}</p>
       ) : trades.isLoading || usdtDecimals === undefined ? (
         <p className="px-3 py-4 text-xs text-text-muted">{t.loading}</p>
       ) : items.length === 0 ? (
@@ -64,7 +65,7 @@ export function TradeHistory() {
                     </td>
                     <td className="py-1 text-right text-text-secondary">{(BigInt(tr.quantity) / BigInt(tr.lotSize)).toString()}</td>
                     <td className="py-1 text-right text-text-muted">
-                      {tr.takerSide === "buy" ? en.trade.ticket.buy : en.trade.ticket.sell}
+                      {tr.takerSide === "buy" ? dict.trade.ticket.buy : dict.trade.ticket.sell}
                     </td>
                     <td className="py-1 text-right">
                       <span className="inline-flex flex-wrap items-center justify-end gap-x-2">

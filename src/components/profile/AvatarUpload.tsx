@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Camera, Trash2, User } from "lucide-react";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 const MAX_SIZE_BYTES = 2 * 1024 * 1024;
 
 export function AvatarUpload() {
+  const dict = useDict();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"invalidType" | "tooLarge" | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // the photo never leaves the browser: we only create a local object URL,
@@ -25,11 +26,11 @@ export function AvatarUpload() {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setError(en.profile.personalData.avatar.invalidType);
+      setError("invalidType");
       return;
     }
     if (file.size > MAX_SIZE_BYTES) {
-      setError(en.profile.personalData.avatar.tooLarge);
+      setError("tooLarge");
       return;
     }
 
@@ -55,7 +56,7 @@ export function AvatarUpload() {
           // eslint-disable-next-line @next/next/no-img-element -- local object URL; it doesn't go through the next/image optimizer
           <img
             src={previewUrl}
-            alt={en.profile.personalData.avatar.photoAlt}
+            alt={dict.profile.personalData.avatar.photoAlt}
             className="h-full w-full object-cover"
           />
         ) : (
@@ -71,7 +72,7 @@ export function AvatarUpload() {
             className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-text-primary hover:border-accent-blue"
           >
             <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-            {en.profile.personalData.avatar.changeLabel}
+            {dict.profile.personalData.avatar.changeLabel}
           </button>
           {previewUrl && (
             <button
@@ -80,7 +81,7 @@ export function AvatarUpload() {
               className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-text-secondary hover:border-negative hover:text-negative"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              {en.profile.personalData.avatar.removeLabel}
+              {dict.profile.personalData.avatar.removeLabel}
             </button>
           )}
         </div>
@@ -90,12 +91,12 @@ export function AvatarUpload() {
           accept="image/*"
           onChange={handleFileChange}
           className="hidden"
-          aria-label={en.profile.personalData.avatar.selectLabel}
+          aria-label={dict.profile.personalData.avatar.selectLabel}
         />
-        <p className="text-[11px] text-text-muted">{en.profile.personalData.avatar.hint}</p>
+        <p className="text-[11px] text-text-muted">{dict.profile.personalData.avatar.hint}</p>
         {error && (
           <p role="alert" className="text-xs text-negative">
-            {error}
+            {dict.profile.personalData.avatar[error]}
           </p>
         )}
       </div>

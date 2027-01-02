@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { ExchangeTerminal } from "@/components/trade/ExchangeTerminal";
-import { en } from "@/lib/i18n/en";
+import { getDict } from "@/lib/i18n/server";
 import { findMarket } from "@/lib/landing/markets";
 
-export const metadata: Metadata = {
-  title: en.trade.metaTitle,
-  description: en.trade.metaDescription,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = (await getDict()).trade;
+  return { title: t.metaTitle, description: t.metaDescription };
+}
 
 type TradePageProps = {
   // Next 16: searchParams is async.

@@ -1,4 +1,4 @@
-import { en } from "@/lib/i18n/en";
+import { getDict } from "@/lib/i18n/server";
 import { productUrl } from "@/lib/site-links";
 import { DISCOVER_ID, Hero } from "./Hero";
 import { MotionToggle } from "./MotionToggle";
@@ -6,10 +6,9 @@ import { ProductSection } from "./ProductSection";
 import { SpaceBackdrop } from "./SpaceBackdrop";
 import { StaticSky } from "./StaticSky";
 
-const { sections } = en.landing;
-
 /** The landing page. SpaceBackdrop draws behind everything in this element. */
-export function Landing() {
+export async function Landing() {
+  const { sections } = (await getDict()).landing;
   return (
     <div>
       <StaticSky />

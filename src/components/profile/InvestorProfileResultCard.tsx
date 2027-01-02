@@ -8,9 +8,10 @@ import {
   SCORE_MAX,
   SCORE_MIN,
 } from "@/lib/investor-profile";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 
 export function InvestorProfileResultCard() {
+  const dict = useDict();
   const { result, clearResult } = useInvestorProfile();
   if (!result) return null;
 
@@ -32,7 +33,7 @@ export function InvestorProfileResultCard() {
           </span>
         </div>
         <span className="text-xs text-text-muted">
-          {en.profile.investorProfile.assessedOn(date)}
+          {dict.profile.investorProfile.assessedOn(date)}
         </span>
       </div>
 
@@ -59,26 +60,26 @@ export function InvestorProfileResultCard() {
       <dl className="mt-6 flex flex-col gap-4 border-t border-border pt-5 text-sm">
         <div>
           <dt className="text-xs font-medium uppercase tracking-wide text-text-muted">
-            {en.profile.investorProfile.whatItMeans}
+            {dict.profile.investorProfile.whatItMeans}
           </dt>
           <dd className="mt-1 text-text-secondary">{details.summary}</dd>
         </div>
         <div>
           <dt className="text-xs font-medium uppercase tracking-wide text-text-muted">
-            {en.profile.investorProfile.riskReaction}
+            {dict.profile.investorProfile.riskReaction}
           </dt>
           <dd className="mt-1 text-text-secondary">{details.riskReaction}</dd>
         </div>
         <div>
           <dt className="text-xs font-medium uppercase tracking-wide text-text-muted">
-            {en.profile.investorProfile.assetClasses}
+            {dict.profile.investorProfile.assetClasses}
           </dt>
           <dd className="mt-1 text-text-secondary">{details.assetClasses}</dd>
         </div>
       </dl>
 
       <p className="mt-6 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-text-secondary">
-        {en.profile.investorProfile.disclaimer}
+        {dict.profile.investorProfile.disclaimer}
       </p>
 
       <button
@@ -87,7 +88,7 @@ export function InvestorProfileResultCard() {
         className="mt-6 inline-flex items-center gap-1.5 rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary hover:border-accent-blue"
       >
         <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-        {en.profile.investorProfile.retake}
+        {dict.profile.investorProfile.retake}
       </button>
     </div>
   );

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
-import { en } from "@/lib/i18n/en";
+import { getDict } from "@/lib/i18n/server";
 import type { LandingSection } from "@/lib/i18n/landing.types";
 
 const LINK_CLASS =
@@ -29,7 +29,7 @@ function TextBacking() {
  * variable is unset) hides the link. `aside` goes beside the text on wide screens, below it
  * on narrow ones.
  */
-export function ProductSection({
+export async function ProductSection({
   id,
   copy,
   href,
@@ -40,6 +40,7 @@ export function ProductSection({
   href: string | null;
   aside?: ReactNode;
 }) {
+  const dict = await getDict();
   const external = href?.startsWith("https://");
   return (
     <section
@@ -67,7 +68,7 @@ export function ProductSection({
                 <a href={href} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
                   {copy.link}
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  <span className="sr-only"> {en.nav.externalHint}</span>
+                  <span className="sr-only"> {dict.nav.externalHint}</span>
                 </a>
               ) : (
                 <Link href={href} className={LINK_CLASS}>

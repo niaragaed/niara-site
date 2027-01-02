@@ -1,12 +1,10 @@
 import { ChevronDown, ExternalLink, FlaskConical } from "lucide-react";
 import { IndexTicker } from "@/components/IndexTicker";
 import { NiaOrbIcon } from "@/components/ui/NiaOrbIcon";
-import { en } from "@/lib/i18n/en";
+import { getDict } from "@/lib/i18n/server";
 import { AI_ENTRIES, type AiEntry } from "@/lib/landing/ai-entries";
 import { TRADINGVIEW_TICKER } from "@/lib/landing/tradingview";
 import { HeroHorizon } from "./HeroHorizon";
-
-const t = en.landing.hero;
 
 /** On a small phone the TradingView ticker has its source text below it, so the rest gives way. */
 const tight = TRADINGVIEW_TICKER
@@ -16,7 +14,8 @@ const tight = TRADINGVIEW_TICKER
 /** The element after the hero, where "Scroll to discover" goes. */
 export const DISCOVER_ID = "discover";
 
-function Entry({ entry }: { entry: AiEntry }) {
+async function Entry({ entry }: { entry: AiEntry }) {
+  const t = (await getDict()).landing.hero;
   const name = <span className="font-medium text-text-primary">{entry.name}</span>;
   if (!entry.url) {
     return (
@@ -44,7 +43,8 @@ function Entry({ entry }: { entry: AiEntry }) {
 }
 
 /** First screen: the ticker, then the wordmark above the edge of a planet lit from behind. */
-export function Hero() {
+export async function Hero() {
+  const t = (await getDict()).landing.hero;
   return (
     <section
       data-scene="hero"

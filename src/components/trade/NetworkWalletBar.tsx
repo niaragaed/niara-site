@@ -9,13 +9,14 @@ import { ConnectWalletButton, WalletDialog } from "@/components/web3/WalletDialo
 import { WalletErrorNotice } from "@/components/web3/WalletErrorNotice";
 import { useGuardedSwitchChain } from "@/components/web3/useGuardedSwitchChain";
 import { useSolanaWallet } from "@/components/web3/SolanaWalletProvider";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
 import type { EvmChainId } from "@/lib/web3/config";
 import { useTrade } from "./TradeContext";
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
 function ConnectedChip({ address, onDisconnect }: { address: string; onDisconnect: () => void }) {
+  const dict = useDict();
   return (
     <div className="flex items-center gap-2">
       <div className="flex items-center gap-2 rounded-md border border-border bg-bg-surface px-3 py-1.5 text-sm">
@@ -27,8 +28,8 @@ function ConnectedChip({ address, onDisconnect }: { address: string; onDisconnec
       <button
         type="button"
         onClick={onDisconnect}
-        aria-label={en.trade.wallet.disconnect}
-        title={en.trade.wallet.disconnect}
+        aria-label={dict.trade.wallet.disconnect}
+        title={dict.trade.wallet.disconnect}
         className="rounded-md border border-border bg-bg-surface p-1.5 text-text-secondary transition-colors hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-blue"
       >
         <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -44,7 +45,8 @@ function SolanaWalletControl({ onConnect }: { onConnect: () => void }) {
 }
 
 function EvmWalletControl({ onConnect }: { onConnect: () => void }) {
-  const t = en.trade.wallet;
+  const dict = useDict();
+  const t = dict.trade.wallet;
   const { chain } = useTrade();
   const target = CHAINS[chain].evmChainId as EvmChainId;
   const connection = useConnection();
@@ -74,7 +76,7 @@ function EvmWalletControl({ onConnect }: { onConnect: () => void }) {
           <ConnectedChip address={connection.address} onDisconnect={() => disconnect()} />
         </div>
         {wrongChain && switchError && (
-          <WalletErrorNotice heading={en.wallets.switchErrorHeading} error={switchError} className="max-w-md" />
+          <WalletErrorNotice heading={dict.wallets.switchErrorHeading} error={switchError} className="max-w-md" />
         )}
       </div>
     );
@@ -84,8 +86,9 @@ function EvmWalletControl({ onConnect }: { onConnect: () => void }) {
 }
 
 export function NetworkWalletBar() {
+  const dict = useDict();
   const { chain, setChain } = useTrade();
-  const t = en.trade;
+  const t = dict.trade;
   const config = CHAIN_CONFIG[chain];
   const kind = CHAINS[chain].kind;
   // The dialog stays mounted while a wallet connects: if the connection succeeds but

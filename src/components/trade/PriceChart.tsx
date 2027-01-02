@@ -43,14 +43,13 @@ import {
   type IndicatorId,
   type IndicatorPoint,
 } from "@/lib/indicators";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
+import type { Dictionary } from "@/lib/i18n/en";
 import { engineErrorMessage } from "./OrderTicket";
 import { useTrade } from "./TradeContext";
 import { useMarketTrades } from "./useMarketTrades";
 
-const t = en.trade.priceChart;
-
-const INDICATOR_LABEL: Record<IndicatorId, string> = {
+const indicatorLabels = (t: Dictionary["trade"]["priceChart"]): Record<IndicatorId, string> => ({
   sma9: "SMA 9",
   sma21: "SMA 21",
   sma50: "SMA 50",
@@ -65,9 +64,9 @@ const INDICATOR_LABEL: Record<IndicatorId, string> = {
   stochastic: t.stochastic,
   atr: "ATR (14)",
   obv: "OBV",
-};
+});
 
-const INDICATOR_ORDER = Object.keys(INDICATOR_LABEL) as IndicatorId[];
+const INDICATOR_ORDER = Object.keys(INDICATOR_GROUP) as IndicatorId[];
 
 /** Fixed bar spacing (px): bars keep their width whatever the number of intervals. */
 const BAR_SPACING = 8;
@@ -218,6 +217,7 @@ function Legend({
   decimals: number;
   precision: number;
 }) {
+  const t = useDict().trade.priceChart;
   const p = (v: bigint) => priceText(v, decimals, precision);
   const tone = candle && candle.close < candle.open ? "text-negative" : "text-positive";
   return (
@@ -253,6 +253,9 @@ function Legend({
 }
 
 export function PriceChart() {
+  const dict = useDict();
+  const t = dict.trade.priceChart;
+  const labels = indicatorLabels(t);
   const { listing, terms } = useTrade();
   const trades = useMarketTrades();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -391,7 +394,7 @@ export function PriceChart() {
   }, [slots, real, decimals, precision, readyKey, interval.seconds]);
 
   const filteredCatalog = INDICATOR_ORDER.filter((id) =>
-    INDICATOR_LABEL[id].toLowerCase().includes(search.trim().toLowerCase()),
+    labels[id].toLowerCase().includes(search.trim().toLowerCase()),
   );
 
   const legendSlot = (hoverTime !== null ? slotByTime.get(hoverTime) : undefined) ?? slots[slots.length - 1];
@@ -484,7 +487,7 @@ export function PriceChart() {
                                   onChange={() => toggleIndicator(id)}
                                   className="accent-accent-blue"
                                 />
-                                <span className="flex-1">{INDICATOR_LABEL[id]}</span>
+                                <span className="flex-1">{labels[id]}</span>
                                 {!enough && (
                                   <span className="font-mono text-[10px] tabular-nums text-text-muted">
                                     {real.length}/{need}
@@ -507,7 +510,7 @@ export function PriceChart() {
       {hasData && enabled.length > 0 && (
         <ul className="flex flex-wrap gap-1.5 border-b border-border px-3 py-2">
           {enabled.map((id) => {
-            const label = INDICATOR_LABEL[id];
+            const label = labels[id];
             const need = INDICATOR_MIN_CANDLES[id];
             const enough = real.length >= need;
             return (
@@ -535,13 +538,13 @@ export function PriceChart() {
       )}
 
       {!listing ? null : trades.error ? (
-        <p className="px-3 py-4 text-xs text-negative">{engineErrorMessage(trades.error)}</p>
+        <p className="px-3 py-4 text-xs text-negative">{engineErrorMessage(trades.error, dict)}</p>
       ) : trades.isLoading || decimals === undefined ? (
-        <p className="px-3 py-4 text-xs text-text-muted">{en.trade.chart.loading}</p>
+        <p className="px-3 py-4 text-xs text-text-muted">{dict.trade.chart.loading}</p>
       ) : items.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 py-12 text-center">
-          <p className="text-sm text-text-secondary">{en.trade.chart.empty}</p>
-          <p className="max-w-md text-xs text-text-muted">{en.trade.chart.emptyDetail}</p>
+          <p className="text-sm text-text-secondary">{dict.trade.chart.empty}</p>
+          <p className="max-w-md text-xs text-text-muted">{dict.trade.chart.emptyDetail}</p>
         </div>
       ) : (
         <div className="flex flex-1 flex-col">

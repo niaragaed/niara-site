@@ -7,14 +7,15 @@ import { MOCK_ASSETS, type Asset } from "@/lib/mock-assets";
 import { MOCK_HOLDINGS } from "@/lib/mock-portfolio";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Flag } from "@/components/ui/Flag";
-import { en } from "@/lib/i18n/en";
+import { useDict } from "@/context/LanguageContext";
+import type { Dictionary } from "@/lib/i18n/en";
 
 type ViewMode = "classe" | "ativo" | "regiao";
 
-const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
-  { value: "classe", label: en.assets.allocation.byClass },
-  { value: "ativo", label: en.assets.allocation.byAsset },
-  { value: "regiao", label: en.assets.allocation.byRegion },
+const viewOptions = ({ allocation }: Dictionary["assets"]): { value: ViewMode; label: string }[] => [
+  { value: "classe", label: allocation.byClass },
+  { value: "ativo", label: allocation.byAsset },
+  { value: "regiao", label: allocation.byRegion },
 ];
 
 // palette derived from the accent tokens (lightness variations via
@@ -94,6 +95,7 @@ function DonutTooltip({ active, payload, format }: DonutTooltipProps) {
 }
 
 export function AllocationDonut() {
+  const dict = useDict();
   const { format } = useCurrency();
   const [mode, setMode] = useState<ViewMode>("classe");
 
@@ -102,9 +104,9 @@ export function AllocationDonut() {
   return (
     <div className="@container rounded-md border border-border bg-bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-text-primary">{en.assets.allocation.title}</h2>
-        <div role="group" aria-label={en.assets.allocation.viewAriaLabel} className="flex items-center gap-1">
-          {VIEW_OPTIONS.map((option) => (
+        <h2 className="text-sm font-semibold text-text-primary">{dict.assets.allocation.title}</h2>
+        <div role="group" aria-label={dict.assets.allocation.viewAriaLabel} className="flex items-center gap-1">
+          {viewOptions(dict.assets).map((option) => (
             <button
               key={option.value}
               type="button"
